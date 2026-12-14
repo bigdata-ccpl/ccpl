@@ -316,6 +316,7 @@ function manager(s){
   <div class="wrap">${BIO[m.name]?`<h2>History</h2>${BIO[m.name].split('\n\n').map(p=>`<p class="bio">${esc(p)}</p>`).join('')}`:''}<div class="g2"><div><h2>By season</h2><table class="stack"><thead><tr><th>Year</th><th>Team</th><th class="n">W-L</th><th class="n">Seed</th><th>Playoffs</th><th class="n">PF</th><th class="n">Power Score</th></tr></thead><tbody>${rows.map(x=>!x.r?`<tr class="click" data-go="season-${x.y}"><td>${x.y}*${DB.champ[x.y]?.m===m.name?' <span class="pill acc">Champ</span>':''}</td><td>${esc(DB.teamName(x.y,m.name)||'Unknown')}</td><td class="n">*</td><td class="n">*</td><td>*</td><td class="n">*</td><td class="n">*</td></tr>`:`<tr class="click" data-go="season-${x.y}"><td>${x.y}${DB.champ[x.y]?.m===m.name?' <span class="pill acc">Champ</span>':''}</td><td>${esc(DB.teamName(x.y,m.name))}</td><td class="n">${x.r.w}-${x.r.l}</td><td class="n">${L.meta?.[x.y]?.[m.name]?.seed??'–'}</td><td>${result(x.y,m.name)}</td><td class="n">${f1(x.r.pf)}</td><td class="n">${psFmt(power(x.y)[m.name]?.ps)}</td></tr>`).join('')}</tbody></table>${rows.some(x=>!x.r)?'<p class="note">* 2010 data is incomplete: only the champion, team names and the draft survive, so there is no record or scoring for that season.</p>':''}</div>
   <div><h2>Head to head</h2><p class="note">Every game, playoffs and consolation included.</p><table><thead><tr><th>Opponent</th><th class="n">W-L</th><th class="n">Win %</th></tr></thead><tbody>${Object.entries(h2h).sort((a,b)=>(b[1].w+b[1].l)-(a[1].w+a[1].l)).map(([o,r])=>`<tr><td>${mlink(o)}</td><td class="n">${r.w}-${r.l}${r.t?'-'+r.t:''}</td><td class="n">${(r.w/(r.w+r.l+r.t)*100).toFixed(0)}</td></tr>`).join('')}</tbody></table></div></div>
   ${fav.length?`<h2>Most points started for ${esc(m.name)}</h2><div class="bars">${fav.map(x=>`<div><a href="#player-${esc(x.p.id)}">${esc(pname(x.p.id))}</a><i style="width:${x.v.pts/fav[0].v.pts*100}%"></i><span>${f0(x.v.pts)}</span></div>`).join('')}</div>`:''}
+  ${draftProfile(m.name)}
   <h2>Best games</h2><div class="scores">${best.map(g=>scoreCard({...g,a:m.name,b:g.op,pa:g.pf,pb:g.pa},`${g.y} · Week ${g.w}`)).join('')}</div></div>`;
 }
 
@@ -344,6 +345,61 @@ function player(id){
   <h2>Week by week</h2><div class="scroll"><table class="stack"><thead><tr><th>Week</th><th>Manager</th><th>Role</th><th class="n">Pts</th></tr></thead><tbody>${log.map(e=>`<tr${e.mid!=null?` class="click" data-go="game-${e.y}-${e.w}-${e.mid}"`:''}><td>${e.y} · Wk ${e.w}</td><td>${esc(e.m)}</td><td>${e.s?'Started':'Bench'}</td><td class="n">${f1(e.v)}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
+function draftProfile(mn){
+  const yrs=S.seasons.filter(x=>x.draft.length).map(x=>x.year);if(!yrs.length)return '';
+  const all=[];const scored=[];
+  for(const y of yrs){const d=draftInfo(y);const kset=new Set(S.keepers.filter(k=>k[0]===y).map(k=>k[2]));
+    for(const p of d.picks){p.y=y;p.kk=!!(p.kp||kset.has(p.pid));p.per=d.per;all.push(p);if(d.hasV&&d.done)scored.push(p)}}
+  const mine=all.filter(p=>p.m===mn);if(mine.length<20)return '';
+  const PS=['QB','RB','WR','TE','K','DEF'];const B=[['Rounds 1–3',p=>p.rd<=3],['Rounds 4–8',p=>p.rd>=4&&p.rd<=8],['Rounds 9+',p=>p.rd>=9]];
+  const pct=(arr,pos)=>arr.length?arr.filter(p=>p.pos===pos).length/arr.length*100:0;
+  const mix=B.map(([t,f])=>{const a=mine.filter(f),l=all.filter(f);return {t,c:PS.map(pos=>({pos,me:pct(a,pos),lg:pct(l,pos)}))}});
+  // first drafted (non-keeper) QB per manager-season, and K/DEF average round
+  const per=(arr,f)=>{const o={};for(const p of arr){if(p.kk||!f(p))continue;const k=p.y+'|'+p.m;if(!(k in o)||p.rd<o[k].rd)o[k]=p}return Object.values(o)};
+  const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+  const actives=Object.keys(DB.M).filter(m=>all.filter(p=>p.m===m).length>=60);
+  const qbBy={},kdBy={},teBy={};for(const m of actives){qbBy[m]=avg(per(all.filter(p=>p.m===m),p=>p.pos==='QB').map(p=>p.rd));kdBy[m]=avg(all.filter(p=>p.m===m&&!p.kk&&(p.pos==='K'||p.pos==='DEF')).map(p=>p.rd));teBy[m]=pct(all.filter(p=>p.m===m&&p.rd<=3),'TE')}
+  const qbMe=avg(per(mine,p=>p.pos==='QB').map(p=>p.rd)),qbLg=avg(per(all,p=>p.pos==='QB').map(p=>p.rd));
+  const kdMe=avg(mine.filter(p=>!p.kk&&(p.pos==='K'||p.pos==='DEF')).map(p=>p.rd)),kdLg=avg(all.filter(p=>!p.kk&&(p.pos==='K'||p.pos==='DEF')).map(p=>p.rd));
+  const rank=(obj,v,desc)=>{const vals=Object.values(obj).filter(x=>x!=null).sort((a,b)=>desc?b-a:a-b);return vals.indexOf(v)+1};
+  const n=actives.length;
+  // board regulars and first-round history
+  const cnt={};for(const p of mine)(cnt[p.pid]??=[]).push(p.y);
+  const regs=Object.entries(cnt).filter(([,v])=>v.length>=3).sort((a,b)=>b[1].length-a[1].length).slice(0,5);
+  const r1=mine.filter(p=>p.rd===1).sort((a,b)=>a.y-b.y);
+  // keepers (franchise keepers files)
+  const kc={};for(const k of S.keepers)if(k[1]===mn)(kc[k[2]]??=[]).push(k[0]);
+  const keeps=Object.entries(kc).sort((a,b)=>b[1].length-a[1].length||Math.max(...b[1])-Math.max(...a[1])).slice(0,6);
+  // steals and busts
+  const ms=scored.filter(p=>p.m===mn&&!p.kk);
+  const steals=ms.filter(p=>p.rd>3).sort((a,b)=>(b.drk-b.prk)-(a.drk-a.prk)).slice(0,3);
+  const busts=ms.filter(p=>p.rd<=4).sort((a,b)=>(b.prk-b.drk)-(a.prk-a.drk)).slice(0,3);
+  const pk=p=>`${p.y} · round ${p.rd} · finished ${p.pos}${p.prk}`;
+  // tendencies and a jab
+  const t=[],jabs=[];
+  if(qbMe!=null){const rk=rank(qbBy,qbBy[mn],false);t.push(`First quarterback: round ${qbMe.toFixed(1)} on average (league ${qbLg.toFixed(1)}).`);
+    if(rk===1)jabs.push([3,`Nobody reaches for a quarterback earlier. Somewhere a running back is wondering what he did wrong.`]);
+    if(rk===n&&n>3)jabs.push([3,`Nobody waits longer for a quarterback. Whoever's left is the plan, apparently.`])}
+  if(kdMe!=null){const rk=rank(kdBy,kdBy[mn],false);t.push(`Kickers and defenses: round ${kdMe.toFixed(1)} on average (league ${kdLg.toFixed(1)}).`);
+    if(rk===1)jabs.push([4,`Takes kickers and defenses earlier than anyone in the league. Someone has to keep the kicker market honest.`]);
+    if(rk===n&&n>3)jabs.push([4,`The last manager in the league to care about kickers and defenses, and proud of it.`])}
+  const te=mix[0].c.find(c=>c.pos==='TE'),qb=mix[0].c.find(c=>c.pos==='QB');
+  if(te.me>=te.lg*2&&te.me>=8){t.push(`${te.me.toFixed(0)}% of rounds 1–3 picks are tight ends, against ${te.lg.toFixed(0)}% for the league.`);jabs.push([te.me/te.lg,`Has never met an early-round tight end worth passing on.`])}
+  if(qb.me>=qb.lg*1.6&&qb.me>=12){t.push(`${qb.me.toFixed(0)}% of rounds 1–3 picks are quarterbacks, against ${qb.lg.toFixed(0)}% for the league.`)}
+  if(qb.me<=qb.lg*0.5&&mix[0].c)t.push(`Almost never spends an early pick on a quarterback (${qb.me.toFixed(0)}% of rounds 1–3, league ${qb.lg.toFixed(0)}%).`);
+  if(regs.length&&regs[0][1].length>=4)jabs.push([regs[0][1].length/2,`${pname(regs[0][0])} has been on this draft board ${regs[0][1].length} times. At some point it's not a pick, it's a relationship.`]);
+  if(busts[0]&&busts[0].prk-busts[0].drk>=25)jabs.push([2,`The worst early pick, ${pname(busts[0].pid)} in ${busts[0].y}, finished ${busts[0].pos}${busts[0].prk}. The draft board has not forgotten.`]);
+  jabs.sort((a,b)=>b[0]-a[0]);
+  const cell=c=>`<td class="n">${c.me?c.me.toFixed(0)+'%':'–'}<br><span class="pos">${c.lg.toFixed(0)}%</span></td>`;
+  const plist=arr=>arr.length?`<table><tbody>${arr.map(p=>`<tr class="click" data-go="draft-${p.y}"><td>${plink(p.pid)}<br><span class="pos">${pk(p)}</span></td></tr>`).join('')}</tbody></table>`:'<p class="note">Not enough scored drafts yet.</p>';
+  return `<h2>Draft profile</h2><p class="sub">From ${yrs.length} draft boards, ${yrs[0]} to ${yrs.at(-1)}. Keepers are left out of the timing numbers.${jabs.length?' '+esc(jabs[0][1]):''}</p>
+  <div class="g2"><div class="card"><h3>Picks by round</h3><div class="scroll"><table><thead><tr><th></th>${PS.map(p=>`<th class="n">${p}</th>`).join('')}</tr></thead><tbody>${mix.map(r=>`<tr><td>${r.t}</td>${r.c.map(cell).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Top number is ${esc(mn)}, bottom is the league.</p>
+  ${t.length?`<h3 style="margin-top:16px">Tendencies</h3><ul>${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
+  <div class="card"><h3>First-round picks</h3><p style="margin:0">${r1.map(p=>`${p.y}: ${plink(p.pid)}${p.kk?' (kept)':''}`).join(' · ')||'None on record.'}</p>
+  ${regs.length?`<h3 style="margin-top:16px">Old flames</h3><p style="margin:0">${regs.map(([pid,ys])=>`${plink(pid)} (${ys.length} times)`).join(' · ')}</p>`:''}
+  ${keeps.length?`<h3 style="margin-top:16px">Keepers</h3><p style="margin:0">${keeps.map(([pid,ys])=>`${plink(pid)} (${ys.length} season${ys.length>1?'s':''})`).join(' · ')}</p>`:''}</div></div>
+  <div class="g2" style="margin-top:20px"><div class="card"><h3>Draft hall of fame</h3>${plist(steals)}</div><div class="card"><h3>Draft hall of shame</h3>${plist(busts)}</div></div>`;
+}
 function draftInfo(y){const s=S.seasons.find(x=>x.year===y&&x.draft.length);const ls=L.seasons[y];
   const val=pid=>{const p=DB.pl[pid];return p?.byY[y]?{all:p.byY[y].all}:{all:0}};
   const picks=s.draft.map(([rd,no,rid,pid,pos,tm,kp])=>({rd,no,m:typeof rid==='string'?rid:ls?.teams[rid]?.m,pid,pos,tm,kp,...val(pid)}));const per=picks.filter(p=>p.rd===1).length||14;const hasV=picks.some(p=>p.all>0);
