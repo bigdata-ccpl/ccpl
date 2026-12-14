@@ -394,6 +394,9 @@ function recordsMore(){
   const seq={};for(const g of [...reg,...po].sort((a,b)=>a.y-b.y||a.w-b.w))for(const [m,a,b] of [[g.a,g.pa,g.pb],[g.b,g.pb,g.pa]])(seq[m]??=[]).push({won:a>b,y:g.y,w:g.w});
   const streaks=v=>{const out=[];for(const [m,s] of Object.entries(seq)){let c=0,st=null;for(let i=0;i<=s.length;i++){if(i<s.length&&s[i].won===v){if(!c)st=s[i];c++}else{if(c>=5)out.push({m,n:c,a:st,b:s[i-1]});c=0}}}return out.sort((x,y)=>y.n-x.n).slice(0,10)};
   const top=(a,f,n=10)=>[...a].sort((x,y)=>f(y)-f(x)).slice(0,n);
+  const LASTY=Math.max(...ss.map(r=>Number(r.y)));
+  const pstreak=v=>{const out=[];for(const c of cs){const ys=[...c.yrs].map(Number).filter(y=>String(y)!==String(live)).sort((x,y)=>x-y);const P=new Set([...c.po].map(Number));let n=0,st=0,prev=0;const push=()=>{if(n>=3)out.push({m:c.m,n,a:st,b:prev,now:prev===ys[ys.length-1]&&prev===LASTY})};for(const y of ys){if(P.has(y)===v&&(n===0||y===prev+1)){if(!n)st=y;n++}else{push();n=P.has(y)===v?1:0;st=y}prev=y}push()}return out.sort((x,y)=>y.n-x.n||y.b-x.b).slice(0,10)};
+  const psl=s=>`${esc(s.m)}<br><span class="pos">${s.a} to ${s.b}${s.now?' · still going':''}</span>`;
   const card=(t,arr,val,lab,go)=>`<div class="card"><h3>${t}</h3><table><tbody>${arr.map((r,i)=>`<tr${go?` class="click" data-go="${go(r)}"`:''}><td>${i+1}</td><td>${lab(r)}</td><td class="n"><b>${val(r)}</b></td></tr>`).join('')}</tbody></table></div>`;
   const rec=r=>`${r.w}-${r.l}${r.t?'-'+r.t:''}`;const sl=r=>`${esc(r.m)}<br><span class="pos">${r.y} · ${rec(r)} · ${esc(DB.teamName(r.y,r.m)||'')}</span>`;const sg=r=>`season-${r.y}`;
   const cl=c=>`${esc(c.m)}<br><span class="pos">${c.yrs.size} seasons · ${c.w}-${c.l}</span>`;const cg=c=>`manager-${slug(c.m)}`;
@@ -407,8 +410,9 @@ function recordsMore(){
   ${card('Most points per game',top(ss,r=>r.pf/r.g),r=>f1(r.pf/r.g),sl,sg)}${card('Fewest points per game',top(ss,r=>-r.pf/r.g),r=>f1(r.pf/r.g),sl,sg)}
   ${card('Best records',top(ss,r=>(r.w+r.t/2)/r.g+r.pf/1e6),rec,sl,sg)}${card('Worst records',top(ss,r=>-(r.w+r.t/2)/r.g-r.pf/1e6),rec,sl,sg)}
   ${card('Toughest schedules',top(ss,r=>r.pa/r.g),r=>f1(r.pa/r.g),r=>`${sl(r)}`,sg)}${card('Easiest schedules',top(ss,r=>-r.pa/r.g),r=>f1(r.pa/r.g),sl,sg)}
-  </div><h2>Streaks</h2><p class="sub">Regular season and playoff games in a row, across seasons. Consolation games don't count.</p><div class="grid">
+  </div><h2>Streaks</h2><p class="sub">Games in a row count regular season and playoff games across seasons; consolation games don't count. Playoff streaks and droughts count seasons in a row, since 2011.</p><div class="grid">
   ${card('Longest winning streaks',streaks(true),s=>s.n,stl)}${card('Longest losing streaks',streaks(false),s=>s.n,stl)}
+  ${card('Longest playoff streaks',pstreak(true),s=>s.n,psl,s=>`manager-${slug(s.m)}`)}${card('Longest playoff droughts',pstreak(false),s=>s.n,psl,s=>`manager-${slug(s.m)}`)}
   </div><h2>Career records</h2><p class="sub">All seasons since 2011. Playoff games are quarterfinals, semifinals and finals.</p><div class="grid">
   ${card('Most regular-season wins',top(cs,c=>c.w),c=>c.w,cl,cg)}${card('Best win percentage (5+ seasons)',top(cs.filter(c=>c.yrs.size>=5),c=>c.w/(c.w+c.l)),c=>(c.w/(c.w+c.l)*100).toFixed(1)+'%',cl,cg)}
   ${card('Most career points',top(cs,c=>c.pf),c=>Math.round(c.pf).toLocaleString(),cl,cg)}${card('Most playoff appearances',top(cs,c=>c.po.size*100+c.pw),c=>c.po.size,c=>`${esc(c.m)}<br><span class="pos">${c.pw}-${c.pl} in the playoffs</span>`,cg)}
