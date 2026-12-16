@@ -108,6 +108,19 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 .banner .bm{font:700 20px/1.1 Bitter,serif;margin-top:6px}
 .banner .bt{font-size:13px;font-weight:600;color:#3a2f1c;line-height:1.25}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.rk td:first-child{width:34px}.rk td.md{text-align:center}.rk td.md span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 13px/1 Barlow,sans-serif;color:#111}
+.rk td.m1 span{background:linear-gradient(135deg,#f3d98b,#bc9956)}.rk td.m2 span{background:linear-gradient(135deg,#e6e6e6,#9c9c9c)}.rk td.m3 span{background:linear-gradient(135deg,#e2a878,#a8683f)}
+.rk tr.top1 td{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+table.top3 tbody tr:nth-child(n+4){display:none}
+button.more{display:block;width:100%;margin-top:10px;min-height:38px;padding:6px 10px;background:transparent;border:1px dashed #3a3326;color:var(--gold2);font-size:14px}button.more:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.schart .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:0 0 8px}.schart .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.schart svg{display:block;max-width:none}.schart .ax{fill:var(--mute);font:12px Barlow,sans-serif}.schart .gl{stroke:var(--line);stroke-width:1}.schart .gl.mid{stroke-dasharray:3 4;stroke:#4a4234}.schart .tr{fill:#f3d27f;font-size:13px}
+.schart g.sb,.bump g.bl{cursor:pointer}.schart g.sb:hover path{filter:brightness(1.2)}
+#tip{position:fixed;z-index:20;pointer-events:none;background:#0d0c0a;border:1px solid var(--acc);color:var(--ink);font-size:13px;padding:5px 9px;border-radius:6px;white-space:nowrap;display:none}
+.bump svg{display:block;max-width:none}.bump .ax{fill:var(--mute);font:12px Barlow,sans-serif}
+.bump .ln{fill:none;stroke:#3d372d;stroke-width:2;stroke-linecap:round}.bump .hit{fill:none;stroke:transparent;stroke-width:14}.bump .dt{fill:#3d372d;stroke:var(--panel);stroke-width:2}
+.bump .nm{fill:var(--mute);font:13px Barlow,sans-serif;cursor:pointer}.bump g.bl:hover .ln{stroke:#7d7a72}.bump g.bl:hover .nm{fill:var(--ink)}
+.bump g.bl.on .ln{stroke:var(--c);stroke-width:3}.bump g.bl.on .dt{fill:var(--c);r:5}.bump g.bl.on .nm{fill:var(--ink);font-weight:700}
 </style>
 <script>new MutationObserver(()=>{for(const t of document.querySelectorAll('table.stack:not(.chk)')){t.classList.add('chk');if((t.tHead?.rows[0]?.cells.length||0)>6)t.classList.add('wide')}for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -285,12 +298,32 @@ function seasonSummary(y){
   if(c&&c.s)out.push(`${esc(last.m)} finished last at ${rec(last)}.`);
   return `<div class="card" style="margin:6px 0 16px;max-width:900px"><p style="margin:0;line-height:1.6">${out.join(' ')}</p></div>`;
 }
+function bumpChart(y){
+  const reg=DB.games.filter(g=>g.y===y&&g.t==='Regular Season'&&!g.live).sort((a,b)=>a.w-b.w);if(!reg.length)return '';
+  const wks=[...new Set(reg.map(g=>g.w))];if(wks.length<3)return '';
+  const tot={},ranks={};const ms=[...new Set(reg.flatMap(g=>[g.a,g.b]))];for(const m of ms)tot[m]={w:0,l:0,t:0,pf:0};
+  for(const w of wks){for(const g of reg.filter(x=>x.w===w)){for(const [m,a,b] of [[g.a,g.pa,g.pb],[g.b,g.pb,g.pa]]){const r=tot[m];r.pf+=a;a>b?r.w++:a<b?r.l++:r.t++}}
+    const ord=[...ms].sort((a,b)=>(tot[b].w+tot[b].t/2)-(tot[a].w+tot[a].t/2)||tot[b].pf-tot[a].pf);ord.forEach((m,i)=>{(ranks[m]??=[]).push({w,rk:i+1,rec:`${tot[m].w}-${tot[m].l}${tot[m].t?'-'+tot[m].t:''}`})})}
+  const n=ms.length,cw=wks.length>13?52:58,rh=26,left=34,top=14,W=left+(wks.length-1)*cw+150,H=top+(n-1)*rh+40;
+  const X=i=>left+i*cw,Y=r=>top+(r-1)*rh;
+  const path=a=>a.map((p,i)=>i?`C${X(i-1)+cw/2},${Y(a[i-1].rk)} ${X(i)-cw/2},${Y(p.rk)} ${X(i)},${Y(p.rk)}`:`M${X(0)},${Y(p.rk)}`).join('');
+  const fin=m=>ranks[m][ranks[m].length-1].rk;
+  const lines=ms.sort((a,b)=>fin(b)-fin(a)).map(m=>{const a=ranks[m],d=path(a);return `<g class="bl" data-m="${esc(m)}"><path d="${d}" class="hit"/><path d="${d}" class="ln"/>${a.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.rk)}" r="4" class="dt" data-tip="${esc(m)} · week ${p.w}: ${p.rk}${['th','st','nd','rd'][p.rk%100>10&&p.rk%100<14?0:p.rk%10]||'th'} at ${p.rec}"/>`).join('')}<text x="${X(a.length-1)+12}" y="${Y(fin(m))+4}" class="nm">${fin(m)}. ${esc(m)}</text></g>`}).join('');
+  const ax=wks.map((w,i)=>`<text x="${X(i)}" y="${H-8}" text-anchor="middle" class="ax">${w}</text>`).join('')+`<text x="${left-12}" y="${Y(1)+4}" text-anchor="end" class="ax">1</text><text x="${left-12}" y="${Y(n)+4}" text-anchor="end" class="ax">${n}</text>`;
+  const def=DB.champ[y]?.m&&ms.includes(DB.champ[y].m)?DB.champ[y].m:Object.entries(L.meta?.[y]||{}).find(([,v])=>v?.seed===1)?.[0]||[...ms].sort((a,b)=>fin(a)-fin(b))[0];
+  return `<h2>Standings, week by week</h2><p class="sub">Where every team stood after each regular-season week, by record and then points. Tap names or lines to compare up to three teams; hover a dot for the record.</p><div class="card bump" data-def="${esc(def)}"><div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${y} standings by week">${ax}${lines}</svg></div><p class="note" style="margin:6px 0 0">Ranks are by wins, then points scored. Division winners can be seeded higher than their record rank.</p></div>`;
+}
+const BUMPC=['#c4952c','#338ced','#e24d8b'];
+function bumpPaint(card){const sel=card._sel||[];for(const g of card.querySelectorAll('g.bl')){const i=sel.indexOf(g.dataset.m);g.classList.toggle('on',i>=0);g.style.setProperty('--c',i>=0?BUMPC[card._col[g.dataset.m]]:'');if(i>=0)g.parentNode.appendChild(g)}}
+function bumpInit(){for(const card of document.querySelectorAll('.bump')){card._sel=[card.dataset.def];card._col={[card.dataset.def]:0};bumpPaint(card);const sc=card.querySelector('.scroll');if(sc)sc.scrollLeft=sc.scrollWidth}}
+document.addEventListener('click',e=>{const g=e.target.closest('.bump g.bl');if(!g)return;const card=g.closest('.bump'),m=g.dataset.m;let sel=card._sel;
+  if(sel.includes(m)){sel.splice(sel.indexOf(m),1);delete card._col[m]}else{if(sel.length>=3){const old=sel.shift();delete card._col[old]}const used=Object.values(card._col);card._col[m]=[0,1,2].find(i=>!used.includes(i));sel.push(m)}bumpPaint(card)});
 function season(y){
   const gs=DB.games.filter(g=>g.y===y);const weeks=[...new Set(gs.map(g=>g.w))].sort((a,b)=>b-a);const c=DB.champ[y];
   const yrs=DB.years;const i=yrs.indexOf(y);
   return `<section class="hero"><div class="wrap"><div class="controls"><a class="pill" href="#seasons">All seasons</a>${yrs[i-1]?`<a class="pill" href="#season-${yrs[i-1]}">◀ ${yrs[i-1]}</a>`:''}${yrs[i+1]?`<a class="pill" href="#season-${yrs[i+1]}">${yrs[i+1]} ▶</a>`:''}${S.seasons.find(x=>x.year===y&&x.draft.length)?`<a class="pill acc" href="#draft-${y}">${y} draft</a>`:''}</div>
   <h1>${c?`${y}: ${esc(c.m)} won it all`:`${y} season`}</h1><p class="sub">${c?(c.s?`Beat ${esc(c.ru)} ${f1(c.s[0])} to ${f1(c.s[1])} in the championship.`:`${esc(c.team||'')}. The first CCPL season: only the champion and the draft survive, so there are no game scores.`):'Season in progress.'}</p>${seasonSummary(y)}${gs.length?`<div class="card">${standTable(y)}</div>`:''}</div></section>
-  <div class="wrap">${!gs.length&&S.seasons.find(x=>x.year===y)?.draft.length?(()=>{const d=S.seasons.find(x=>x.year===y).draft;const by={};for(const p of d){if(typeof p[2]==='string')(by[p[2]]??=[]).push(p)}return `<h2>The ${y} teams and their first three picks</h2><div class="scroll"><table class="stack"><thead><tr><th>Manager</th><th>Round 1</th><th>Round 2</th><th>Round 3</th></tr></thead><tbody>${Object.entries(by).sort((a,b)=>a[1][0][1]-b[1][0][1]).map(([m,ps])=>`<tr><td>${DB.M[m]?mlink(m):esc(m)}${DB.champ[y]?.m===m?' <span class="pill acc">Champ</span>':''}</td>${ps.slice(0,3).map(p=>`<td>${esc(pname(p[3]))} <span class="pos">${esc(p[4])}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>`})():''}${weeks.map(w=>`<h3 style="margin-top:1.2em">Week ${w}</h3><div class="scores">${gs.filter(g=>g.w===w).sort((a,b)=>PO.indexOf(b.t)-PO.indexOf(a.t)).map(g=>scoreCard(g,g.t==='Regular Season'?'Regular season':g.t)).join('')}</div>`).join('')}</div>`;
+  <div class="wrap">${!gs.length&&S.seasons.find(x=>x.year===y)?.draft.length?(()=>{const d=S.seasons.find(x=>x.year===y).draft;const by={};for(const p of d){if(typeof p[2]==='string')(by[p[2]]??=[]).push(p)}return `<h2>The ${y} teams and their first three picks</h2><div class="scroll"><table class="stack"><thead><tr><th>Manager</th><th>Round 1</th><th>Round 2</th><th>Round 3</th></tr></thead><tbody>${Object.entries(by).sort((a,b)=>a[1][0][1]-b[1][0][1]).map(([m,ps])=>`<tr><td>${DB.M[m]?mlink(m):esc(m)}${DB.champ[y]?.m===m?' <span class="pill acc">Champ</span>':''}</td>${ps.slice(0,3).map(p=>`<td>${esc(pname(p[3]))} <span class="pos">${esc(p[4])}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>`})():''}${bumpChart(y)}${weeks.map(w=>`<h3 style="margin-top:1.2em">Week ${w}</h3><div class="scores">${gs.filter(g=>g.w===w).sort((a,b)=>PO.indexOf(b.t)-PO.indexOf(a.t)).map(g=>scoreCard(g,g.t==='Regular Season'?'Regular season':g.t)).join('')}</div>`).join('')}</div>`;
 }
 
 function game(k){
@@ -314,6 +347,20 @@ function managers(){
   const act=ms0.filter(m=>m.years.has(cy)),old=ms0.filter(m=>!m.years.has(cy));
   return `<div class="wrap"><h1>Managers</h1><p class="sub">Career records across every season, regular season and playoffs counted apart. Tap a row for the full page.</p><h2>Active owners</h2><p class="note">The ${act.length} managers playing in ${cy}.</p>${tbl(act)}<h2>Former owners</h2>${tbl(old)}${droughts()}</div>`;
 }
+function seasonChart(name,rows){
+  const rs=rows.filter(x=>x.r).sort((a,b)=>a.y-b.y);if(rs.length<2)return '';
+  const cat=y=>{const r=result(y,name);return r==='Champion'?0:r==='Runner-up'||r==='Final'?1:r?2:3};
+  const COL=['#f3d27f','#d08a2e','#7d7a72','#504a40'],LAB=['Champion','Made the final','Playoffs','Missed'];
+  const bw=rs.length>12?36:44,gap=12,H=150,top=18,base=top+H,W=rs.length*(bw+gap)+40;
+  const yv=v=>base-v*H;
+  const bars=rs.map((x,i)=>{const g=x.r.w+x.r.l+(x.r.t||0),v=g?(x.r.w+(x.r.t||0)/2)/g:0,c=cat(x.y),X=40+i*(bw+gap),Y=yv(v),h=Math.max(base-Y,2),rad=Math.min(4,h);
+    const res=result(x.y,name)||'Missed the playoffs';const sd=L.meta?.[x.y]?.[name]?.seed;
+    const tip=`${x.y} · ${x.r.w}-${x.r.l}${x.r.t?'-'+x.r.t:''} · ${res}${sd?` (${sd} seed)`:''}`;
+    return `<g class="sb" data-tip="${esc(tip)}" data-go="season-${x.y}"><rect x="${X-gap/2}" y="${top-14}" width="${bw+gap}" height="${H+40}" fill="transparent"/><path d="M${X},${base}V${base-h+rad}q0,-${rad} ${rad},-${rad}h${bw-2*rad}q${rad},0 ${rad},${rad}V${base}Z" fill="${COL[c]}"/>${c===0?`<text x="${X+bw/2}" y="${base-h-5}" text-anchor="middle" class="tr">★</text>`:''}<text x="${X+bw/2}" y="${base+16}" text-anchor="middle" class="ax">'${String(x.y).slice(2)}</text></g>`}).join('');
+  const grid=[0,.5,1].map(v=>`<line x1="34" x2="${W}" y1="${yv(v)}" y2="${yv(v)}" class="gl${v===.5?' mid':''}"/><text x="28" y="${yv(v)+4}" text-anchor="end" class="ax">${v*100}%</text>`).join('');
+  const used=[...new Set(rs.map(x=>cat(x.y)))].sort();
+  return `<h2>Season by season</h2><p class="sub">Regular-season win percentage each year, colored by how the season ended. Hover or tap a bar for the record; click to open the season.</p><div class="card schart"><div class="lg">${used.map(c=>`<span><i style="background:${COL[c]}"></i>${LAB[c]}${c===0?' ★':''}</span>`).join('')}</div><div class="scroll"><svg viewBox="0 0 ${W} ${base+24}" width="${W}" height="${base+24}" role="img" aria-label="${esc(name)} regular-season win percentage by season">${grid}${bars}</svg></div></div>`;
+}
 function manager(s){
   const m=Object.values(DB.M).find(x=>slug(x.name)===s);if(!m)return notFound();
   const ys=[...m.years].sort((a,b)=>b-a);
@@ -323,9 +370,13 @@ function manager(s){
   const best=[...m.games.filter(g=>!g.live)].sort((a,b)=>b.pf-a.pf).slice(0,5);
   const tw=DB.tw.filter(e=>e.m===m.name&&!e.live&&e.mx);const twAll=DB.tw.filter(e=>e.m===m.name);const left=tw.reduce((s,e)=>s+(e.mx-e.pts),0);const eff=tw.length?tw.reduce((s,e)=>s+e.pts,0)/tw.reduce((s,e)=>s+e.mx,0)*100:0;
   const fav=Object.values(DB.pl).map(p=>({p,v:p.byM[m.name]})).filter(x=>x.v).sort((a,b)=>b.v.pts-a.v.pts).slice(0,12);
-  return `<section class="hero"><div class="wrap"><h1>${esc(m.name)}</h1><p class="sub">${m.years.size} seasons · ${m.titles.length?m.titles.length+' title'+(m.titles.length>1?'s':'')+' ('+m.titles.join(', ')+')':'No titles yet'}${m.ru.length?' · runner-up '+m.ru.join(', '):''}</p>
+  return `<section class="hero"><div class="wrap"><h1>${esc(m.name)}</h1><p class="sub">${m.years.size} seasons · ${m.titles.length?m.titles.length+' title'+(m.titles.length>1?'s':'')+' ('+m.titles.join(', ')+')':'No titles yet'}${m.ru.length?' · runner-up '+m.ru.join(', '):''}</p>${(()=>{const cy=Math.max(...DB.years);if(!m.years.has(cy))return '';const md=L.meta?.[cy]?.[m.name];const st=standings(cy);const i=st.findIndex(r=>r.m===m.name);const r=st[i];if(!r)return '';const res=result(cy,m.name);const pl=[];
+ pl.push(`<span class="pill">${cy}: ${r.w}-${r.l}${r.t?'-'+r.t:''}, ${i+1}${['th','st','nd','rd'][(i+1)%100>10&&(i+1)%100<14?0:(i+1)%10]||'th'} of ${st.length}</span>`);
+ if(md?.seed)pl.push(`<span class="pill acc">${md.seed} seed${res&&res!=='Quarterfinal'?' · '+esc(res):''}</span>`);else if(i===st.length-1&&!r.live&&st.every(x=>x.w+x.l+(x.t||0)>=13))pl.push(`<span class="pill" style="border-color:var(--loss);color:var(--loss)">Ditch duty</span>`);
+ const tr=m.titles.length?`<span class="pill acc" title="Titles">${'★'.repeat(m.titles.length)} ${m.titles.length} title${m.titles.length>1?'s':''}</span>`:'';
+ return `<p class="controls" style="margin:-4px 0 14px">${tr}${pl.join('')}</p>`})()}
   <div class="stats"><div><span>Regular season</span><b class="big">${m.w}-${m.l}${m.t?'-'+m.t:''}</b></div><div><span>Win %</span><b class="big">${m.g?(m.w/m.g*100).toFixed(1):'–'}</b></div><div><span>Playoffs</span><b class="big">${m.pw}-${m.pl}</b></div><div><span>Points per game</span><b class="big">${m.g?f1(m.pf/m.g):'–'}</b></div><div><span>Luck, wins above all-play</span><b class="big">${(()=>{const v=Object.values(DB.luck).reduce((s,ys)=>s+(ys[m.name]?.luck||0),0);return (v>0?'+':'')+v.toFixed(1)})()}</b></div></div></div></section>
-  <div class="wrap">${BIO[m.name]?`<h2>History</h2>${BIO[m.name].split('\n\n').map(p=>`<p class="bio">${esc(p)}</p>`).join('')}`:''}<div class="g2"><div><h2>By season</h2><table class="stack"><thead><tr><th>Year</th><th>Team</th><th class="n">W-L</th><th class="n">Seed</th><th>Playoffs</th><th class="n">PF</th><th class="n">Power Score</th></tr></thead><tbody>${rows.map(x=>!x.r?`<tr class="click" data-go="season-${x.y}"><td>${x.y}*${DB.champ[x.y]?.m===m.name?' <span class="pill acc">Champ</span>':''}</td><td>${esc(DB.teamName(x.y,m.name)||'Unknown')}</td><td class="n">*</td><td class="n">*</td><td>*</td><td class="n">*</td><td class="n">*</td></tr>`:`<tr class="click" data-go="season-${x.y}"><td>${x.y}${DB.champ[x.y]?.m===m.name?' <span class="pill acc">Champ</span>':''}</td><td>${esc(DB.teamName(x.y,m.name))}</td><td class="n">${x.r.w}-${x.r.l}</td><td class="n">${L.meta?.[x.y]?.[m.name]?.seed??'–'}</td><td>${result(x.y,m.name)}</td><td class="n">${f1(x.r.pf)}</td><td class="n">${psFmt(power(x.y)[m.name]?.ps)}</td></tr>`).join('')}</tbody></table>${rows.some(x=>!x.r)?'<p class="note">* 2010 data is incomplete: only the champion, team names and the draft survive, so there is no record or scoring for that season.</p>':''}</div>
+  <div class="wrap">${BIO[m.name]?`<h2>History</h2>${BIO[m.name].split('\n\n').map(p=>`<p class="bio">${esc(p)}</p>`).join('')}`:''}${seasonChart(m.name,rows)}<div class="g2"><div><h2>By season</h2><table class="stack"><thead><tr><th>Year</th><th>Team</th><th class="n">W-L</th><th class="n">Seed</th><th>Playoffs</th><th class="n">PF</th><th class="n">Power Score</th></tr></thead><tbody>${rows.map(x=>!x.r?`<tr class="click" data-go="season-${x.y}"><td>${x.y}*${DB.champ[x.y]?.m===m.name?' <span class="pill acc">Champ</span>':''}</td><td>${esc(DB.teamName(x.y,m.name)||'Unknown')}</td><td class="n">*</td><td class="n">*</td><td>*</td><td class="n">*</td><td class="n">*</td></tr>`:`<tr class="click" data-go="season-${x.y}"><td>${x.y}${DB.champ[x.y]?.m===m.name?' <span class="pill acc">Champ</span>':''}</td><td>${esc(DB.teamName(x.y,m.name))}</td><td class="n">${x.r.w}-${x.r.l}</td><td class="n">${L.meta?.[x.y]?.[m.name]?.seed??'–'}</td><td>${result(x.y,m.name)}</td><td class="n">${f1(x.r.pf)}</td><td class="n">${psFmt(power(x.y)[m.name]?.ps)}</td></tr>`).join('')}</tbody></table>${rows.some(x=>!x.r)?'<p class="note">* 2010 data is incomplete: only the champion, team names and the draft survive, so there is no record or scoring for that season.</p>':''}</div>
   <div><h2>Head to head</h2><p class="note">Every game, playoffs and consolation included.</p><table><thead><tr><th>Opponent</th><th class="n">W-L</th><th class="n">Win %</th></tr></thead><tbody>${Object.entries(h2h).sort((a,b)=>(b[1].w+b[1].l)-(a[1].w+a[1].l)).map(([o,r])=>`<tr><td>${mlink(o)}</td><td class="n">${r.w}-${r.l}${r.t?'-'+r.t:''}</td><td class="n">${(r.w/(r.w+r.l+r.t)*100).toFixed(0)}</td></tr>`).join('')}</tbody></table></div></div>
   ${fav.length?`<h2>Most points started for ${esc(m.name)}</h2><div class="bars">${fav.map(x=>`<div><a href="#player-${esc(x.p.id)}">${esc(pname(x.p.id))}</a><i style="width:${x.v.pts/fav[0].v.pts*100}%"></i><span>${f0(x.v.pts)}</span></div>`).join('')}</div>`:''}
   ${draftProfile(m.name)}
@@ -746,8 +797,12 @@ function route(){
   const sec=h.split('-')[0];const map={season:'seasons',game:'seasons',trades:'trades',manager:'managers',player:'players',draft:'drafts',archive:'clubhouse'};
   const cur='#'+(map[sec]||sec);for(const a of document.querySelectorAll('nav .menu a'))a.classList.toggle('on',a.getAttribute('href')===cur);for(const a of document.querySelectorAll('nav > a.top'))a.classList.toggle('on',a.getAttribute('href')===cur);for(const d of document.querySelectorAll('nav .dd'))d.querySelector('.top').classList.toggle('on',!!d.querySelector('.menu a.on'));document.body.classList.remove('navopen');if(document.activeElement?.closest?.('nav'))document.activeElement.blur();$('#burger').setAttribute('aria-expanded','false');
   if(h==='players'){plist();for(const [id,set] of [['pq',v=>pq=v],['ppos',v=>ppos_=v],['pyr',v=>pyr=v]])$('#'+id).addEventListener('input',e=>{set(e.target.value);plist()})}
+  if(h==='records'||h==='power')rankCards();
+  bumpInit();
   window.scrollTo(0,0);
 }
+function rankCards(){for(const tb of document.querySelectorAll('#app .card > table')){if(tb.tHead)continue;const rows=[...(tb.tBodies[0]?.rows||[])];if(rows.length<2||rows[0].cells[0]?.textContent.trim()!=='1')continue;tb.classList.add('rk');rows.forEach((r,i)=>{const c=r.cells[0];const n=c.textContent.trim();if(i<3&&/^[123]$/.test(n)){c.classList.add('md','m'+n);c.innerHTML=`<span>${n}</span>`}if(n==='1')r.classList.add('top1')});if(rows.length>3){tb.classList.add('top3');const b=document.createElement('button');b.className='more';b.type='button';b.textContent=`Show all ${rows.length}`;b.onclick=()=>{const c=tb.classList.toggle('top3');b.textContent=c?`Show all ${rows.length}`:'Show top 3'};tb.after(b)}}}
+{const tp=document.createElement('div');tp.id='tip';document.body.appendChild(tp);const show=(e,t)=>{tp.textContent=t;tp.style.display='block';const w=tp.offsetWidth;tp.style.left=Math.max(6,Math.min(innerWidth-w-6,e.clientX-w/2))+'px';tp.style.top=(e.clientY-38)+'px'};addEventListener('pointermove',e=>{const g=e.target.closest?.('[data-tip]');if(g)show(e,g.dataset.tip);else tp.style.display='none'});addEventListener('scroll',()=>tp.style.display='none',{passive:true})}
 document.addEventListener('click',e=>{if(e.target.closest('a'))return;const t=e.target.closest('[data-go]');if(t)location.hash=t.dataset.go});
 addEventListener('hashchange',route);
 $('#burger').addEventListener('click',()=>{const o=document.body.classList.toggle('navopen');$('#burger').setAttribute('aria-expanded',o)});
