@@ -4,9 +4,10 @@
 <title>CCPL | Carroll County Premier League</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
-// Turn a plain path like /manager-cody or /archive-matchups-2026-15 into the site's # route
-var p=location.pathname.replace(/^\/+|\/+$/g,'').replace(/\//g,'-');
-location.replace('/'+(p?'#'+p:''));
+// GitHub Pages serves this for any address that isn't a real file.
+// Hand the path to the main page, which shows that page at the same clean address.
+var p=location.pathname.replace(/^\/+|\/+$/g,'');
+location.replace('/'+(p?'?r='+encodeURIComponent(p):''));
 </script>
 </head><body style="background:#171512;color:#eee;font-family:sans-serif;padding:2rem">
 <p><a href="/" style="color:#f3d27f">Go to the CCPL home page</a></p>
