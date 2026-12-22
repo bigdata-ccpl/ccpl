@@ -260,7 +260,7 @@ function scoreCard(g,label){
 
 function poBoard(y,w,wk,rec,notStarted){
   const sd=m=>L.meta?.[y]?.[m]?.seed;const rk=Object.fromEntries(standings(y).map((r,i)=>[r.m,i+1]));
-  const GR=[['Playoffs','Quarterfinals'],['Semi-Finals','Semifinals'],['Championship','Championship'],['Consolation','Consolation'],['Toilet Bowl','Toilet bowl']];
+  const GR=[['Playoffs','Quarterfinals'],['Semi-Finals','Semifinals'],['Championship','Championship'],['Toilet Bowl','Toilet bowl']];
   const card=g=>{let [A,B,pa,pb]=[g.a,g.b,g.pa,g.pb];const s1=sd(A)??rk[A],s2=sd(B)??rk[B];if(s2<s1)[A,B,pa,pb]=[B,A,pb,pa];
     const mult=g.t==='Playoffs'?2:g.t==='Semi-Finals'?1:0;const d=((rec[A]?.w||0)-(rec[B]?.w||0))*mult;const hs=d>0?`${esc(A)} +${d} home field included${g.hs?' (Sleeper adds it after the week)':''}`:d<0?`${esc(B)} +${-d} home field included${g.hs?' (Sleeper adds it after the week)':''}`:'';
     const pk=(typeof PICKS!=='undefined'&&PICKS[`${y}-${w}-${[A,B].sort().join('|')}`])||'';
