@@ -1054,7 +1054,7 @@ function chronicle(y,w){
   const tr=S0?.trades?tradeRows(S0).filter(t=>t.w===w).map(t=>`<p><b>Trade.</b> ${t.sd.map(x=>`${mlink(x.m)} got ${[...x.ps.map(p=>plink(p.pid)),...x.pk.map(p=>`a ${p.sy} round ${p.rd} pick`),...(x.faab?[`$${x.faab} in waiver money`]:[])].join(', ')||'nothing listed'}`).join('. ')}.</p>`).join(''):'';
   const wire=tr+Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join('');
   return shell(`<div class="lead"><h2>${lead.head}</h2><p>${lead.deck}${more(lead.g)}</p></div>
-  <div class="cols"><div>${crSec('Also this week',stories.slice(1).map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}${more(s.g)}</p></div>`).join(''),1)}${crSec(po?'Playoff star':'Star of the week',star,2)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),3)}${crSec('Start/sit crimes',cr)}${crSec('Points left on the bench',line)}${crSec('Player notebook',perf.join(''))}<div id="crstat"></div>${crSec('Luck report',luck.join(''))}${crSec('For the record',note.join(''))}${crSec('The wire',wire)}</div>
+  <div class="cols"><div>${crSec('Also this week',stories.slice(1).map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}${more(s.g)}</p></div>`).join(''),1)}${crSec(po?'Playoff star':'Star of the week',star,2)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),3)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),3)}${crSec('Start/sit crimes',cr)}${crSec('Points left on the bench',line)}${crSec('Player notebook',perf.join(''))}<div id="crstat"></div>${crSec('Luck report',luck.join(''))}${crSec('For the record',note.join(''))}${crSec('The wire',wire)}</div>
   <div>${crSec(po?'Playoff manager of the week':'Manager of the week',face,3)}${crSec('By the numbers',tape,4)}${crSec('Scores',scores,3)}<div id="crodds"></div>${crSec('Streaks',streaks)}${crSec('Best starter at each position',best)}${crSec(`Standings after week ${w}`,table)}</div></div>
   ${eff.length?'':`<p class="note" style="margin:16px 0 0">ESPN kept only the starters before 2018, so this issue has no bench or lineup stories.</p>`}`);
 }
@@ -1281,6 +1281,94 @@ function crInit(y,w){
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say(b,'Saved')}}catch(err){if(err.name!=='AbortError')say(b,'Couldn\'t save')}};
   if(crLive(y,w))crLiveRun(y,w);else{crStatSheet(y,w);crOdds(y,w)}
 }
+// Big Data's Fact of the Week: one piece of league trivia per issue, worked out from the data as it stood that week.
+// Issues are walked in order, so an old issue never knows the future. Each fact is used once and each kind of fact rests before it comes back.
+const BDREST=9,BDSKIP=['Ray Rice','Aaron Hernandez'];
+const BDNFL={ARI:'Cardinals',ATL:'Falcons',BAL:'Ravens',BUF:'Bills',CAR:'Panthers',CHI:'Bears',CIN:'Bengals',CLE:'Browns',DAL:'Cowboys',DEN:'Broncos',DET:'Lions',GB:'Packers',HOU:'Texans',IND:'Colts',JAX:'Jaguars',JAC:'Jaguars',KC:'Chiefs',LAC:'Chargers',SD:'Chargers',LAR:'Rams',STL:'Rams',LV:'Raiders',OAK:'Raiders',MIA:'Dolphins',MIN:'Vikings',NE:'Patriots',NO:'Saints',NYG:'Giants',NYJ:'Jets',PHI:'Eagles',PIT:'Steelers',SEA:'Seahawks',SF:'49ers',TB:'Buccaneers',TEN:'Titans',WAS:'Commanders'};
+const BDPOS={QB:'quarterback',RB:'running back',WR:'wide receiver',TE:'tight end',K:'kicker',DEF:'defense'};
+function bigFact(y,w){
+  if(!DB.bdf){DB.bdf={};
+    const n1=v=>n0(v.toFixed(1)),n0=v=>{const [a,b]=String(v).split('.');return a.replace(/\B(?=(\d{3})+$)/g,',')+(b?'.'+b:'')},wk=g=>`week ${g.w} of ${g.y}`;
+    const teams=[...new Set(Object.values(BDNFL))],last1={},drafted={},games=[],scores={},pairs={},weeks={},mg={},pl={},opp={},adds={},used=new Set(),last={};let total=0,kq=[0,0];
+    const M=m=>mg[m]??={m,g:0,pts:0,cw:0,cl:0,hl:0,zero:0,ps:new Set()},best=(a,f)=>[...a].sort((x,z)=>f(z)-f(x))[0];
+    const byWeek={},boxes={};for(const g of DB.games)(byWeek[g.y*100+g.w]??=[]).push(g);for(const e of DB.tw)(boxes[e.y*100+e.w]??=[]).push(e);
+    const DR=S.seasons.map(s=>({y:s.year,p:s.draft.map(d=>({r:d[0],n:d[1],m:typeof d[2]==='string'?d[2]:L.seasons[s.year]?.teams[d[2]]?.m,p:d[3],pos:d[4],nfl:BDNFL[d[5]],kp:d[6]})).filter(d=>d.m&&d.m!=='Unknown')})),DM={};
+    for(const d of DR)for(const p of d.p)((DM[p.m]??={})[d.y]??=[]).push(p);
+    crIssues().forEach(([yy,ww],i)=>{
+      const k=yy*100+ww,gs=byWeek[k]||[],now=!gs.some(g=>g.live),reg=gs.some(g=>g.t==='Regular Season'),ms=[...new Set(gs.flatMap(g=>[g.a,g.b]))],C=[],asOf=now?'Through this week':'Going into this week';
+      // key: never repeated. s: how good it is next to others of the same kind. b: a bonus for things that happened this very week.
+      const ready=kind=>kind==='ago'||last[kind]==null||i-last[kind]>=(kind==='origin'?2:kind==='board'&&yy<2013?2:BDREST),add=(kind,key,s,head,text,b=0)=>{if(ready(kind)&&!used.has(kind+key))C.push({kind,key:kind+key,s,b,head,text})};
+      const box=now?(boxes[k]||[]).filter(e=>ms.includes(e.m)):[],real=g=>g.t==='Regular Season'||PO.includes(g.t);
+      // This week's lineups, compared with everything before them.
+      const who=n=>n===1?'one manager':`${n} different managers`,best1={},before=Object.fromEntries(ms.map(m=>[m,{pts:M(m).pts,ps:M(m).ps.size}])),t0=total,n0g=games.length;
+      if(now){
+        for(const g of gs){for(const [m,p] of [[g.a,g.pa],[g.b,g.pb]]){if(g.hs?.m===m||!p)continue;const o=scores[f1(p)];
+          if(o?.length===1&&p%1)add('twin',f1(p),o[0].m===m?9:Math.abs(o[0].y-yy)/4,`${f1(p)}, again`,o[0].m===m?`${mlink(m)} scored exactly ${f1(p)} this week. The only other time anybody has scored that number, it was also ${mlink(m)}, in ${wk(o[0])}.`:`${mlink(m)} scored exactly ${f1(p)} this week. That number has come up only once before in ${n0(games.length)} games: ${mlink(o[0].m)} had it in ${wk(o[0])}.`,2)}}
+        for(const e of box)e.st.forEach((p,j)=>{if(p==='0'||!DB.P[p])return;const v=e.spt[j]||0,P=pl[p]??={n:0,pts:0,ms:{}},b=P.ms[e.m],pos=ppos(p),ok=!BDSKIP.includes(pname(p))&&BDPOS[pos],dst=pos==='DEF'||pos==='K'?3:0;
+          if(ok&&!b&&P.n>=10){const n=Object.keys(P.ms).length+1;if(n>=5)add('journey',p+n,n-dst,`Now starting for team number ${n}`,`${mlink(e.m)} is the ${crOrd(n)} different manager to start ${plink(p)}. The first was ${mlink(Object.keys(P.ms)[0])}, in ${P.first}.`,1)}
+          if(ok&&b&&yy-b.y>=3)add('reunion',p+e.m,yy-b.y-dst,`${mlink(e.m)} gets the band back together`,`${plink(p)} started for ${mlink(e.m)} this week for the first time since ${wk(b)}. ${v<=0?'It produced nothing.':`It was worth ${f1(v)} points.`}`,3);
+          for(const c of [1000,1500,2000,2500,3000])if(ok&&P.pts<c&&P.pts+v>=c){const r=Object.entries(pl).filter(([q,x])=>q!==p&&ppos(q)===pos&&x.pts>=c).length+1;if(r<=5)add('club',p+c,c/500,`${plink(p)} joins the ${n0(c)} club`,`${esc(pname(p))} passed ${n0(c)} career points in CCPL lineups this week, ${r===1?`the first ${BDPOS[pos]} to get there`:`the ${crOrd(r)} ${BDPOS[pos]} to get there`}. It took ${P.n+1} starts for ${who(new Set([...Object.keys(P.ms),e.m]).size)}.`,3)}
+          const B=best1[pos]??=DB.bdBest?.[pos];if(i>25&&B&&v>B.v&&ok)add('posrec',pos+k,8+v/100,`The best ${BDPOS[pos]} game yet`,`${plink(p)} scored ${f1(v)} for ${mlink(e.m)}, the most by any ${BDPOS[pos]} the CCPL has on record. The old mark was ${f1(B.v)}, by ${plink(B.p)} for ${mlink(B.m)} in ${wk(B)}.`,6);
+        });
+      }
+      if(now){
+        for(const g of gs){games.push(g);total+=g.pa+g.pb;const lo=Math.min(g.pa,g.pb),X=g.pa<g.pb?g.a:g.b,W=g.pa<g.pb?g.b:g.a,d=Math.abs(g.pa-g.pb);
+          for(const [m,p] of [[g.a,g.pa],[g.b,g.pb]]){if(g.hs?.m!==m)(scores[f1(p)]??=[]).push({m,y:yy,w:ww});M(m).g++;M(m).pts+=p}
+          if(d&&real(g)){if(d<=5){M(W).cw++;M(X).cl++}if(lo>=110)M(X).hl++;const q=pairs[[g.a,g.b].sort().join('|')]??={n:0,p:{},w:{}};q.n++;for(const [m,p] of [[g.a,g.pa],[g.b,g.pb]])q.p[m]=(q.p[m]||0)+p;q.w[W]=(q.w[W]||0)+1;
+            if(g.t==='Regular Season')for(const [m,x] of [[W,'w'],[X,'l']]){const r=(weeks[ww]??={})[m]??={w:0,l:0};r[x]++}}}
+        for(const e of box){const g=gs.find(g=>g.a===e.m||g.b===e.m),o=g.a===e.m?g.b:g.a,mine={};
+          e.st.forEach((p,j)=>{if(p==='0'||!DB.P[p])return;const v=e.spt[j]||0,pos=ppos(p),P=pl[p]??={n:0,pts:0,ms:{}};P.first??=wk({y:yy,w:ww});P.n++;P.pts+=v;const b=P.ms[e.m]??={n:0,pts:0};b.n++;b.pts+=v;b.y=yy;b.w=ww;M(e.m).ps.add(p);if(v<=0)M(e.m).zero++;
+            const q=(opp[o]??={})[p]??={n:0,pts:0,ms:new Set()};q.n++;q.pts+=v;q.ms.add(e.m);mine[pos]=Math.max(mine[pos]??-99,v);DB.bdBest??={};if(!DB.bdBest[pos]||v>DB.bdBest[pos].v)DB.bdBest[pos]={v,p,m:e.m,y:yy,w:ww}});
+          if(mine.K!=null&&mine.QB!=null){kq[1]++;if(mine.K>mine.QB){kq[0]++;if(kq[1]>100)add('kicker',Math.floor(yy/3),mine.K-mine.QB,'The kicker carried the quarterback',`${mlink(e.m)}'s kicker outscored ${mlink(e.m)}'s quarterback this week, ${f1(mine.K)} to ${f1(mine.QB)}. That has happened in ${n0(kq[0])} of ${n0(kq[1])} CCPL lineups, or ${(100*kq[0]/kq[1]).toFixed(1)}% of the time. Kendal would still like to get rid of kickers.`,1)}}}
+        for(const [n,l] of [[100,'100th'],[250,'250th'],[500,'500th'],[750,'750th'],[1000,'1,000th'],[1250,'1,250th'],[1500,'1,500th'],[1750,'1,750th']])if(n0g<n&&games.length>=n)add('nth',n,9,`Game number ${n0(n)}`,`The ${l} CCPL game on record was played this week. The books go back to the start of 2011, and the league has scored ${n0(Math.round(total))} points in them.`,8);
+        for(let c=50000;c<=total;c+=50000)if(t0<c)add('lgpts',c,9,`${n0(c)} points and counting`,`The league's all-time scoring total passed ${n0(c)} points this week. It has taken ${n0(games.length)} games since 2011, at ${n1(total/games.length/2)} points per team.`,8);
+        for(const m of ms){const a=before[m],b=M(m);for(let c=5000;c<=b.pts;c+=5000)if(a.pts<c){const r=Object.values(mg).filter(x=>x.m!==m&&x.pts>=c).length+1;add('career',m+c,c/2500+(r===1?3:0)-r/3,`${mlink(m)} passes ${n0(c)} points`,`That's every game since 2011, consolation included. ${mlink(m)} is the ${r===1?'first':crOrd(r)} manager to get there and needed ${b.g} games.`,3)}
+          for(let c=50;c<=b.ps.size;c+=50)if(a.ps<c){const r=Object.values(mg).filter(x=>x.m!==m&&x.ps.size>=c).length+1;if(r<=4)add('roster',m+c,c/50,`${mlink(m)} has now started ${c} different players`,`It took ${b.g} games since 2011. ${r===1?'No other manager has used that many.':`Only ${crN(r-1,'other manager')} got to ${c} sooner.`}`,3)}}
+      }
+      // Facts about this week's matchups and managers. These also work while the week is still being played.
+      for(const g of gs){const q=pairs[[g.a,g.b].sort().join('|')];if(!q)continue;const a=q.p[g.a]>=q.p[g.b]?g.a:g.b,b=a===g.a?g.b:g.a,d=q.p[a]-q.p[b],wa=q.w[a]||0,wb=q.w[b]||0;
+        if(q.n>=6&&d<q.n*2.5)add('net',a<b?a+b:b+a,5-d/q.n,`${q.n} games, ${f1(d)} points apart`,`${asOf}, ${mlink(a)} and ${mlink(b)} have played ${q.n} times in the regular season and playoffs. Add up every score and it's ${mlink(a)} ${n0(q.p[a].toFixed(2))}, ${mlink(b)} ${n0(q.p[b].toFixed(2))}. The wins are ${wa===wb?`even at ${wa} each`:`${Math.max(wa,wb)}-${Math.min(wa,wb)} for ${mlink(wa>wb?a:b)}`}.`,1);
+        if(q.n>=4&&(!wa||!wb)){const [W,X]=wa?[a,b]:[b,a];add('never',W+X,q.n,`${mlink(X)} is still waiting to beat ${mlink(W)}`,`${asOf}, they have met ${q.n} times in the regular season and playoffs, and ${mlink(W)} has won every one.`,2)}
+        if(q.n>=8&&wa<wb)add('wrong',a<b?a+b:b+a,d/q.n,`Outscoring ${mlink(b)} isn't the same as beating ${mlink(b)}`,`${asOf}, ${mlink(a)} has outscored ${mlink(b)} by ${f1(d)} points over ${q.n} games and still trails the series ${wb}-${wa}.`,2)}
+      for(const m of ms){const r=weeks[ww]?.[m],x=mg[m];if(!x)continue;
+        if(reg&&r&&r.w+r.l>=5){const n=r.w+r.l,p=r.w/n;if(p<=.25||p>=.75)add('jinx',m+ww,Math.abs(p-.5)*n,p<.5?`Week ${ww} does not like ${mlink(m)}`:`${mlink(m)} owns week ${ww}`,`${asOf}, ${mlink(m)} is ${r.w}-${r.l} in week ${ww} games since 2011.`,1)}
+        const c=x.cw+x.cl;if(c>=6&&(x.cw/c>=.68||x.cw/c<=.32))add('close',m,Math.abs(x.cw/c-.5)*c,x.cw>x.cl?`Don't let ${mlink(m)} keep it close`:`${mlink(m)} and the coin flip`,`${asOf}, ${mlink(m)} is ${x.cw}-${x.cl} in games decided by five points or less.`);
+        const top=(f)=>Object.values(mg).every(o=>o===x||f(o)<f(x));
+        if(x.zero>=15&&top(o=>o.zero))add('zero',m+Math.floor(x.zero/25),x.zero/10,`The goose egg leader is ${mlink(m)}`,`${asOf}, ${mlink(m)} has gotten zero points or less from a starter ${x.zero} times, the most of any manager since 2011.`);
+        if(x.hl>=3&&top(o=>o.hl))add('hl',m+Math.floor(x.hl/4),x.hl,`110 points and nothing to show for it`,`${asOf}, ${mlink(m)} has scored 110 or more and lost ${x.hl} times. Nobody else in league history has wasted that many good weeks.`);
+        let t=null;if(games.length>150&&ready('nemesis'))for(const p in opp[m]){const q=opp[m][p];if(q.pts>(t?t[1].pts:60)&&q.n>=4&&!BDSKIP.includes(pname(p)))t=[p,q]}if(t)add('nemesis',m+t[0],t[1].pts/60,`${mlink(m)}'s least favorite player`,`No player has done more damage to ${mlink(m)} than ${plink(t[0])}. ${asOf}: ${n1(t[1].pts)} points in ${t[1].n} starts, on behalf of ${who(t[1].ms.size)}.`);
+        if(!ready('fan')&&!ready('nofan')&&!ready('open'))continue;
+        // Drafts only change once a year, so each manager's draft facts are worked out once a season.
+        for(const a of drafted[m+yy]??=(()=>{const out=[],add=(...a)=>out.push(a);const D=Object.entries(DM[m]||{}).filter(([v])=>+v<=yy).map(([,a])=>a),cnt={};for(const p of D.flat())if(p.nfl)cnt[p.nfl]=(cnt[p.nfl]||0)+1;
+        const F=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),none=teams.filter(t=>!cnt[t]);
+        if(D.length>=(yy<2013?2:4)&&F[0][1]>F[1][1]+(D.length>5?1:0))add('fan',m,F[0][1]/D.length*2,`${mlink(m)} has a type, and it's the ${F[0][0]}`,`Counting defenses and keepers, ${mlink(m)} has drafted ${F[0][1]} ${F[0][0]} in ${crN(D.length,'draft')}. The ${F[1][0]} are next with ${F[1][1]}.`);
+        if(D.length>=6&&none.length===1)add('nofan',m+none[0],9,`${mlink(m)} won't touch the ${none[0]}`,`In ${D.length} drafts through ${yy}, ${mlink(m)} has picked players from 31 of the 32 NFL teams. The one missing is the ${none[0]}.`,1);
+        const f=D.map(d=>d.filter(p=>!p.kp).sort((a,b)=>a.n-b.n)[0]).filter(Boolean),fp={};for(const p of f)fp[p.pos]=(fp[p.pos]||0)+1;const R=Object.entries(fp).sort((a,b)=>b[1]-a[1])[0];
+        if(f.length>=5&&R&&R[1]/f.length>=.75)add('open',m,R[1]/f.length*5,`${mlink(m)}'s draft plan is not a secret`,`Leaving out keepers, ${mlink(m)}'s first pick has been a ${BDPOS[R[0]]} in ${R[1]} of ${f.length} drafts through ${yy}.`);return out})())add(...a)}
+      // The wire. Sleeper has every pickup since 2019.
+      if(now)for(const a of S.seasons.find(s=>s.year===yy)?.adds||[])if(a[0]===ww){const m=L.seasons[yy].teams[a[1]]?.m,x=adds[a[2]]??={n:0,ms:new Set()};if(!m)continue;x.n++;x.ms.add(m);if(x.n>=8&&DB.P[a[2]]&&!BDSKIP.includes(pname(a[2])))add('wire',a[2],x.n/3,`${plink(a[2])} can't stay on a roster`,`${mlink(m)} picked up ${plink(a[2])} this week. That's pickup number ${x.n} since 2019, by ${who(x.ms.size)}.`,1)}
+      // Names.
+      const sur={};if(ready('name'))for(const p in pl){const s=last1[p]??=pname(p).replace(/ (Jr\.?|Sr\.?|II|III|IV|V)$/,'').split(' ').pop();if(ppos(p)!=='DEF')(sur[s]??=[]).push(p)}
+      for(const [s,a] of Object.entries(sur))if(a.length>=6){const v=a.reduce((t,p)=>t+pl[p].pts,0),b=best(a,p=>pl[p].pts);add('name',s,a.length/3,`The ${esc(s)} family`,`${asOf}, ${a.length} different players named ${esc(s)} have started in the CCPL since 2011. Together they have ${n0(Math.round(v))} points, led by ${plink(b)} with ${n0(Math.round(pl[b].pts))}.`)}
+      if(yy>=2013&&ready('letter'))for(const [key,label,f] of [['C','managers whose names start with C',m=>m[0]==='C'],['K','managers whose names start with K',m=>m[0]==='K'],['Z','managers named Zach',m=>m.startsWith('Zach')],['S','managers named Scott',m=>m.startsWith('Scott')]]){let a=0,b=0;for(const g of games)if(real(g)&&f(g.a)!==f(g.b)&&g.pa!==g.pb)(f(g.a)===(g.pa>g.pb))?a++:b++;
+        add('letter',key+Math.floor(yy/7),3,'The alphabet standings',`${asOf}, ${label} are ${a}-${b} against everybody else in the regular season and playoffs since 2011.`)}
+      // The calendar.
+      for(const n of [10,5,3,2,1]){const old=(byWeek[(yy-n)*100+ww]||[]).filter(real);if(!old.length)continue;const c=best(old,g=>-Math.abs(g.pa-g.pb)),h=best(old,g=>Math.max(g.pa,g.pb)),d=Math.abs(c.pa-c.pb),one=d<3,g=one?c:h,W=g.pa>g.pb?g.a:g.b,X=W===g.a?g.b:g.a,hi=Math.max(g.pa,g.pb),lo=Math.min(g.pa,g.pb);
+        add('ago',k,n===10?6:n===5?5:n/2,`${n===10?'Ten years':n===5?'Five years':n===3?'Three years':n===2?'Two years':'One year'} ago this week`,one?`${mlink(W)} beat ${mlink(X)} by ${f1(d)}, ${f1(hi)} to ${f1(lo)}, in week ${ww} of ${yy-n}. ${mlink(X)} has probably moved on.`:`${mlink(W)} had the week ${ww} high score of ${yy-n}, beating ${mlink(X)} ${f1(hi)} to ${f1(lo)}.`);break}
+      if(reg&&ww<=14&&(ready('wkhi')||ready('wklo'))){const a=games.filter(g=>g.w===ww&&g.t==='Regular Season'),v=a.flatMap(g=>[{...g,m:g.a,p:g.pa},{...g,m:g.b,p:g.pb}]).filter(x=>x.p>0),ys=new Set(a.map(g=>g.y)).size;if(ys>=3){const h=best(v,x=>x.p),l=best(v,x=>-x.p);
+        add('wkhi',ww,h.y===yy?5:2,`The best week ${ww} ever`,`${asOf}, the most anybody has scored in a week ${ww} is ${f1(h.p)}, by ${mlink(h.m)} in ${h.y}. That covers ${ys} seasons.`);add('wklo',ww,l.y===yy?5:2,`The worst week ${ww} ever`,`${asOf}, the fewest anybody has scored in a week ${ww} is ${f1(l.p)}, by ${mlink(l.m)} in ${l.y}. That covers ${ys} seasons.`)}}
+      // The draft room.
+      const d=DR.find(d=>d.y===yy)?.p||[],d0=DR.find(d=>d.y===2010).p;
+      for(const pos of ['K','DEF','TE','QB']){const a=d.filter(p=>p.pos===pos&&!p.kp).sort((a,b)=>a.n-b.n)[0];if(a&&DB.P[a.p])add('board',yy+pos,pos==='K'?4:pos==='DEF'?3:2,`The first ${BDPOS[pos]} off the board`,`In the ${yy} draft it was ${plink(a.p)}, to ${mlink(a.m)} in round ${a.r}. That was pick number ${a.n}.`)}
+      if(ww>=8&&now){const a=[...d].sort((a,b)=>b.n-a.n)[0],b=a&&pl[a.p]?.ms[a.m];if(a&&DB.P[a.p]&&(!b||b.y===yy)){let n=0,v=0;for(const x of DB.pl[a.p]?.log||[])if(x.s&&x.y===yy&&x.w<=ww&&x.m===a.m){n++;v+=x.v}add('mrlast',yy,5,'Checking in on the last pick of the draft',`${mlink(a.m)} closed the ${yy} draft by taking ${plink(a.p)} with pick ${a.n}. ${n?`${asOf}, that has turned into ${crN(n,'start')} and ${n1(v)} points for ${mlink(a.m)}.`:`${asOf}, it has not produced a single start for ${mlink(a.m)}.`}`,1)}}
+      if(yy===2011){const a=[...d0].sort((a,b)=>a.n-b.n);a.slice(0,3).forEach((p,j)=>DB.P[p.p]&&add('origin',j,6-j,j?`The ${crOrd(j+1)} pick in league history`:'The first pick in league history',`In the first CCPL draft, in 2010, ${mlink(p.m)} took ${plink(p.p)} with the ${j?crOrd(j+1):'first'} pick.`,2));
+        for(const pos of ['K','DEF','TE','QB']){const p=a.find(p=>p.pos===pos);if(p&&DB.P[p.p])add('origin',pos,3,`The first ${BDPOS[pos]} ever drafted`,`It happened in round ${p.r} of the 2010 draft, the league's first. ${mlink(p.m)} took ${plink(p.p)}.`,1)}}
+      if(ww<=2&&yy>=2015){const past=DR.filter(d=>d.y<yy&&DB.champ[d.y]),n=past.filter(d=>d.p.find(p=>p.n===1)?.m===DB.champ[d.y].m).length;add('first1',Math.floor(yy/4),6,'Does the first pick help?',`The manager with the first overall pick has won the title ${n?crN(n,'time'):'zero times'} in ${past.length} seasons. This year that pick belonged to ${mlink(d.find(p=>p.n===1)?.m)}.`,2)}
+      const val=c=>c.b+c.s/3-(c.kind==='ago'&&i-(last.ago??-30)<BDREST?20:0)+Math.min(6,(i-(last[c.kind]??-30))/9),o=C.sort((a,b)=>val(b)-val(a)||(a.key<b.key?-1:1))[0];
+      if(o){used.add(o.key);last[o.kind]=i;DB.bdf[k]=o}
+    })}
+  const o=DB.bdf[y*100+w];return o?`<div class="story"><h4>${o.head}</h4><p>${o.text}</p></div>`:'';
+}
 // The live edition. It starts from the scores saved with the site, then follows Sleeper every two minutes while the page is open.
 // Nothing here treats an unfinished game as decided. Once the week is final the normal issue takes this one's place.
 let crTick=0;
@@ -1319,7 +1407,7 @@ function crLiveBody(y,w,lv){
   const by={};for(const a of S.seasons.find(s=>s.year===y)?.adds||[])if(a[0]===w)(by[tm[a[1]]?.m]??=[]).push(`${plink(a[2])}${a[4]==='w'&&a[3]!=null?` <span class="pos">$${a[3]}</span>`:''}`);
   const time=d=>d.toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'long',hour:'numeric',minute:'2-digit'});
   return `<p class="crlv"><i></i>Live edition. ${lv?`Updated ${time(lv.at)}`:`Scores from ${time(new Date(L.asOf))}`}</p><div class="lead"><h2>${lead[0]}</h2><p>${lead[1]}</p></div>
-  <div class="cols"><div>${crSec('Also this week',rest.slice(0,3).map(([h,t])=>`<div class="story"><h4>${h}</h4><p>${t}</p></div>`).join(''),1)}${crSec('Best starters so far',top,3)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),4)}${crSec('The wire',Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join(''))}</div>
+  <div class="cols"><div>${crSec('Also this week',rest.slice(0,3).map(([h,t])=>`<div class="story"><h4>${h}</h4><p>${t}</p></div>`).join(''),1)}${crSec('Best starters so far',top,3)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),4)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),4)}${crSec('The wire',Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join(''))}</div>
   <div>${crSec('Scores right now',scores,2)}${crSec('Odds right now',od,3)}</div></div>
   <p class="note" style="margin:16px 0 0">The star of the week, start/sit crimes, luck report and everything else that needs a final score will be here when the week is over.</p>`;
 }
