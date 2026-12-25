@@ -1032,21 +1032,28 @@ function crStarOf(I){return I.st.find(s=>I.mainM.has(s.m))}
 // Reaction GIFs, picked by hand per issue and shown with Giphy's own player, which loads only when it's about to scroll into view.
 // Keyed by issue, then by the story or section it belongs to: [Giphy id, description, who posted it, shape].
 const CRGIF={
- 202601:{close:['l0ExpYJiW867TwI9i','Tom Brady on the bench with head down']},
- 202602:{bench:['chml4ivDPh1Onnl123','Davante Adams celebrating a touchdown']},
- 202603:{star:['h2zmjS0ij1Sg4TLabY','Jahmyr Gibbs celebrating in the stands with Lions fans','Detroit Lions']},
+ 202601:{close:['m3864rBwwBTKMAbpn3','Seth Meyers pinching two fingers together and saying this close','Late Night with Seth Meyers','200/200']},
+ 202602:{bench:['q8C0Ljmy4F6Ss','Homer Simpson backing slowly into a hedge','The Simpsons','200/150']},
+ 202603:{close:['JYZ397GsFrFtu','Michael Scott yelling no','The Office','200/164'],star:['h2zmjS0ij1Sg4TLabY','Jahmyr Gibbs celebrating in the stands with Lions fans','Detroit Lions']},
  202604:{crime:['1q5aS38snt4LgLmsqs','David Montgomery shrugging','Detroit Lions']},
- 202605:{dud:['W3IciswNo9Ni9bCeBw','CeeDee Lamb on the bench with head down']},
+ 202605:{first:['HTjcWZwMtHpyhuCGKZ','Carlton Banks doing the Carlton dance','The Fresh Prince of Bel-Air','200/200'],dud:['W3IciswNo9Ni9bCeBw','CeeDee Lamb on the bench with head down']},
+ 202606:{close:['i8rIOxZ1kO2l7ybjdt','Sal Vulcano wiping sweat off and saying phew','Sal Vulcano','200/200']},
  202607:{crime:['26gs8yGBv8GwtB03u','A Packers coach giving an unimpressed stare']},
- 202608:{dud:['Yo2rBFBTbKrTDr24zK','Lamar Jackson with both hands on helmet']},
- 202609:{dud:['17stkQCvN8AgpdnKUV','Jared Goff looking glum on the bench']},
- 202610:{crime:['XptpnlI3p7OsbcuUXN','A coach covering their face on the sideline']},
+ 202608:{close:['GHl7ywzbuT8KQ','Jordan Peele sweating a lot','Key and Peele','200/124'],dud:['Yo2rBFBTbKrTDr24zK','Lamar Jackson with both hands on helmet']},
+ 202609:{crime:['WRQBXSCnEFJIuxktnw','A confused woman surrounded by math formulas','Math lady meme','200/128'],dud:['17stkQCvN8AgpdnKUV','Jared Goff looking glum on the bench']},
+ 202610:{close:['BO6BfA7TZBipy','Andy Dwyer insisting on not crying, while crying','Parks and Recreation','200/216'],crime:['XptpnlI3p7OsbcuUXN','A coach covering their face on the sideline']},
  202611:{dud:['64amTiqKSrJJFF2AEP','Pete Carroll with arms spread wide on the sideline']},
- 202612:{dud:['0Dm4MjDa0JsjcrRG5M','Josh Allen with hands behind head, in disbelief']},
- 202614:{cold:['lGL025SgetwiTbrgTA','A quarterback on the bench with head buried']},
+ 202612:{cold:['kspVl6FzbdblOMKRmM','A cartoon dog drinking coffee in a burning room','This is fine','200/112'],dud:['0Dm4MjDa0JsjcrRG5M','Josh Allen with hands behind head, in disbelief']},
+ 202613:{upset:['6nWhy3ulBL7GSCvKw6','Pikachu looking shocked','Surprised Pikachu','200/174']},
+ 202614:{upset:['1ykhXVZskuM6cpBMlG','David Rose saying eww','Schitt\'s Creek','200/200'],cold:['lGL025SgetwiTbrgTA','A quarterback on the bench with head buried']},
  202615:{crime:['QRKDbYZUVJZEJuqpJV','Patrick Mahomes sitting on the bench, not happy'],dud:['bf6GQkB3wcow9OPw40','CeeDee Lamb on the bench with head in hands']}};
 // Ryan posts this one every time Ryan has the week's high score, so the Chronicle does too.
 const RYANGIF=['67ThRZlYBvibtdF9JH','Bugs Bunny looking very pleased and counting a giant stack of cash','Looney Tunes','4/3'];
+// Cody's favorite. It comes out when Cody loses by less than 3 points, or loses with a score that beats three quarters of the league.
+const CODYGIF=['ukGm72ZLZvYfS','Tom DeLonge in a blond wig, mouthing what in disbelief','Tom DeLonge','200/180'];
+// GIFs people posted in the league chat that week: [who, what they were doing, GIF].
+const CRCHAT={202616:[['Pete','watching the games on Christmas Day',['ZeL6v4ATJKqzNfLv5X','Jim Carrey yelling in court with wild hair','Liar Liar','200/150']]]};
+const crChat=(y,w)=>crSec('Seen in the league chat',(CRCHAT[y*100+w]||[]).map(([m,t,g])=>`<p>${mlink(m)}, ${t}:</p>${crGif(y,w,'',g)}`).join(''));
 function crGif(y,w,k,g=CRGIF[y*100+w]?.[k]){return g?`<div class="crgif"><iframe data-src="https://giphy.com/embed/${g[0]}" title="${g[1]}"${g[3]?` style="aspect-ratio:${g[3]}"`:''} allowfullscreen></iframe><a href="https://giphy.com/gifs/${g[0]}" target="_blank" rel="noopener">${g[2]||'NFL'}, via GIPHY</a></div>`:''}
 function chronicle(y,w){
   const iss=crIssues();if(!iss.length)return notFound();if(y==null)[y,w]=iss[iss.length-1];
@@ -1057,7 +1064,7 @@ function chronicle(y,w){
   const bar=`<div class="controls crbar"><label>Year<select id="cry">${years.map(v=>`<option${v===y?' selected':''}>${v}</option>`).join('')}</select></label><label>Week<select id="crw">${weeks.map(v=>`<option value="${v}"${v===w?' selected':''}>Week ${v}${crLive(y,v)?' · Live':''}</option>`).join('')}</select></label><button type="button" id="crshare">Share link</button>${crLive(y,w)?'':'<button type="button" id="crpng">Save as image</button>'}</div>`;
   const shell=body=>`<div class="wrap">${bar}<article class="paper"><div class="mast"><div class="ear"><span>Vol. ${y-2009}, No. ${w}</span><span>Est. 2010</span><span>Week ${w}, ${y}</span></div><h1>The CCPL Chronicle</h1><div class="ear tag">Carroll County's leading source of unsolicited box scores</div></div>
   ${body}</article><div class="controls crbar" style="justify-content:space-between;margin-top:14px">${step(iss[at-1],'◀ Previous issue')||'<span></span>'}${step(iss[at+1],'Next issue ▶')}</div></div>`;
-  if(crLive(y,w))return shell(`<div id="crlive">${crLiveBody(y,w,null)}</div>`);
+  if(crLive(y,w))return shell(`<div id="crlive">${crLiveBody(y,w,null)}</div>${crChat(y,w)}`);
   const I=crIssue(y,w),{gs,po,main,rows,rec,seed,st,crimes,bench,eff}=I,S0=S.seasons.find(s=>s.year===y),stories=crStories(I),lead=stories[0];
   const F=crFace(I),fs=crStreak(y,w,F.m),face=`<div class="story"><h4>${tlink(F.m,y)}</h4><p>${esc(DB.teamName(y,F.m))}${rec[F.m]?`, ${crRec(rec[F.m])}${po?' in the regular season':''}`:''}</p></div><p>${crPick([`${f1(F.pf)} points and a win over ${mlink(F.op)}.`,`Beat ${mlink(F.op)} with ${f1(F.pf)} points.`],y,w,'f')} ${F.beat===F.of?'It would have beaten everybody else, too.':`That score beats ${F.beat} of the ${F.of} other teams that played.`}</p><div class="crnums"><div><b>${F.beat} of ${F.of}</b><span>Teams outscored</span></div>${fs>1?`<div><b>${fs}</b><span>Straight wins</span></div>`:''}${po&&seed(F.m)?`<div><b>${seed(F.m)}</b><span>Seed</span></div>`:''}</div>`;
   const T=crStarOf(I),posN=T?st.filter(s=>s.pos===T.pos).findIndex(s=>s===T)+1:0;
@@ -1079,6 +1086,8 @@ function chronicle(y,w){
   if(rows.length>4&&ul&&ul.beat>=ul.of/2)luck.push(`<p>${mlink(ul.m)} lost with ${f1(ul.pf)}, enough to beat ${ul.beat} of the ${ul.of} other teams.</p>`);
   if(!po&&w>=3){const A={};for(let k=1;k<=w;k++){const wk=DB.games.filter(g=>g.y===y&&g.w===k&&g.t==='Regular Season').flatMap(g=>[[g.a,g.pa],[g.b,g.pb]]);for(const [m,p] of wk)A[m]=(A[m]||0)+wk.filter(([o,q])=>o!==m&&q<p).length/(wk.length-1)}
     const D=Object.keys(A).map(m=>({m,x:A[m],d:rec[m].w+rec[m].t/2-A[m]})).sort((a,b)=>b.d-a.d),u=D[0],v=D[D.length-1];luck.push(`<p>Season so far: ${mlink(u.m)} is the luckiest at ${crRec(rec[u.m])}, about ${Math.abs(u.d).toFixed(1)} wins better than the scoring says. ${mlink(v.m)} is the unluckiest at ${crRec(rec[v.m])}, about ${Math.abs(v.d).toFixed(1)} wins short.</p>`)}
+  const wtf=rows.find(r=>r.m==='Cody'&&!r.won&&!r.g.tie&&(r.g.mg<3||r.beat>=r.of*.75)),wtfAt=wtf&&stories.find(s=>s.g===wtf.g&&s.ms.includes('Cody')),wtfIn=s=>s===wtfAt?crGif(y,w,'',CODYGIF):'';
+  if(wtf&&!wtfAt)luck.push(`<p>${mlink('Cody')} scored ${f1(wtf.pf)} and lost to ${mlink(wtf.op)} by ${f1(wtf.g.mg)}.</p>${crGif(y,w,'',CODYGIF)}`);
   const note=[];
   for(const r of rows.filter(r=>r.won)){const old=DB.games.filter(g=>!g.live&&(g.y<y||g.y===y&&g.w<w)&&[g.a,g.b].includes(r.m)&&[g.a,g.b].includes(r.op)).sort((a,b)=>b.y-a.y||b.w-a.w);let n=0;for(const g of old){if(((g.a===r.op)?g.pa-g.pb:g.pb-g.pa)<=0)break;n++}if(n>=4)note.push(`<p>${mlink(r.m)} had lost ${n} straight to ${mlink(r.op)} before this week.</p>`);
     if(r.g.t==='Regular Season'){const c=DB.games.filter(g=>g.t==='Regular Season'&&!g.live&&(g.y<y||g.y===y&&g.w<=w)&&(g.a===r.m?g.pa>g.pb:g.b===r.m&&g.pb>g.pa)).length;if(c%25===0)note.push(`<p>${mlink(r.m)} now has ${c} regular season wins since 2011.</p>`)}}
@@ -1089,8 +1098,8 @@ function chronicle(y,w){
   const by={};for(const a of S0?.adds||[])if(a[0]===w)(by[L.seasons[y].teams[a[1]]?.m]??=[]).push(`${plink(a[2])}${a[4]==='w'&&a[3]!=null?` <span class="pos">$${a[3]}</span>`:''}`);
   const tr=S0?.trades?tradeRows(S0).filter(t=>t.w===w).map(t=>`<p><b>Trade.</b> ${t.sd.map(x=>`${mlink(x.m)} got ${[...x.ps.map(p=>plink(p.pid)),...x.pk.map(p=>`a ${p.sy} round ${p.rd} pick`),...(x.faab?[`$${x.faab} in waiver money`]:[])].join(', ')||'nothing listed'}`).join('. ')}.</p>`).join(''):'';
   const wire=tr+Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join('');
-  return shell(`<div class="lead"><h2>${lead.head}</h2><p>${lead.deck}${more(lead.g)}</p>${crGif(y,w,lead.ty)}</div>
-  <div class="cols"><div>${crSec('Also this week',stories.slice(1).map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}${more(s.g)}</p>${crGif(y,w,s.ty)}</div>`).join(''),1)}${crSec(po?'Playoff star':'Star of the week',star&&star+crGif(y,w,'star'),2)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),3)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),3)}${crSec('Start/sit crimes',cr)}${crSec('Points left on the bench',line)}${crSec('Player notebook',perf.join('')+(dud?crGif(y,w,'dud'):''))}<div id="crstat"></div>${crSec('Luck report',luck.join(''))}${crSec('For the record',note.join(''))}${crSec('The wire',wire)}</div>
+  return shell(`<div class="lead"><h2>${lead.head}</h2><p>${lead.deck}${more(lead.g)}</p>${crGif(y,w,lead.ty)}${wtfAt&&wtfIn(lead)||''}</div>
+  <div class="cols"><div>${crSec('Also this week',stories.slice(1).map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}${more(s.g)}</p>${crGif(y,w,s.ty)}${wtfAt&&wtfIn(s)||''}</div>`).join(''),1)}${crSec(po?'Playoff star':'Star of the week',star&&star+crGif(y,w,'star'),2)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),3)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),3)}${crChat(y,w)}${crSec('Start/sit crimes',cr)}${crSec('Points left on the bench',line)}${crSec('Player notebook',perf.join('')+(dud?crGif(y,w,'dud'):''))}<div id="crstat"></div>${crSec('Luck report',luck.join(''))}${crSec('For the record',note.join(''))}${crSec('The wire',wire)}</div>
   <div>${crSec(po?'Playoff manager of the week':'Manager of the week',face,3)}${crSec('By the numbers',tape&&tape+(rows[0].m==='Ryan'?crGif(y,w,'',RYANGIF):''),4)}${crSec('Scores',scores,3)}<div id="crodds"></div>${crSec('Streaks',streaks)}${crSec('Best starter at each position',best)}${crSec(`Standings after week ${w}`,table)}</div></div>
   ${eff.length?'':`<p class="note" style="margin:16px 0 0">ESPN kept only the starters before 2018, so this issue has no bench or lineup stories.</p>`}`);
 }
