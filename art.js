@@ -1,7 +1,7 @@
 // Cartoon art for the CCPL site. Everything here is original line art drawn in SVG.
 // Every manager wears a helmet, like the player on the league logo, so the joke is in the props and nobody's looks are guessed at.
 {
-const K='#17110a',G='#c9a05a',GH='#edd295',GS='#94703a',W='#f4ead6';
+const K='#17110a',G='#c9a05a',W='#f4ead6';
 const P=(d,f='none',w=5,s=K,x='')=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
 const C=(x,y,r,f,w=5,s=K)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
 const E=(x,y,a,b,f,w=5,s=K)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
@@ -87,7 +87,7 @@ const MEN={
 };
 let N=0;
 function bust(m,o={}){const a=MEN[m]||{bg:'#4a4234',j:'#6b5c3e',hc:'#8d8272',ey:['open',0,0]};
-  const col=o.color?[a.hc,'#ffffff55','#0000003a',W]:[G,GH,GS,W],skin=s=>(s||'').replace(/"S"/g,`"${G}"`),ey=o.ey||a.ey;
+  const col=[a.hc,'#ffffff55','#0000003a',W],skin=s=>(s||'').replace(/"S"/g,`"${G}"`),ey=o.ey||a.ey;
   return (o.bare?'':skin(a.back?.()))+body(a.j,skin(a.on?.()))+(a.on?'':T(120,232,30,o.num??''))+helmet(...col,eyes(...ey))+(o.bare?'':skin(a.front?.()))}
 function avatar(m,o={}){const a=MEN[m]||{bg:'#4a4234'},id='av'+(++N);
   return `<svg class="av" viewBox="0 0 240 240" role="img" aria-label="Cartoon of ${m}"><clipPath id="${id}"><rect width="240" height="240" rx="28"/></clipPath><g clip-path="url(#${id})"><rect width="240" height="240" fill="${a.bg}"/><circle cx="120" cy="120" r="104" fill="#ffffff14"/><g transform="translate(${17+(a.dx||0)} 26) scale(.86)">${bust(m,o)}</g></g></svg>`}
