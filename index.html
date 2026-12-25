@@ -128,12 +128,38 @@ details.wk>summary::before{content:'';border:5px solid transparent;border-left-c
 .bump .poband{fill:color-mix(in srgb,var(--acc) 6%,transparent)}.bump .cut{stroke:#6b5c3e;stroke-dasharray:2 4;stroke-width:1.5}.bump .ln.dash{stroke-dasharray:3 5;stroke-width:1.5}.bump g.bl.on .ln.dash{stroke-width:2}
 .stackpo{display:flex;flex-direction:column;gap:24px}
 a.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:4px 0 16px;padding:16px 20px;border:1px solid var(--acc);border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 18%,#171512),#171512);text-decoration:none;color:var(--ink)}a.cta:hover{background:color-mix(in srgb,var(--acc) 26%,#171512)}a.cta small{display:block;color:var(--acc);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px}a.cta b{display:block;font:700 clamp(20px,3vw,26px)/1.15 Bitter,serif;margin:2px 0 4px}a.cta span span{color:var(--mute);font-size:14px}a.cta i{font-style:normal;font-weight:700;background:var(--acc);color:#111;padding:10px 16px;border-radius:8px;white-space:nowrap}
+.paper{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px clamp(14px,3vw,34px) 30px;max-width:1080px;margin:0 auto}
+.paper a{text-decoration:none;color:var(--gold2)}.paper a:hover{text-decoration:underline}
+.mast{text-align:center;border-bottom:3px double #6b5c3e;margin-bottom:22px}
+.mast .ear{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--mute);padding:6px 0}
+.mast h1{font:600 clamp(34px,8vw,84px)/1 'Playfair Display',Georgia,serif;color:var(--ink);margin:0;padding:14px 0 16px;border-block:1px solid #6b5c3e}
+.mast .ear.tag{font-weight:500;justify-content:center;font-style:italic}
+.lead h2{font:600 clamp(32px,5.4vw,58px)/1.08 'Playfair Display',Georgia,serif;margin:0 0 12px;text-wrap:balance}
+.lead p{font-size:18px;max-width:66ch;margin:0 0 10px}
+.cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0 34px;margin-top:24px;border-top:1px solid #6b5c3e}
+.cols>div+div{border-left:1px solid var(--line);padding-left:34px}
+.paper section{padding:18px 0;border-top:1px solid var(--line)}.cols>div>section:first-child{border-top:0}
+.paper section>h3{font:700 20px/1.2 Bitter,serif;color:var(--gold2);margin:0 0 10px}
+.paper section p{margin:0 0 10px}.paper section p:last-child{margin-bottom:0}
+.story h4{font:600 24px/1.15 'Playfair Display',Georgia,serif;margin:0 0 4px;text-wrap:balance}.story+.story{margin-top:18px}
+.story p{color:var(--mute)}
+.crstar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:end}.crstar img{width:150px;height:auto;display:block;border-bottom:2px solid var(--acc)}.crstar.nopic{grid-template-columns:minmax(0,1fr)}.crstar.nopic img{display:none}
+.crstar h4{font:600 26px/1.1 'Playfair Display',Georgia,serif;margin:0}
+.crnums{display:flex;flex-wrap:wrap;gap:10px 26px;margin:12px 0 0}.crnums b{font:700 24px/1.1 Bitter,serif;display:block}.crnums span{font-size:13px;font-weight:600;color:var(--mute)}
+.crl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.crl:last-child{border-bottom:0}
+.crl small{grid-column:1/-1;color:var(--mute);font-size:14px;font-weight:500}.crl .lo{color:var(--mute)}.crl b{font-weight:700}
+.crg{font-weight:700;font-size:14px;color:var(--mute);margin:14px 0 2px!important}
+a.crl:hover{text-decoration:none!important;background:color-mix(in srgb,var(--acc) 8%,transparent)}.paper a.crl{color:var(--ink)}
+.crbar{max-width:1080px;margin:0 auto 14px}.crbar label{font-size:13px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;gap:3px}.crbar{align-items:flex-end}.crbar a.step{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--gold2);font-weight:600;text-decoration:none}
+@media(max-width:800px){.cols{display:flex;flex-direction:column}.cols>div{display:contents}.cols section{order:var(--o,5)}}
+@media(max-width:480px){.crstar img{width:112px}div.crbar:has(select){display:grid;grid-template-columns:1fr 1fr}}
+.paper h2,.paper h4,.paper b{font-variant-numeric:lining-nums tabular-nums}
 </style>
 <script>new MutationObserver(()=>{for(const t of document.querySelectorAll('table.stack:not(.chk)')){t.classList.add('chk');if((t.tHead?.rows[0]?.cells.length||0)>6)t.classList.add('wide')}for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header><div class="bar"><a class="logo" href="#home"><img src="logo-sm.png" alt="">CCPL</a>
-<button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button><nav id="nav"><a href="#home" class="top">Home</a><a href="#seasons" class="top">Seasons</a><div class="dd"><a href="#managers" class="top">Managers</a><div class="menu"><a href="#managers">All managers</a><a href="#rivalries">Rivalries</a></div></div><div class="dd"><a href="#players" class="top">Players</a><div class="menu"><a href="#players">All players</a><a href="#drafts">Drafts</a><a href="#keepers">Keepers</a><a href="#trades">Trades and pickups</a></div></div><div class="dd"><a href="#records" class="top">Records</a><div class="menu"><a href="#records">Record book</a><a href="#power">Power Score</a><a href="#facts">Facts</a></div></div><div class="dd"><a href="#about" class="top">League</a><div class="menu"><a href="#about">About the league</a><a href="#clubhouse">Clubhouse</a></div></div></nav></div></header>
+<button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button><nav id="nav"><a href="#home" class="top">Home</a><a href="#seasons" class="top">Seasons</a><a href="#chronicle" class="top">Chronicle</a><div class="dd"><a href="#managers" class="top">Managers</a><div class="menu"><a href="#managers">All managers</a><a href="#rivalries">Rivalries</a></div></div><div class="dd"><a href="#players" class="top">Players</a><div class="menu"><a href="#players">All players</a><a href="#drafts">Drafts</a><a href="#keepers">Keepers</a><a href="#trades">Trades and pickups</a></div></div><div class="dd"><a href="#records" class="top">Records</a><div class="menu"><a href="#records">Record book</a><a href="#power">Power Score</a><a href="#facts">Facts</a></div></div><div class="dd"><a href="#about" class="top">League</a><div class="menu"><a href="#about">About the league</a><a href="#clubhouse">Clubhouse</a></div></div></nav></div></header>
 <main id="app"><div id="load">Loading the Carroll County Premier League…</div></main>
 <footer><div class="wrap">Carroll County Premier League, 2010 to today. Official scores and lineups come from ESPN for 2011 to 2018 (starters only before 2018) and from Sleeper since 2019, with the league Sheet as the backup. Finishes and drafts come from the league Sheet.</div></footer>
 <script>
@@ -836,6 +862,166 @@ function rivalries(){
   <div class="wrap"><h2>Biggest all-time series</h2><p class="sub">Every pair of managers ranked by games played and how even the series is, with extra weight for playoff meetings.</p><div class="scroll"><table class="stack"><thead><tr><th>Matchup</th><th class="n">Games</th><th class="n">Series</th><th class="n">Playoff games</th><th class="n">Avg margin</th></tr></thead><tbody>${riv.map(r=>`<tr><td>${mlink(r.a)} vs ${mlink(r.b)}${ref.split(',').includes(r.a+'|'+r.b)?' <span class="pill acc">Rivals</span>':''}</td><td class="n">${r.n}</td><td class="n">${r.wa}-${r.wb}</td><td class="n">${r.po}</td><td class="n">${f1(r.mg/r.n)}</td></tr>`).join('')}</tbody></table></div></div>`;
   return ri;
 }
+// The CCPL Chronicle: a front page for every completed week, written from the box scores.
+// Everything is as of that week, so an old issue never knows how its season ended.
+const crRoute=(y,w)=>`chronicle-${y}-${w}`;
+const crOrd=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
+const crPick=(a,...k)=>{let h=7;for(const c of k.join('|'))h=(h*31+c.charCodeAt(0))>>>0;return a[h%a.length]};
+const crFits=(slot,pos)=>slot==='FLEX'?['RB','WR','TE','FB'].includes(pos):slot==='RB'?['RB','FB'].includes(pos):slot===pos;
+const crRec=r=>r?`${r.w}-${r.l}${r.t?'-'+r.t:''}`:'0-0';
+const crN=(n,one,many)=>`${n} ${n===1?one:many||one+'s'}`;
+function crIssues(){return DB.issues??=[...new Set(DB.games.filter(g=>!g.live).map(g=>g.y*100+g.w))].sort((a,b)=>a-b).map(k=>[Math.floor(k/100),k%100])}
+function crRecords(y,w){const T={};for(const g of DB.games)if(g.y===y&&g.w<=w&&g.t==='Regular Season'&&!g.live)for(const [m,p,o] of [[g.a,g.pa,g.pb],[g.b,g.pb,g.pa]]){const r=T[m]??={m,w:0,l:0,t:0,pf:0};r.pf+=p;p>o?r.w++:p<o?r.l++:r.t++}return T}
+// Winning (+) or losing (-) streak within the season, playoffs and consolation included.
+function crStreak(y,w,m){let n=0;for(const g of DB.games.filter(g=>g.y===y&&g.w<=w&&!g.live&&(g.a===m||g.b===m)).sort((a,b)=>b.w-a.w)){const d=(g.a===m?1:-1)*Math.sign(g.pa-g.pb);if(!d||n&&Math.sign(n)!==d)break;n+=d}return n}
+function crIssue(y,w){
+  const gs=DB.games.filter(g=>g.y===y&&g.w===w&&!g.live).map(g=>{const t=g.pa===g.pb,aw=g.pa>=g.pb;return {...g,tie:t,W:aw?g.a:g.b,X:aw?g.b:g.a,pw:aw?g.pa:g.pb,px:aw?g.pb:g.pa,mg:Math.abs(g.pa-g.pb)}});
+  const po=gs.some(g=>PO.includes(g.t)),main=po?gs.filter(g=>PO.includes(g.t)):gs,mainM=new Set(main.flatMap(g=>[g.a,g.b]));
+  const rows=gs.flatMap(g=>[{m:g.W,pf:g.pw,op:g.X,pa:g.px,g,won:!g.tie},{m:g.X,pf:g.px,op:g.W,pa:g.pw,g,won:false}]).sort((a,b)=>b.pf-a.pf);
+  for(const r of rows){r.beat=new Set(rows.filter(q=>q.m!==r.m&&q.pf<r.pf).map(q=>q.m)).size;r.of=new Set(rows.map(q=>q.m)).size-1}
+  const pre=crRecords(y,w-1),rec=crRecords(y,w),seed=m=>L.meta?.[y]?.[m]?.seed;
+  const box=DB.tw.filter(e=>e.y===y&&e.w===w&&rows.some(r=>r.m===e.m));
+  const st=[];for(const e of box)e.st.forEach((p,i)=>{if(p==='0'||!DB.P[p])return;const log=DB.pl[p]?.log.filter(x=>x.s&&(x.y<y||x.y===y&&x.w<w))||[];const sea=log.filter(x=>x.y===y),avg=a=>a.length?a.reduce((s,x)=>s+x.v,0)/a.length:0;
+    st.push({p,m:e.m,v:e.spt[i]||0,pos:ppos(p),slot:e.slots?.[i]??SLOTS[i],n:log.length,avg:avg(log),best:log.length?Math.max(...log.map(x=>x.v)):0,sn:sea.length,savg:avg(sea)})});
+  st.sort((a,b)=>b.v-a.v);
+  // One legal swap per manager: the bench player who would have helped the most.
+  const crimes=[],bench=[],eff=[];
+  for(const e of box){if(!e.bench.length)continue;let c=null;for(const [p,v] of e.bench){bench.push({p,v,m:e.m});for(const s of st)if(s.m===e.m&&(crFits(s.slot,ppos(p))||s.pos===ppos(p))&&(!c||v-s.v>c.d))c={m:e.m,p,v,s,d:v-s.v}}
+    const r=rows.find(r=>r.m===e.m);if(c&&c.d>0){c.cost=!r.won&&!r.g.tie&&c.d>r.g.mg;c.r=r;crimes.push(c)}
+    if(e.mx){const pts=e.spt.reduce((a,b)=>a+b,0);eff.push({m:e.m,pts,mx:e.mx,left:Math.max(0,e.mx-pts),r})}}
+  crimes.sort((a,b)=>b.cost-a.cost||b.d-a.d);bench.sort((a,b)=>b.v-a.v);eff.sort((a,b)=>b.left-a.left);
+  return {y,w,gs,po,main,mainM,rows,pre,rec,seed,box,st,crimes,bench,eff};
+}
+function crStories(I){
+  const {y,w,gs,po,main,rows,pre,rec,seed,crimes}=I,out=[];
+  const add=(s,ty,ms,g,heads,deck)=>out.push({s,ty,ms,g,head:crPick(heads,y,w,ty),deck});
+  const sd=m=>seed(m)?`the ${seed(m)} seed`:'';
+  const fin=main.find(g=>g.t==='Championship'),semi=main.filter(g=>g.t==='Semi-Finals'),qf=main.filter(g=>g.t==='Playoffs');
+  if(fin){const n=Object.entries(DB.champ).filter(([yy,c])=>+yy<=y&&c.m===fin.W).length;
+    add(999,'final',[fin.W,fin.X],fin,[n===1?`${mlink(fin.W)} wins a first title`:`${mlink(fin.W)} wins title number ${n}`],`${sd(fin.W)?`As ${sd(fin.W)}, `:''}${mlink(fin.W)} beat ${mlink(fin.X)} ${f1(fin.pw)} to ${f1(fin.px)} for the ${y} championship. ${fin.mg<5?`It came down to ${f1(fin.mg)} points, and ${mlink(fin.X)} gets a whole off-season to find them.`:`${mlink(fin.X)} gets a long off-season to think about it.`}`)}
+  if(semi.length>1)add(998,'semi',semi.map(g=>g.W),semi[0],[`It's ${mlink(semi[0].W)} against ${mlink(semi[1].W)} for the title`],`${semi.map(g=>`${mlink(g.W)} got past ${mlink(g.X)}, ${f1(g.pw)} to ${f1(g.px)}`).join('. ')}. One of them is a good week away from never shutting up about it.`);
+  if(qf.length){const up=[...qf].filter(g=>seed(g.W)>seed(g.X)).sort((a,b)=>(seed(b.W)-seed(b.X))-(seed(a.W)-seed(a.X)))[0],rest=g=>qf.filter(x=>x!==g).map(x=>`${mlink(x.W)} over ${mlink(x.X)}`).join(', ');
+    if(up)add(997,'qf',[up.W,up.X],up,seed(up.X)===1?[`Top seed ${mlink(up.X)} is out, and ${mlink(up.W)} did it`,`${mlink(up.W)} knocks out ${mlink(up.X)}, the top seed`]:[`${mlink(up.W)} upsets ${mlink(up.X)} in the quarterfinals`],`The ${seed(up.W)} seed beat the ${seed(up.X)} seed ${f1(up.pw)} to ${f1(up.px)}. ${rec[up.X]?`${mlink(up.X)} went ${crRec(rec[up.X])} in the regular season, which now counts for nothing.`:''} Also moving on: ${rest(up)}.`);
+    else add(997,'qf',qf.map(g=>g.W),qf[0],['The favorites hold in the quarterfinals'],`No upsets this time. Moving on: ${qf.map(g=>`${mlink(g.W)} over ${mlink(g.X)}`).join(', ')}.`)}
+  const hist=DB.games.filter(g=>!g.live&&(g.y<y||g.y===y&&g.w<=w)).flatMap(g=>[g.pa,g.pb]).filter(v=>v>0);
+  const sea=DB.games.filter(g=>!g.live&&g.y===y&&g.w<w).flatMap(g=>[g.pa,g.pb]);
+  const hi=rows[0],lo=rows[rows.length-1];
+  if(!po){
+    const last=!DB.games.some(g=>g.y===y&&g.w>w&&g.t==='Regular Season')&&DB.games.some(g=>g.y===y&&g.t!=='Regular Season');
+    if(last){const s=Object.values(rec).sort((a,b)=>(b.w+b.t/2)-(a.w+a.t/2)||b.pf-a.pf),top=s.find(r=>seed(r.m)===1)||s[0],bot=s[s.length-1];add(200,'last',[top.m],null,[`${mlink(top.m)} takes the top seed`],`The regular season is over, and ${mlink(top.m)} is on top at ${crRec(top)}. ${mlink(bot.m)} finishes last at ${crRec(bot)}.`)}
+    for(const [m,r] of Object.entries(rec)){const row=rows.find(x=>x.m===m);if(!row)continue;const was=pre[m]||{w:0,l:0,t:0},n=crStreak(y,w,m),bs=crStreak(y,w-1,m),g=row.g,o=mlink(row.op),M=mlink(m);
+      if(w>=4&&r.l+r.t===0)add(60+3*w,'perfect',[m],g,[`${M} is still perfect`,`${crRec(r)}, and ${M} still hasn't lost`,`Nobody has figured out ${M} yet`],`A ${f1(row.pf)} to ${f1(row.pa)} win over ${o} makes it ${crRec(r)}.`);
+      if(w>=4&&r.w+r.t===0)add(56+3*w,'winless',[m],g,[`${M} is still looking for a win`,`${w} weeks, no wins for ${M}`],`${o} was the latest to help, ${f1(row.pa)} to ${f1(row.pf)}. That's ${crRec(r)}.`);
+      if(was.w>=4&&was.l+was.t===0&&r.l)add(78+2*w,'fall',[m,row.op],g,[`${o} hands ${M} a first loss`,`Nobody's perfect: ${o} beats ${M}`],`${M} was ${crRec(was)} before running into ${f1(row.pa)} points. The final was ${f1(row.pa)} to ${f1(row.pf)}.`);
+      else if(bs>=4&&n<0)add(54+5*bs,'snap',[m,row.op],g,[`${o} ends ${M}'s winning streak at ${bs}`],`${f1(row.pa)} to ${f1(row.pf)} was the final, and ${M} slips to ${crRec(r)}.`);
+      if(was.l>=4&&was.w+was.t===0&&r.w)add(74+3*was.l,'first',[m,row.op],g,[`${M} finally wins one`,`It took ${w} weeks, but ${M} has a win`],`The ${crRec(was)} start ends against ${o}, ${f1(row.pf)} to ${f1(row.pa)}. ${o} will be hearing about it.`);
+      else if(bs<=-4&&n>0)add(50+4*-bs,'relief',[m,row.op],g,[`${M} stops the bleeding after ${-bs} straight losses`],`${o} was the cure, ${f1(row.pf)} to ${f1(row.pa)}. ${M} is ${crRec(r)}.`);
+      if(n>=5&&r.l)add(48+4*n,'hot',[m],g,[`${M} has won ${n} in a row`],`${o} was next in line, ${f1(row.pf)} to ${f1(row.pa)}. ${M} is ${crRec(r)}.`);
+      if(n<=-5&&r.w)add(46+4*-n,'cold',[m],g,[`${M} has lost ${-n} straight`],`This one went to ${o}, ${f1(row.pa)} to ${f1(row.pf)}. ${M} is down to ${crRec(r)}.`);
+      if(n===3&&r.l>=3&&r.w<=r.l+1)add(49,'climb',[m],g,[`${M} climbs from ${r.w-3}-${r.l} to ${crRec(r)}`],`That's three straight wins, the latest over ${o}, ${f1(row.pf)} to ${f1(row.pa)}.`);
+    }
+    for(const g of gs){if(g.tie)continue;const a=pre[g.W],b=pre[g.X];if(a&&b&&b.w-a.w>=4)add(48+5*(b.w-a.w),'upset',[g.W,g.X],g,[`${mlink(g.W)} stuns ${mlink(g.X)}`,`${mlink(g.X)} loses to ${mlink(g.W)}, of all people`],`${mlink(g.W)} came in ${crRec(a)} and ${mlink(g.X)} was ${crRec(b)}. The scoreboard didn't care: ${f1(g.pw)} to ${f1(g.px)}.`)}
+  }
+  for(const g of gs){
+    if(g.tie)add(88,'tie',[g.W,g.X],g,[`${mlink(g.W)} and ${mlink(g.X)} settle nothing`],`They tied at ${f1(g.pw)}. Nobody is happy.`);
+    else if(g.mg<2)add(84-22*g.mg,'close',[g.X,g.W],g,[`${mlink(g.X)} loses by ${f1(g.mg)}`,`${mlink(g.W)} escapes ${mlink(g.X)} by ${f1(g.mg)}`],`The final was ${f1(g.pw)} to ${f1(g.px)}. Every bench point on ${mlink(g.X)}'s roster is now a suspect.`);
+    if(g.mg>=55)add(g.mg-5,'rout',[g.W,g.X],g,[`${mlink(g.W)} flattens ${mlink(g.X)}`,`${mlink(g.X)} never had a chance against ${mlink(g.W)}`],`It ended ${f1(g.pw)} to ${f1(g.px)}, a margin of ${f1(g.mg)}.`)}
+  const hr=hist.filter(v=>v>hi.pf).length+1,lr=hist.filter(v=>v<lo.pf).length+1,big=hist.length>300;
+  if(big&&hr<=10)add(100-3*hr,'record',[hi.m],hi.g,[hr===1?`${mlink(hi.m)} sets the CCPL scoring record`:`${mlink(hi.m)} posts the ${crOrd(hr)}-highest score in league history`],`${f1(hi.pf)} points against ${mlink(hi.op)}${hi.won?'':', and it still was not enough'}. ${hr===1?'Nobody on the books has done better.':`Only ${crN(hr-1,'score')} on the books ${hr===2?'is':'are'} higher.`}`);
+  else if(w>=4&&hi.pf>Math.max(...sea))add(52,'high',[hi.m],hi.g,[`${mlink(hi.m)} puts up the best score of ${y}`],`${f1(hi.pf)} points against ${mlink(hi.op)} is the season high so far.`);
+  if(big&&lr<=8)add(82-3*lr,'low',[lo.m],lo.g,[lr===1?`${mlink(lo.m)} sets the CCPL record for the lowest score`:`${mlink(lo.m)} posts the ${crOrd(lr)}-lowest score in league history`],`${f1(lo.pf)} points. ${mlink(lo.op)} could have gone fishing.`);
+  const un=rows.find(r=>!r.won&&!r.g.tie);if(un&&un.beat>=un.of-2&&un.of>=9)add(51+un.beat-un.of,'robbed',[un.m],un.g,[`${mlink(un.m)} got robbed by the schedule`,`Right score, wrong opponent for ${mlink(un.m)}`],`${f1(un.pf)} points would have beaten ${un.beat} of the ${un.of} other teams. ${mlink(un.op)} was not one of them.`);
+  const c=crimes[0];if(c?.cost&&c.d>=8)add(44+c.d/2,'crime',[c.m],c.r.g,[`${mlink(c.m)} benches a win`,`${mlink(c.m)} had the winning lineup and didn't use it`],`${plink(c.p)} scored ${f1(c.v)} on the bench while ${plink(c.s.p)} started and scored ${f1(c.s.v)}. The loss to ${mlink(c.r.op)} was by ${f1(c.r.g.mg)}.`);
+  add(30,'top',[hi.m],hi.g,[`${mlink(hi.m)} leads the league with ${f1(hi.pf)}`],`${mlink(hi.op)} was on the wrong end of it, ${f1(hi.pf)} to ${f1(hi.pa)}.`);
+  out.sort((a,b)=>b.s-a.s);const used=new Set(),ty=new Set(),r=[];
+  for(const s of out){if(ty.has(s.ty)||s.ms.some(m=>used.has(m)))continue;r.push(s);ty.add(s.ty);for(const m of s.ms)used.add(m);if(r.length===4)break}
+  return r;
+}
+const crSec=(t,b,o)=>b?`<section${o?` style="--o:${o}"`:''}><h3>${t}</h3>${b}</section>`:'';
+const crRow=(a,b,c)=>`<div class="crl"><span>${a}</span><b>${b}</b>${c?`<small>${c}</small>`:''}</div>`;
+function crFace(I){return I.rows.find(r=>r.won&&I.mainM.has(r.m))||I.rows[0]}
+function crStarOf(I){return I.st.find(s=>I.mainM.has(s.m))}
+function chronicle(y,w){
+  const iss=crIssues();if(!iss.length)return notFound();if(y==null)[y,w]=iss[iss.length-1];
+  const at=iss.findIndex(i=>i[0]===y&&i[1]===w);if(at<0)return notFound();
+  const I=crIssue(y,w),{gs,po,main,rows,rec,seed,st,crimes,bench,eff}=I,S0=S.seasons.find(s=>s.year===y),stories=crStories(I),lead=stories[0];
+  const more=g=>g?.k?` <a href="#game-${g.k}">Box score</a>`:'';
+  const years=[...new Set(iss.map(i=>i[0]))].reverse(),weeks=iss.filter(i=>i[0]===y).map(i=>i[1]).reverse();
+  const step=(i,t)=>i?`<a class="step" href="#${crRoute(...i)}">${t}</a>`:'';
+  const bar=`<div class="controls crbar"><label>Year<select id="cry">${years.map(v=>`<option${v===y?' selected':''}>${v}</option>`).join('')}</select></label><label>Week<select id="crw">${weeks.map(v=>`<option value="${v}"${v===w?' selected':''}>Week ${v}</option>`).join('')}</select></label><button type="button" id="crshare">Share link</button><button type="button" id="crpng">Save as image</button></div>`;
+  const F=crFace(I),fs=crStreak(y,w,F.m),face=`<div class="story"><h4>${mlink(F.m)}</h4><p>${esc(DB.teamName(y,F.m))}${rec[F.m]?`, ${crRec(rec[F.m])}${po?' in the regular season':''}`:''}</p></div><p>${crPick([`${f1(F.pf)} points and a win over ${mlink(F.op)}.`,`Beat ${mlink(F.op)} with ${f1(F.pf)} points.`],y,w,'f')} ${F.beat===F.of?'It would have beaten everybody else, too.':`That score beats ${F.beat} of the ${F.of} other teams that played.`}</p><div class="crnums"><div><b>${F.beat} of ${F.of}</b><span>Teams outscored</span></div>${fs>1?`<div><b>${fs}</b><span>Straight wins</span></div>`:''}${po&&seed(F.m)?`<div><b>${seed(F.m)}</b><span>Seed</span></div>`:''}</div>`;
+  const T=crStarOf(I),posN=T?st.filter(s=>s.pos===T.pos).findIndex(s=>s===T)+1:0;
+  const star=T?`<div class="crstar${/^(\d+|[A-Z]{2,3})$/.test(T.p)?'':' nopic'}"><img src="${/^\d+$/.test(T.p)?`https://sleepercdn.com/content/nfl/players/${esc(T.p)}.jpg`:`https://sleepercdn.com/images/team_logos/nfl/${esc(T.p.toLowerCase())}.png`}" alt="" onerror="this.parentNode.classList.add('nopic')"><div><h4>${plink(T.p)}</h4><span class="pos">${esc(T.pos)}, started by ${mlink(T.m)}</span><div class="crnums" style="margin-top:6px"><div><b style="font-size:38px">${f1(T.v)}</b><span>Points</span></div></div><p id="crline" style="margin-top:6px"></p></div></div><div class="crnums">${T.n>=3?`<div><b>${f1(T.avg)}</b><span>Average in ${T.n} earlier CCPL starts</span></div>`:''}<div><b>${crOrd(posN)}</b><span>Among ${T.pos} starters this week</span></div></div>`:'';
+  const cg=gs.filter(g=>!g.tie),close=[...cg].sort((a,b)=>a.mg-b.mg)[0],rout=[...cg].sort((a,b)=>b.mg-a.mg)[0],low=rows[rows.length-1];
+  const tape=cg.length?crRow('Closest game',f1(close.mg),`${mlink(close.W)} over ${mlink(close.X)}`)+crRow('Biggest blowout',f1(rout.mg),`${mlink(rout.W)} over ${mlink(rout.X)}`)+crRow('High score',f1(rows[0].pf),mlink(rows[0].m))+crRow('Low score',f1(low.pf),mlink(low.m)):'';
+  const told=stories.some(s=>s.ty==='crime'),cr=crimes.filter((c,i)=>c.d>=6&&!(told&&i===0)).slice(0,3).map(c=>`<p>${crPick([`${mlink(c.m)} sat ${plink(c.p)} (${f1(c.v)}) and started ${plink(c.s.p)} (${f1(c.s.v)}).`,`${plink(c.p)} scored ${f1(c.v)} on ${mlink(c.m)}'s bench while ${plink(c.s.p)} started and got ${f1(c.s.v)}.`],y,w,c.m)} ${c.cost?`<b>It cost the game:</b> the loss to ${mlink(c.r.op)} was by ${f1(c.r.g.mg)}.`:c.r.won?`${mlink(c.m)} won anyway.`:c.r.g.tie?'The game ended in a tie.':'It wouldn\'t have changed the result.'}</p>`).join('');
+  const sk=[...new Set(rows.map(r=>r.m))].map(m=>({m,n:crStreak(y,w,m)})),hot=sk.filter(s=>s.n>=3).sort((a,b)=>b.n-a.n),cold=sk.filter(s=>s.n<=-3).sort((a,b)=>a.n-b.n);
+  const streaks=[...hot.map(s=>crRow(mlink(s.m),`<span class="W">${s.n} straight wins</span>`)),...cold.map(s=>crRow(mlink(s.m),`<span class="L">${-s.n} straight losses</span>`))].join('');
+  const perf=[],P=(t,x)=>perf.push(`<p><b>${t}:</b> ${x}</p>`);
+  const cd=st.filter(s=>s.n>=8&&s.v>s.best&&s!==T).sort((a,b)=>(b.v-b.avg)-(a.v-a.avg))[0];if(cd)P('Career day',`${plink(cd.p)} gave ${mlink(cd.m)} ${f1(cd.v)}, a personal best after ${cd.n} earlier CCPL starts averaging ${f1(cd.avg)}.`);
+  const bs=bench[0];if(bs&&bs.v>=10)P('Best seat on the bench',`${plink(bs.p)} scored ${f1(bs.v)} for nobody. ${mlink(bs.m)} left the points sitting there.`);
+  const fresh=(S0?.adds||[]).filter(a=>a[0]===w||a[0]===w-1).map(a=>{const m=L.seasons[y].teams[a[1]]?.m,s=st.find(s=>s.p===a[2]&&s.m===m);return s&&{...s,bid:a[3],ty:a[4],aw:a[0]}}).filter(Boolean).sort((a,b)=>b.v-a.v)[0];
+  if(fresh&&fresh.v>=10)P('Fresh off the wire',`${mlink(fresh.m)} picked up ${plink(fresh.p)}${fresh.ty==='w'&&fresh.bid!=null?` for $${fresh.bid}`:''} and got ${f1(fresh.v)} right away.`);
+  const dud=st.filter(s=>s.sn>=4&&s.savg>=11&&s.v<s.savg/2).sort((a,b)=>(a.v-a.savg)-(b.v-b.savg))[0];if(dud)P('Dud of the week',`${plink(dud.p)} came in averaging ${f1(dud.savg)} this season and gave ${mlink(dud.m)} ${f1(dud.v)}.`);
+  const best=['QB','RB','WR','TE','K','DEF'].map(p=>st.find(s=>s.pos===p)).filter(Boolean).map(s=>crRow(`<span class="slot" style="display:inline-block">${s.pos}</span>${plink(s.p)}`,f1(s.v),`Started by ${mlink(s.m)}`)).join('');
+  const lw=[...rows].reverse().find(r=>r.won),ul=rows.find(r=>!r.won&&!r.g.tie),luck=[];
+  if(rows.length>4&&lw&&lw.beat<lw.of/2)luck.push(`<p>${mlink(lw.m)} won with ${f1(lw.pf)}, a score that beats only ${lw.beat} of the ${lw.of} other teams. ${lw.beat===1?`That one was ${mlink(lw.op)}.`:`${mlink(lw.op)} was one of them.`}</p>`);
+  if(rows.length>4&&ul&&ul.beat>=ul.of/2)luck.push(`<p>${mlink(ul.m)} lost with ${f1(ul.pf)}, enough to beat ${ul.beat} of the ${ul.of} other teams.</p>`);
+  if(!po&&w>=3){const A={};for(let k=1;k<=w;k++){const wk=DB.games.filter(g=>g.y===y&&g.w===k&&g.t==='Regular Season').flatMap(g=>[[g.a,g.pa],[g.b,g.pb]]);for(const [m,p] of wk)A[m]=(A[m]||0)+wk.filter(([o,q])=>o!==m&&q<p).length/(wk.length-1)}
+    const D=Object.keys(A).map(m=>({m,x:A[m],d:rec[m].w+rec[m].t/2-A[m]})).sort((a,b)=>b.d-a.d),u=D[0],v=D[D.length-1];luck.push(`<p>Season so far: ${mlink(u.m)} is the luckiest at ${crRec(rec[u.m])}, about ${Math.abs(u.d).toFixed(1)} wins better than the scoring says. ${mlink(v.m)} is the unluckiest at ${crRec(rec[v.m])}, about ${Math.abs(v.d).toFixed(1)} wins short.</p>`)}
+  const note=[];
+  for(const r of rows.filter(r=>r.won)){const old=DB.games.filter(g=>!g.live&&(g.y<y||g.y===y&&g.w<w)&&[g.a,g.b].includes(r.m)&&[g.a,g.b].includes(r.op)).sort((a,b)=>b.y-a.y||b.w-a.w);let n=0;for(const g of old){if(((g.a===r.op)?g.pa-g.pb:g.pb-g.pa)<=0)break;n++}if(n>=4)note.push(`<p>${mlink(r.m)} had lost ${n} straight to ${mlink(r.op)} before this week.</p>`);
+    if(r.g.t==='Regular Season'){const c=DB.games.filter(g=>g.t==='Regular Season'&&!g.live&&(g.y<y||g.y===y&&g.w<=w)&&(g.a===r.m?g.pa>g.pb:g.b===r.m&&g.pb>g.pa)).length;if(c%25===0)note.push(`<p>${mlink(r.m)} now has ${c} regular season wins since 2011.</p>`)}}
+  const line=eff.length?eff.slice(0,3).filter(e=>e.left>0).map(e=>crRow(mlink(e.m),f1(e.left),`Scored ${f1(e.pts)} of a possible ${f1(e.mx)}`)).join('')+(()=>{const b=eff[eff.length-1];return `<p style="margin-top:10px">${b.left<.05?`${mlink(b.m)} set a perfect lineup.`:`Best manager of a lineup: ${mlink(b.m)}, who left only ${f1(b.left)} behind.`}</p>`})():'';
+  const GR=[['Championship','Championship'],['Semi-Finals','Semifinals'],['Playoffs','Quarterfinals'],['Regular Season',''],['Consolation','Consolation'],['Toilet Bowl','Toilet bowl']];
+  const scores=GR.map(([t,l])=>{const a=gs.filter(g=>g.t===t);return a.length?(l?`<p class="crg">${l}</p>`:'')+a.sort((x,z)=>z.pw-x.pw).map(g=>{const b=`<b>${esc(g.W)}</b><b>${f1(g.pw)}</b><span class="lo">${esc(g.X)}</span><span class="lo">${f1(g.px)}</span>`;return g.k?`<a class="crl" href="#game-${g.k}">${b}</a>`:`<div class="crl">${b}</div>`}).join(''):''}).join('');
+  const table=po?'':Object.values(rec).sort((a,b)=>(b.w+b.t/2)-(a.w+a.t/2)||b.pf-a.pf).map((r,i)=>crRow(`${i+1}. ${mlink(r.m)}`,`${crRec(r)} <span class="pos">${f1(r.pf)} pts</span>`)).join('');
+  const by={};for(const a of S0?.adds||[])if(a[0]===w)(by[L.seasons[y].teams[a[1]]?.m]??=[]).push(`${plink(a[2])}${a[4]==='w'&&a[3]!=null?` <span class="pos">$${a[3]}</span>`:''}`);
+  const tr=S0?.trades?tradeRows(S0).filter(t=>t.w===w).map(t=>`<p><b>Trade.</b> ${t.sd.map(x=>`${mlink(x.m)} got ${[...x.ps.map(p=>plink(p.pid)),...x.pk.map(p=>`a ${p.sy} round ${p.rd} pick`),...(x.faab?[`$${x.faab} in waiver money`]:[])].join(', ')||'nothing listed'}`).join('. ')}.</p>`).join(''):'';
+  const wire=tr+Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join('');
+  return `<div class="wrap">${bar}<article class="paper"><div class="mast"><div class="ear"><span>Vol. ${y-2009}, No. ${w}</span><span>Est. 2010</span><span>Week ${w}, ${y}</span></div><h1>The CCPL Chronicle</h1><div class="ear tag">Carroll County's leading source of unsolicited box scores</div></div>
+  <div class="lead"><h2>${lead.head}</h2><p>${lead.deck}${more(lead.g)}</p></div>
+  <div class="cols"><div>${crSec('Also this week',stories.slice(1).map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}${more(s.g)}</p></div>`).join(''),1)}${crSec(po?'Playoff star':'Star of the week',star,2)}${crSec('Start/sit crimes',cr)}${crSec('Points left on the bench',line)}${crSec('Player notebook',perf.join(''))}<div id="crstat"></div>${crSec('Luck report',luck.join(''))}${crSec('For the record',note.join(''))}${crSec('The wire',wire)}</div>
+  <div>${crSec(po?'Playoff manager of the week':'Manager of the week',face,3)}${crSec('By the numbers',tape,4)}${crSec('Scores',scores,3)}${crSec('Streaks',streaks)}${crSec('Best starter at each position',best)}${crSec(`Standings after week ${w}`,table)}</div></div>
+  ${eff.length?'':`<p class="note" style="margin:16px 0 0">ESPN kept only the starters before 2018, so this issue has no bench or lineup stories.</p>`}</article><div class="controls crbar" style="justify-content:space-between;margin-top:14px">${step(iss[at-1],'◀ Previous issue')||'<span></span>'}${step(iss[at+1],'Next issue ▶')}</div></div>`;
+}
+const crStats={};
+function crInit(y,w){
+  const iss=crIssues();if(y==null)[y,w]=iss[iss.length-1]||[];if(!$('#cry'))return;
+  $('#cry').onchange=e=>{const ny=+e.target.value,ws=iss.filter(i=>i[0]===ny).map(i=>i[1]);go(crRoute(ny,ws.includes(w)?w:ws[ws.length-1]))};
+  $('#crw').onchange=e=>go(crRoute(y,e.target.value));
+  const say=(b,t)=>{const o=b.dataset.t??=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,2000)};
+  $('#crshare').onclick=async e=>{const b=e.currentTarget,url=PATHMODE?location.origin+toHref(crRoute(y,w)):location.href.split('#')[0]+'#'+crRoute(y,w);
+    try{if(navigator.share)await navigator.share({title:`The CCPL Chronicle, week ${w}, ${y}`,url});else{await navigator.clipboard.writeText(url);say(b,'Link copied')}}catch(err){if(err.name!=='AbortError')say(b,'Couldn\'t share')}};
+  $('#crpng').onclick=async e=>{const b=e.currentTarget;try{const c=await crImage(y,w),blob=await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error('No image')),'image/png')),name=`ccpl-chronicle-${y}-week-${w}.png`,file=new File([blob],name,{type:'image/png'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say(b,'Saved')}}catch(err){if(err.name!=='AbortError')say(b,'Couldn\'t save')}};
+  crStatSheet(y,w);
+}
+// NFL stat lines come straight from Sleeper when the page opens. Without them the rest of the issue still stands.
+async function crStatSheet(y,w){
+  const at=curRoute();let D;try{D=await(crStats[y+'-'+w]??=fetch(`https://api.sleeper.app/v1/stats/nfl/regular/${y}/${w}`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}))}catch{delete crStats[y+'-'+w];return}
+  if(curRoute()!==at||!$('#crstat'))return;
+  const I=crIssue(y,w),T=crStarOf(I),v=(s,k)=>D[s.p]?.[k]||0;
+  if(T&&$('#crline')){const n=(k,one,many)=>v(T,k)?crN(f0(v(T,k)),one,many).replace(/^1 (.*)s$/,'1 $1'):'';$('#crline').textContent=[n('pass_yd','passing yards','passing yards'),n('pass_td','passing TD'),v(T,'rush_yd')>=10||T.pos==='RB'?n('rush_yd','rushing yards','rushing yards'):'',n('rush_td','rushing TD'),n('rec','catch','catches'),n('rec_yd','receiving yards','receiving yards'),n('rec_td','receiving TD'),T.pos==='K'?n('fgm','field goal'):''].filter(Boolean).join(', ').replace(/\b1 TDs/g,'1 TD')}
+  const rows=[['Passing yards',s=>v(s,'pass_yd')],['Rushing yards',s=>v(s,'rush_yd')],['Receiving yards',s=>v(s,'rec_yd')],['Catches',s=>v(s,'rec')],['Touchdowns scored',s=>v(s,'rush_td')+v(s,'rec_td')]].map(([t,f])=>{const a=I.st.filter(s=>s.pos!=='DEF'),x=Math.max(0,...a.map(f));if(!x)return '';const who=a.filter(s=>f(s)===x);return crRow(t,f0(x),who.slice(0,3).map(s=>`${plink(s.p)} for ${mlink(s.m)}`).join(', ')+(who.length>3?` and ${who.length-3} more`:''))}).join('');
+  if(rows)$('#crstat').outerHTML=crSec('Stat leaders among CCPL starters',rows);
+}
+// A shareable front page, drawn at 1080 pixels wide.
+async function crImage(y,w){
+  const I=crIssue(y,w),ss=crStories(I),T=crStarOf(I),tx=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+  await Promise.all(["600 40px 'Playfair Display'","700 28px Bitter","500 28px Barlow","700 28px Barlow"].map(f=>document.fonts.load(f)));
+  const c=document.createElement('canvas'),x=c.getContext('2d'),W=1080,m=64,PF="'Playfair Display',Georgia,serif";
+  const wrap=(t,font,max)=>{x.font=font;const o=[];let l='';for(const q of t.split(' ')){const n=l?l+' '+q:q;if(l&&x.measureText(n).width>max){o.push(l);l=q}else l=n}return l?[...o,l]:o};
+  const draw=()=>{let Y=m;const text=(t,font,col,lh,max=W-2*m)=>{for(const l of wrap(t,font,max)){x.fillStyle=col;x.fillText(l,m,Y+lh*.78);Y+=lh}},rule=(h=2,col='#6b5c3e')=>{x.fillStyle=col;x.fillRect(m,Y,W-2*m,h);Y+=h},pair=(a,b,font,col,lh)=>{x.font=font;x.fillStyle=col;x.fillText(a,m,Y+lh*.78);x.textAlign='right';x.fillText(b,W-m,Y+lh*.78);x.textAlign='left';Y+=lh};
+    pair(`Vol. ${y-2009}, No. ${w}`,`Week ${w}, ${y}`,'600 26px Barlow,sans-serif','#c2b8a4',44);rule();Y+=22;
+    x.textAlign='center';x.font=`600 100px ${PF}`;x.fillStyle='#d9bb7c';x.fillText('The CCPL Chronicle',W/2,Y+88,W-2*m);x.textAlign='left';Y+=128;rule();Y+=5;rule();Y+=36;
+    text(tx(ss[0].head),`600 68px ${PF}`,'#ece6da',78);Y+=14;text(tx(ss[0].deck),'500 31px Barlow,sans-serif','#c2b8a4',44);Y+=26;
+    for(const s of ss.slice(1,3)){rule(1);Y+=20;text(tx(s.head),`600 40px ${PF}`,'#ece6da',50);Y+=4;text(tx(s.deck),'500 27px Barlow,sans-serif','#c2b8a4',38);Y+=20}
+    if(T){rule(1);Y+=20;pair(pname(T.p),f1(T.v),'700 36px Bitter,serif','#d9bb7c',50);text(`${I.po?'Playoff star':'Star of the week'}, started by ${T.m}`,'600 25px Barlow,sans-serif','#c2b8a4',34);Y+=20}
+    rule(1);Y+=20;for(const g of [...I.main,...I.gs.filter(g=>!I.main.includes(g))])pair(`${g.W} ${f1(g.pw)}`,`${g.X} ${f1(g.px)}`,'600 29px Barlow,sans-serif','#ece6da',44);
+    Y+=18;rule();Y+=10;pair('therealccpl.com','Est. 2010','600 25px Barlow,sans-serif','#c2b8a4',40);return Y+m-14};
+  c.width=W;c.height=100;const H=Math.ceil(draw());c.height=H;x.fillStyle='#171512';x.fillRect(0,0,W,H);draw();return c;
+}
 const notFound=()=>`<div class="wrap"><h1>Not found</h1><p><a href="#home">Back to home</a></p></div>`;
 
 const PATHMODE=/(^|\.)therealccpl\.com$/.test(location.hostname)||(location.hostname==='localhost'&&location.port==='8766');
@@ -871,12 +1057,15 @@ function route(){
   else if(h==='keepers')html=keepers();
   else if(m=h.match(/^keepers-(\d{4})$/))html=keeperYear(+m[1]);
   else if(h==='rivalries')html=rivalries();
+  else if(h==='chronicle')html=chronicle();
+  else if(m=h.match(/^chronicle-(\d{4})-(\d+)$/))html=chronicle(+m[1],+m[2]);
   else html=notFound();
   $('#app').innerHTML=html;
   const sec=h.split('-')[0];const map={season:'seasons',game:'seasons',trades:'trades',manager:'managers',player:'players',draft:'drafts',archive:'clubhouse'};
   const cur=PATHMODE?toHref(map[sec]||sec):'#'+(map[sec]||sec);for(const a of document.querySelectorAll('nav .menu a'))a.classList.toggle('on',a.getAttribute('href')===cur);for(const a of document.querySelectorAll('nav > a.top'))a.classList.toggle('on',a.getAttribute('href')===cur);for(const d of document.querySelectorAll('nav .dd'))d.querySelector('.top').classList.toggle('on',!!d.querySelector('.menu a.on'));document.body.classList.remove('navopen');if(document.activeElement?.closest?.('nav'))document.activeElement.blur();$('#burger').setAttribute('aria-expanded','false');
   if(h==='players'){plist();for(const [id,set] of [['pq',v=>pq=v],['ppos',v=>ppos_=v],['pyr',v=>pyr=v]])$('#'+id).addEventListener('input',e=>{set(e.target.value);plist()})}
   if(h==='records'||h==='power')rankCards();
+  if(sec==='chronicle')crInit(...(m?[+m[1],+m[2]]:[]));
   bumpInit();collapseTables();collapseFacts();
   window.scrollTo(0,0);
 }
