@@ -1081,7 +1081,8 @@ const COUNTY=[
  ["Wabash River takes the scenic route again", "It was supposed to be here Tuesday. Travelers downstream are asked to be patient."],
  ["Snowman survives until May", "He credits shade, a positive attitude and never watching the news."]];
 // Each issue gets the story that has gone unused the longest, so nothing repeats until every eligible story has run.
-function countyStory(y,w){if(!DB.county){const last={},mix=i=>(i*7919+13)%1009;DB.county={};crIssues().forEach(([yy,ww],n)=>{const k=yy*100+ww;let b=-1;COUNTY.forEach((s,i)=>{if((s[4]||0)>k)return;if(b<0||(last[i]??-1)<(last[b]??-1)||(last[i]??-1)===(last[b]??-1)&&mix(i)<mix(b))b=i});last[b]=n;DB.county[k]=COUNTY[b]})}return DB.county[y*100+w]}
+// Give any story added later a first issue (last field), or it will reshuffle the issues already out.
+function countyStory(y,w){if(!DB.county){const last={},mix=COUNTY.map(s=>[...s[0]].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7));DB.county={};crIssues().forEach(([yy,ww],n)=>{const k=yy*100+ww;let b=-1;COUNTY.forEach((s,i)=>{if((s[4]||0)>k)return;if(b<0||(last[i]??-1)<(last[b]??-1)||(last[i]??-1)===(last[b]??-1)&&mix[i]<mix[b])b=i});last[b]=n;DB.county[k]=COUNTY[b]})}return DB.county[y*100+w]}
 function countyReport(y,w){const [h,t,src,url]=countyStory(y,w);return `<div class="story"><h4>${esc(h)}</h4><p>${esc(t)}</p></div><p class="note">${url?`<b>True story.</b> Source: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(src)}</a>`:`<b>Tall tale.</b> Source: ${mlink('Corbin')}, who heard it from a guy.`}</p>`}
 const crStats={};
 function crInit(y,w){
