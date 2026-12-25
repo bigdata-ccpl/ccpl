@@ -138,6 +138,7 @@ a.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;fle
 .mast .ear{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--mute);padding:6px 0}
 .mast h1{font:600 clamp(34px,8vw,84px)/1 'Playfair Display',Georgia,serif;color:var(--ink);margin:0;padding:14px 0 16px;border-block:1px solid #6b5c3e}
 .crlv{font-weight:600;color:var(--gold2);margin:0 0 10px}.crlv i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--loss);margin-right:8px}
+.crgif{max-width:420px;margin:12px 0 4px}.crgif iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:var(--line)}.crgif a{font-size:13px;color:var(--mute)}
 .mast .ear.tag{font-weight:500;justify-content:center;font-style:italic}
 .lead h2{font:600 clamp(32px,5.4vw,58px)/1.08 'Playfair Display',Georgia,serif;margin:0 0 12px;text-wrap:balance}
 .lead p{font-size:18px;max-width:66ch;margin:0 0 10px}
@@ -1012,6 +1013,9 @@ const crSec=(t,b,o)=>b?`<section${o?` style="--o:${o}"`:''}><h3>${t}</h3>${b}</s
 const crRow=(a,b,c)=>`<div class="crl"><span>${a}</span><b>${b}</b>${c?`<small>${c}</small>`:''}</div>`;
 function crFace(I){return I.rows.find(r=>r.won&&I.mainM.has(r.m))||I.rows[0]}
 function crStarOf(I){return I.st.find(s=>I.mainM.has(s.m))}
+// Reaction GIFs, picked by hand per issue and shown with Giphy's own player, which loads only when it's about to scroll into view.
+const CRGIF={202615:{crime:['QRKDbYZUVJZEJuqpJV','Patrick Mahomes sitting on the bench, not happy'],dud:['bf6GQkB3wcow9OPw40','CeeDee Lamb on the bench with head in hands']}};
+function crGif(y,w,k){const g=CRGIF[y*100+w]?.[k];return g?`<div class="crgif"><iframe data-src="https://giphy.com/embed/${g[0]}" title="${g[1]}" allowfullscreen></iframe><a href="https://giphy.com/gifs/${g[0]}" target="_blank" rel="noopener">NFL, via GIPHY</a></div>`:''}
 function chronicle(y,w){
   const iss=crIssues();if(!iss.length)return notFound();if(y==null)[y,w]=iss[iss.length-1];
   const at=iss.findIndex(i=>i[0]===y&&i[1]===w);if(at<0)return notFound();
@@ -1054,7 +1058,7 @@ function chronicle(y,w){
   const tr=S0?.trades?tradeRows(S0).filter(t=>t.w===w).map(t=>`<p><b>Trade.</b> ${t.sd.map(x=>`${mlink(x.m)} got ${[...x.ps.map(p=>plink(p.pid)),...x.pk.map(p=>`a ${p.sy} round ${p.rd} pick`),...(x.faab?[`$${x.faab} in waiver money`]:[])].join(', ')||'nothing listed'}`).join('. ')}.</p>`).join(''):'';
   const wire=tr+Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join('');
   return shell(`<div class="lead"><h2>${lead.head}</h2><p>${lead.deck}${more(lead.g)}</p></div>
-  <div class="cols"><div>${crSec('Also this week',stories.slice(1).map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}${more(s.g)}</p></div>`).join(''),1)}${crSec(po?'Playoff star':'Star of the week',star,2)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),3)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),3)}${crSec('Start/sit crimes',cr)}${crSec('Points left on the bench',line)}${crSec('Player notebook',perf.join(''))}<div id="crstat"></div>${crSec('Luck report',luck.join(''))}${crSec('For the record',note.join(''))}${crSec('The wire',wire)}</div>
+  <div class="cols"><div>${crSec('Also this week',stories.slice(1).map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}${more(s.g)}</p>${s.ty==='crime'?crGif(y,w,'crime'):''}</div>`).join(''),1)}${crSec(po?'Playoff star':'Star of the week',star,2)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),3)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),3)}${crSec('Start/sit crimes',cr)}${crSec('Points left on the bench',line)}${crSec('Player notebook',perf.join('')+(dud?crGif(y,w,'dud'):''))}<div id="crstat"></div>${crSec('Luck report',luck.join(''))}${crSec('For the record',note.join(''))}${crSec('The wire',wire)}</div>
   <div>${crSec(po?'Playoff manager of the week':'Manager of the week',face,3)}${crSec('By the numbers',tape,4)}${crSec('Scores',scores,3)}<div id="crodds"></div>${crSec('Streaks',streaks)}${crSec('Best starter at each position',best)}${crSec(`Standings after week ${w}`,table)}</div></div>
   ${eff.length?'':`<p class="note" style="margin:16px 0 0">ESPN kept only the starters before 2018, so this issue has no bench or lineup stories.</p>`}`);
 }
@@ -1279,6 +1283,7 @@ function crInit(y,w){
     try{if(navigator.share)await navigator.share({title:`The CCPL Chronicle, week ${w}, ${y}`,url});else{await navigator.clipboard.writeText(url);say(b,'Link copied')}}catch(err){if(err.name!=='AbortError')say(b,'Couldn\'t share')}};
   if($('#crpng'))$('#crpng').onclick=async e=>{const b=e.currentTarget;try{const c=await crImage(y,w),blob=await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error('No image')),'image/png')),name=`ccpl-chronicle-${y}-week-${w}.png`,file=new File([blob],name,{type:'image/png'});
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say(b,'Saved')}}catch(err){if(err.name!=='AbortError')say(b,'Couldn\'t save')}};
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);e.target.src=e.target.dataset.src}},{rootMargin:'200px'});document.querySelectorAll('.crgif iframe').forEach(f=>io.observe(f));
   if(crLive(y,w))crLiveRun(y,w);else{crStatSheet(y,w);crOdds(y,w)}
 }
 // Big Data's Fact of the Week: one piece of league trivia per issue, worked out from the data as it stood that week.
