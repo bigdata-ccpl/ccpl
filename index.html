@@ -254,8 +254,8 @@ const pname=id=>DB.P[id]?.[0]||id;const ppos=id=>DB.P[id]?.[1]||'';
 const mlink=m=>`<a href="#manager-${slug(m)}">${esc(m)}</a>`;
 // Team logos come straight from Sleeper, so a changed logo shows up here by itself: the team picture first, then the profile picture.
 // tl() leaves an empty spot that loadLogos() fills. Pass a year to skip past seasons, whose teams had other names and logos.
-// LOGO_SKIP lists pictures that don't belong on a public page. The manager's next picture shows as usual.
-const LOGO_SKIP=['1339d76fe17d7e09b7f300f73fefcc9d'],TIM_ID='627543995052003328';
+// Small logos use Sleeper's 80px thumbnail of a profile picture, because the full one can be half a megabyte.
+const TIM_ID='627543995052003328';
 const tlNow=()=>Math.max(...DB.years);
 const tl=(m,y,big)=>(y==null||y===tlNow())&&(m===TIM||Object.values(L.seasons[tlNow()]?.teams||{}).some(t=>t.m===m))?`<i class="tl${big?' lg':''}" data-m="${slug(m)}" aria-hidden="true"></i>`:'';
 const tlink=(m,y)=>tl(m,y)+mlink(m);
@@ -264,8 +264,8 @@ async function loadLogos(){
   const own=Object.fromEntries(rs.map(r=>[r.owner_id,L.seasons[y].teams[r.roster_id]?.m]));own[TIM_ID]??=TIM;
   const st=document.head.appendChild(document.createElement('style'));
   for(const u of us){const m=own[u.user_id];if(!m)continue;
-    const urls=[u.metadata?.avatar,/^\w+$/.test(u.avatar||'')&&'https://sleepercdn.com/avatars/'+u.avatar].filter(x=>/^https:\/\/sleepercdn\.com\/[\w\/.-]+$/.test(x||'')&&!LOGO_SKIP.some(k=>x.includes(k)));
-    const next=()=>{const x=urls.shift();if(!x)return;const im=new Image();im.onload=()=>{document.body.classList.add('tlon');st.sheet.insertRule(`.tl[data-m="${slug(m)}"]{display:inline-block!important;background-color:#f4ecdc;background-image:url("${x}")}`)};im.onerror=next;im.src=x};next()}
+    const urls=[u.metadata?.avatar,/^\w+$/.test(u.avatar||'')&&'https://sleepercdn.com/avatars/'+u.avatar].filter(x=>/^https:\/\/sleepercdn\.com\/[\w\/.-]+$/.test(x||''));
+    const next=()=>{const x=urls.shift();if(!x)return;const sm=x.replace('/avatars/','/avatars/thumbs/'),im=new Image();im.onload=()=>{document.body.classList.add('tlon');const r=`.tl[data-m="${slug(m)}"]`;st.sheet.insertRule(`${r}{display:inline-block!important;background-color:#f4ecdc;background-image:url("${sm}")}`);if(sm!==x)st.sheet.insertRule(`${r}.lg{background-image:url("${x}")}`)};im.onerror=next;im.src=sm};next()}
 }
 const plink=id=>`<a href="#player-${esc(id)}">${esc(pname(id))}</a>`;
 
