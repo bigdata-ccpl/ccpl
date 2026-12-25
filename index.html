@@ -843,7 +843,7 @@ function trades(y){
   <h1>${y} trades and pickups${adds[0]?`: ${esc(pname(adds[0].pid))} was the best add`:''}</h1><p class="sub">A trade's winner is the side whose new players scored more as starters for them, counting the rest of that season and any seasons after it that they kept him. Draft-day trades (anything with a draft pick in it) are listed but not graded. Deals that were only a player for FAAB are left out. Pickup value counts starts for the manager who added him from that week on, keeper seasons included.</p>
   </div></section>
   <div class="wrap"><h2>Best pickups of ${y}</h2>${addTable(adds.filter(a=>a.pts>0).slice(0,10))}
-  <h2>Worst drops of ${y}</h2><p class="sub">Points started for other managers after the cut, keeper seasons included. Only counts players another manager picked up within 2 weeks.</p>${dropTable(drops().filter(x=>x.y===y).slice(0,10))}
+  <h2>Worst drops of ${y}</h2><p class="sub">Points started for the manager who cashed in, keeper seasons included. Only counts players another manager picked up within 2 weeks, and only when one manager got all the points.</p>${dropTable(drops().filter(x=>x.y===y).slice(0,10))}
   <h2>Every ${y} trade</h2>${tr.length?tTable(['When','Manager','>Points','~Got'],[...tr].reverse().sort((a,b)=>(b.w-(b.dd?.5:0))-(a.w-(a.dd?.5:0))).flatMap(t=>t.sd.map((x,i)=>{const won=!t.dd&&t.sd.length>1&&x.pts===t.best&&t.best>0;return Object.assign([t.dd?'Draft day':'Week '+t.w,mlink(x.m)+(won?' <span class="W">won</span>':''),t.dd?'–':won?`<b class="W">${f0(x.pts)}</b>`:f0(x.pts),side(x,t.dd)],{cls:i<t.sd.length-1?'more1':''})}))):'<p>No trades this season.</p>'}
   ${tr.length?`<h2>Trades by manager</h2>${tTable(['#','Manager','>Trades'],(()=>{const c={};for(const t of tr)for(const x of t.sd)c[x.m]=(c[x.m]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([m,n],i)=>[i+1,mlink(m),`<b>${n}</b>`])})())}`:''}
   <h2>All-time best pickups, 2019+</h2>${allAdds()}<h2>All-time worst drops, 2019+</h2>${allDrops()}</div>`;
@@ -875,10 +875,11 @@ function drops(){if(DRP)return DRP;const best={},raw=rawDrops();
     const add=(y,a,b)=>{let s=0;for(const e of log)if(e.y===y&&e.w>=a&&e.w<b){s+=e.v;by[e.m]=(by[e.m]||0)+e.v}return s};
     sea=add(d.y,d.w,99);
     for(let y=d.y+1;;y++){const k=S.keepers.find(k=>k[0]===y&&k[2]===d.pid);if(!k||k[1]===d.m)break;const cut=Math.min(99,...raw.filter(r=>r.y===y&&r.pid===d.pid&&r.m!==d.m).map(r=>r.w));kp.push({y,m:k[1],pts:add(y,1,cut)});if(cut<99)break}
-    const pts=sea+kp.reduce((s,k)=>s+k.pts,0);if(pts<=0)continue;const k=[d.y,d.m,d.pid].join('|');if(!best[k]||pts>best[k].pts)best[k]={...d,pts,sea,kp,ks:pts-sea,to:Object.entries(by).sort((a,b)=>b[1]-a[1])}}
+    const pts=sea+kp.reduce((s,k)=>s+k.pts,0);const to=Object.entries(by).filter(x=>x[1]>0);if(pts<=0||to.length!==1)continue; // only when one other manager got the points
+    const k=[d.y,d.m,d.pid].join('|');if(!best[k]||pts>best[k].pts)best[k]={...d,pts,sea,kp,ks:pts-sea,to:to[0][0]}}
   return DRP=Object.values(best).sort((a,b)=>b.pts-a.pts)}
-function allDrops(){return `<p class="sub">A drop counts if another manager picked the player up within 2 weeks. The total is what he then scored as a starter for other managers. If one of them kept him, the keeper seasons count too, until he's cut or goes back in the draft. A player who was picked up and cut inside the same week isn't counted.</p>${dropTable(drops().slice(0,15),1)}`}
-function dropTable(a,yr){return tTable(['#','Player','>Total','Dropped by','Gone by','>That season','>As a keeper','Who cashed in'],a.map((x,i)=>[i+1,plink(x.pid),`<b>${f1(x.pts)}</b>`,mlink(x.m),yr?tWhen(x.y,x.w):'Week '+x.w,f1(x.sea),x.kp.length?`${f1(x.ks)} <span class="pos">(${kSpan(x)})</span>`:'–',x.to.slice(0,2).map(([m,v])=>`${mlink(m)} <span class="pos">${f0(v)}</span>`).join(', ')]))}
+function allDrops(){return `<p class="sub">A drop counts if another manager picked the player up within 2 weeks and only one manager got points from him after the cut. The total is what he scored as a starter for that manager. If he was kept, the keeper seasons count too, until he's cut or goes back in the draft. A player who was picked up and cut inside the same week isn't counted.</p>${dropTable(drops().slice(0,15),1)}`}
+function dropTable(a,yr){return tTable(['#','Player','>Total','Dropped by','Gone by','>That season','>As a keeper','Who cashed in'],a.map((x,i)=>[i+1,plink(x.pid),`<b>${f1(x.pts)}</b>`,mlink(x.m),yr?tWhen(x.y,x.w):'Week '+x.w,f1(x.sea),x.kp.length?`${f1(x.ks)} <span class="pos">(${kSpan(x)})</span>`:'–',mlink(x.to)]))}
 const kSpan=x=>x.kp.length>1?`${x.kp[0].y} to ${x.kp.at(-1).y}`:x.kp[0].y;
 let KD=null;
 function keeperData(){if(KD)return KD;
