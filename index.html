@@ -137,6 +137,7 @@ a.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;fle
 .mast{text-align:center;border-bottom:3px double #6b5c3e;margin-bottom:22px}
 .mast .ear{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--mute);padding:6px 0}
 .mast h1{font:600 clamp(34px,8vw,84px)/1 'Playfair Display',Georgia,serif;color:var(--ink);margin:0;padding:14px 0 16px;border-block:1px solid #6b5c3e}
+.crlv{font-weight:600;color:var(--gold2);margin:0 0 10px}.crlv i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--loss);margin-right:8px}
 .mast .ear.tag{font-weight:500;justify-content:center;font-style:italic}
 .lead h2{font:600 clamp(32px,5.4vw,58px)/1.08 'Playfair Display',Georgia,serif;margin:0 0 12px;text-wrap:balance}
 .lead p{font-size:18px;max-width:66ch;margin:0 0 10px}
@@ -152,7 +153,7 @@ a.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;fle
 .crstar h4{font:600 26px/1.1 'Playfair Display',Georgia,serif;margin:0}
 .crnums{display:flex;flex-wrap:wrap;gap:10px 26px;margin:12px 0 0}.crnums b{font:700 24px/1.1 Bitter,serif;display:block}.crnums span{font-size:13px;font-weight:600;color:var(--mute)}
 .crl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.crl:last-child{border-bottom:0}
-.crl small{grid-column:1/-1;color:var(--mute);font-size:14px;font-weight:500}.crl .lo{color:var(--mute)}.crl b{font-weight:700}
+.crl small{grid-column:1/-1;color:var(--mute);font-size:14px;font-weight:500}.crl .lo{color:var(--mute)}.crl b{font-weight:700}.crl>:nth-child(even){text-align:right}
 .crg{font-weight:700;font-size:14px;color:var(--mute);margin:14px 0 2px!important}
 a.crl:hover{text-decoration:none!important;background:color-mix(in srgb,var(--acc) 8%,transparent)}.paper a.crl{color:var(--ink)}
 .crbar{max-width:1080px;margin:0 auto 14px}.crbar label{font-size:13px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;gap:3px}.crbar{align-items:flex-end}.crbar a.step{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--gold2);font-weight:600;text-decoration:none}
@@ -913,7 +914,7 @@ function rivalries(){
   <div class="wrap"><h2>Biggest all-time series</h2><p class="sub">Every pair of managers ranked by games played and how even the series is, with extra weight for playoff meetings.</p><div class="scroll"><table class="stack"><thead><tr><th>Matchup</th><th class="n">Games</th><th class="n">Series</th><th class="n">Playoff games</th><th class="n">Avg margin</th></tr></thead><tbody>${riv.map(r=>`<tr><td>${mlink(r.a)} vs ${mlink(r.b)}${ref.split(',').includes(r.a+'|'+r.b)?' <span class="pill acc">Rivals</span>':''}</td><td class="n">${r.n}</td><td class="n">${r.wa}-${r.wb}</td><td class="n">${r.po}</td><td class="n">${f1(r.mg/r.n)}</td></tr>`).join('')}</tbody></table></div></div>`;
   return ri;
 }
-// The CCPL Chronicle: a front page for every completed week, written from the box scores.
+// The CCPL Chronicle: a front page for every completed week, written from the box scores. The week in progress gets a live edition once it has points.
 // Everything is as of that week, so an old issue never knows how its season ended.
 const crRoute=(y,w)=>`chronicle-${y}-${w}`;
 const crOrd=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
@@ -921,7 +922,8 @@ const crPick=(a,...k)=>{let h=7;for(const c of k.join('|'))h=(h*31+c.charCodeAt(
 const crFits=(slot,pos)=>slot==='FLEX'?['RB','WR','TE','FB'].includes(pos):slot==='RB'?['RB','FB'].includes(pos):slot===pos;
 const crRec=r=>r?`${r.w}-${r.l}${r.t?'-'+r.t:''}`:'0-0';
 const crN=(n,one,many)=>`${n} ${n===1?one:many||one+'s'}`;
-function crIssues(){return DB.issues??=[...new Set(DB.games.filter(g=>!g.live).map(g=>g.y*100+g.w))].sort((a,b)=>a-b).map(k=>[Math.floor(k/100),k%100])}
+const crLive=(y,w)=>!!L.live&&y===L.live[0]&&w===L.live[1];
+function crIssues(){return DB.issues??=[...new Set(DB.games.filter(g=>!g.live||crLive(g.y,g.w)&&g.pa+g.pb-(g.hs?.hs||0)>0).map(g=>g.y*100+g.w))].sort((a,b)=>a-b).map(k=>[Math.floor(k/100),k%100])}
 function crRecords(y,w){const T={};for(const g of DB.games)if(g.y===y&&g.w<=w&&g.t==='Regular Season'&&!g.live)for(const [m,p,o] of [[g.a,g.pa,g.pb],[g.b,g.pb,g.pa]]){const r=T[m]??={m,w:0,l:0,t:0,pf:0};r.pf+=p;p>o?r.w++:p<o?r.l++:r.t++}return T}
 // Winning (+) or losing (-) streak within the season, playoffs and consolation included.
 function crStreak(y,w,m){let n=0;for(const g of DB.games.filter(g=>g.y===y&&g.w<=w&&!g.live&&(g.a===m||g.b===m)).sort((a,b)=>b.w-a.w)){const d=(g.a===m?1:-1)*Math.sign(g.pa-g.pb);if(!d||n&&Math.sign(n)!==d)break;n+=d}return n}
@@ -995,11 +997,14 @@ function crStarOf(I){return I.st.find(s=>I.mainM.has(s.m))}
 function chronicle(y,w){
   const iss=crIssues();if(!iss.length)return notFound();if(y==null)[y,w]=iss[iss.length-1];
   const at=iss.findIndex(i=>i[0]===y&&i[1]===w);if(at<0)return notFound();
-  const I=crIssue(y,w),{gs,po,main,rows,rec,seed,st,crimes,bench,eff}=I,S0=S.seasons.find(s=>s.year===y),stories=crStories(I),lead=stories[0];
   const more=g=>g?.k?` <a href="#game-${g.k}">Box score</a>`:'';
   const years=[...new Set(iss.map(i=>i[0]))].reverse(),weeks=iss.filter(i=>i[0]===y).map(i=>i[1]).reverse();
   const step=(i,t)=>i?`<a class="step" href="#${crRoute(...i)}">${t}</a>`:'';
-  const bar=`<div class="controls crbar"><label>Year<select id="cry">${years.map(v=>`<option${v===y?' selected':''}>${v}</option>`).join('')}</select></label><label>Week<select id="crw">${weeks.map(v=>`<option value="${v}"${v===w?' selected':''}>Week ${v}</option>`).join('')}</select></label><button type="button" id="crshare">Share link</button><button type="button" id="crpng">Save as image</button></div>`;
+  const bar=`<div class="controls crbar"><label>Year<select id="cry">${years.map(v=>`<option${v===y?' selected':''}>${v}</option>`).join('')}</select></label><label>Week<select id="crw">${weeks.map(v=>`<option value="${v}"${v===w?' selected':''}>Week ${v}${crLive(y,v)?' · Live':''}</option>`).join('')}</select></label><button type="button" id="crshare">Share link</button>${crLive(y,w)?'':'<button type="button" id="crpng">Save as image</button>'}</div>`;
+  const shell=body=>`<div class="wrap">${bar}<article class="paper"><div class="mast"><div class="ear"><span>Vol. ${y-2009}, No. ${w}</span><span>Est. 2010</span><span>Week ${w}, ${y}</span></div><h1>The CCPL Chronicle</h1><div class="ear tag">Carroll County's leading source of unsolicited box scores</div></div>
+  ${body}</article><div class="controls crbar" style="justify-content:space-between;margin-top:14px">${step(iss[at-1],'◀ Previous issue')||'<span></span>'}${step(iss[at+1],'Next issue ▶')}</div></div>`;
+  if(crLive(y,w))return shell(`<div id="crlive">${crLiveBody(y,w,null)}</div>`);
+  const I=crIssue(y,w),{gs,po,main,rows,rec,seed,st,crimes,bench,eff}=I,S0=S.seasons.find(s=>s.year===y),stories=crStories(I),lead=stories[0];
   const F=crFace(I),fs=crStreak(y,w,F.m),face=`<div class="story"><h4>${mlink(F.m)}</h4><p>${esc(DB.teamName(y,F.m))}${rec[F.m]?`, ${crRec(rec[F.m])}${po?' in the regular season':''}`:''}</p></div><p>${crPick([`${f1(F.pf)} points and a win over ${mlink(F.op)}.`,`Beat ${mlink(F.op)} with ${f1(F.pf)} points.`],y,w,'f')} ${F.beat===F.of?'It would have beaten everybody else, too.':`That score beats ${F.beat} of the ${F.of} other teams that played.`}</p><div class="crnums"><div><b>${F.beat} of ${F.of}</b><span>Teams outscored</span></div>${fs>1?`<div><b>${fs}</b><span>Straight wins</span></div>`:''}${po&&seed(F.m)?`<div><b>${seed(F.m)}</b><span>Seed</span></div>`:''}</div>`;
   const T=crStarOf(I),posN=T?st.filter(s=>s.pos===T.pos).findIndex(s=>s===T)+1:0;
   const star=T?`<div class="crstar${/^(\d+|[A-Z]{2,3})$/.test(T.p)?'':' nopic'}"><img src="${/^\d+$/.test(T.p)?`https://sleepercdn.com/content/nfl/players/${esc(T.p)}.jpg`:`https://sleepercdn.com/images/team_logos/nfl/${esc(T.p.toLowerCase())}.png`}" alt="" onerror="this.parentNode.classList.add('nopic')"><div><h4>${plink(T.p)}</h4><span class="pos">${esc(T.pos)}, started by ${mlink(T.m)}</span><div class="crnums" style="margin-top:6px"><div><b style="font-size:38px">${f1(T.v)}</b><span>Points</span></div></div><p id="crline" style="margin-top:6px"></p></div></div><div class="crnums">${T.n>=3?`<div><b>${f1(T.avg)}</b><span>Average in ${T.n} earlier CCPL starts</span></div>`:''}<div><b>${crOrd(posN)}</b><span>Among ${T.pos} starters this week</span></div></div>`:'';
@@ -1030,11 +1035,10 @@ function chronicle(y,w){
   const by={};for(const a of S0?.adds||[])if(a[0]===w)(by[L.seasons[y].teams[a[1]]?.m]??=[]).push(`${plink(a[2])}${a[4]==='w'&&a[3]!=null?` <span class="pos">$${a[3]}</span>`:''}`);
   const tr=S0?.trades?tradeRows(S0).filter(t=>t.w===w).map(t=>`<p><b>Trade.</b> ${t.sd.map(x=>`${mlink(x.m)} got ${[...x.ps.map(p=>plink(p.pid)),...x.pk.map(p=>`a ${p.sy} round ${p.rd} pick`),...(x.faab?[`$${x.faab} in waiver money`]:[])].join(', ')||'nothing listed'}`).join('. ')}.</p>`).join(''):'';
   const wire=tr+Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join('');
-  return `<div class="wrap">${bar}<article class="paper"><div class="mast"><div class="ear"><span>Vol. ${y-2009}, No. ${w}</span><span>Est. 2010</span><span>Week ${w}, ${y}</span></div><h1>The CCPL Chronicle</h1><div class="ear tag">Carroll County's leading source of unsolicited box scores</div></div>
-  <div class="lead"><h2>${lead.head}</h2><p>${lead.deck}${more(lead.g)}</p></div>
+  return shell(`<div class="lead"><h2>${lead.head}</h2><p>${lead.deck}${more(lead.g)}</p></div>
   <div class="cols"><div>${crSec('Also this week',stories.slice(1).map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}${more(s.g)}</p></div>`).join(''),1)}${crSec(po?'Playoff star':'Star of the week',star,2)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),3)}${crSec('Start/sit crimes',cr)}${crSec('Points left on the bench',line)}${crSec('Player notebook',perf.join(''))}<div id="crstat"></div>${crSec('Luck report',luck.join(''))}${crSec('For the record',note.join(''))}${crSec('The wire',wire)}</div>
   <div>${crSec(po?'Playoff manager of the week':'Manager of the week',face,3)}${crSec('By the numbers',tape,4)}${crSec('Scores',scores,3)}<div id="crodds"></div>${crSec('Streaks',streaks)}${crSec('Best starter at each position',best)}${crSec(`Standings after week ${w}`,table)}</div></div>
-  ${eff.length?'':`<p class="note" style="margin:16px 0 0">ESPN kept only the starters before 2018, so this issue has no bench or lineup stories.</p>`}</article><div class="controls crbar" style="justify-content:space-between;margin-top:14px">${step(iss[at-1],'◀ Previous issue')||'<span></span>'}${step(iss[at+1],'Next issue ▶')}</div></div>`;
+  ${eff.length?'':`<p class="note" style="margin:16px 0 0">ESPN kept only the starters before 2018, so this issue has no bench or lineup stories.</p>`}`);
 }
 // Corbin, the Carroll County insider, has one story in every issue: usually real news with an exaggeration, now and then something made up.
 // COUNTY fills the weeks that have no news of their own. Real: [headline, story, source, link, first issue it can run in, Corbin's exaggeration]. Made up: [headline, story].
@@ -1255,9 +1259,51 @@ function crInit(y,w){
   const say=(b,t)=>{const o=b.dataset.t??=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,2000)};
   $('#crshare').onclick=async e=>{const b=e.currentTarget,url=PATHMODE?location.origin+toHref(crRoute(y,w)):location.href.split('#')[0]+'#'+crRoute(y,w);
     try{if(navigator.share)await navigator.share({title:`The CCPL Chronicle, week ${w}, ${y}`,url});else{await navigator.clipboard.writeText(url);say(b,'Link copied')}}catch(err){if(err.name!=='AbortError')say(b,'Couldn\'t share')}};
-  $('#crpng').onclick=async e=>{const b=e.currentTarget;try{const c=await crImage(y,w),blob=await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error('No image')),'image/png')),name=`ccpl-chronicle-${y}-week-${w}.png`,file=new File([blob],name,{type:'image/png'});
+  if($('#crpng'))$('#crpng').onclick=async e=>{const b=e.currentTarget;try{const c=await crImage(y,w),blob=await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error('No image')),'image/png')),name=`ccpl-chronicle-${y}-week-${w}.png`,file=new File([blob],name,{type:'image/png'});
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say(b,'Saved')}}catch(err){if(err.name!=='AbortError')say(b,'Couldn\'t save')}};
-  crStatSheet(y,w);crOdds(y,w);
+  if(crLive(y,w))crLiveRun(y,w);else{crStatSheet(y,w);crOdds(y,w)}
+}
+// The live edition. It starts from the scores saved with the site, then follows Sleeper every two minutes while the page is open.
+// Nothing here treats an unfinished game as decided. Once the week is final the normal issue takes this one's place.
+let crTick=0;
+async function crLiveRun(y,w){
+  const at=curRoute(),me=++crTick,on=()=>crTick===me&&curRoute()===at&&$('#crlive');
+  for(;;){
+    const lv=await oddsLive();if(!on())return;
+    if(lv?.wk===w-1)$('#crlive').innerHTML=crLiveBody(y,w,lv);
+    do await new Promise(r=>setTimeout(r,120000));while(document.hidden&&on());
+    if(!on())return;OLV=null;
+  }
+}
+function crLiveBody(y,w,lv){
+  const T=oSeason(y),st=lv?.live[w],rd=w-T.ps,tm=L.seasons[y].teams;
+  // a is whoever is more likely to win, or whoever is ahead when there are no projections.
+  const gs=DB.games.filter(g=>g.y===y&&g.w===w).map(g=>{
+    const side=m=>{const hs=g.hs?.m===m?g.hs.hs:0,x=st?.[m];return x?{m,pts:x.pts+hs,proj:x.proj+hs,mean:x.mean+hs,v:x.v,todo:x.todo}:{m,pts:m===g.a?g.pa:g.pb}};
+    let a=side(g.a),b=side(g.b),p=null;
+    if(a.todo!=null&&b.todo!=null){const v=a.v+b.v,d=a.mean-b.mean;p=v>0?phi(d/Math.sqrt(v)):d>0?1:d<0?0:.5}
+    if((p??(a.pts>=b.pts?1:0))<.5){[a,b]=[b,a];if(p!=null)p=1-p}
+    return {t:g.t,a,b,p,over:p!=null&&a.v<=0&&b.v<=0}});
+  const main=gs.filter(o=>rd<0||PO.includes(o.t)).sort((x,z)=>(x.over?2:x.p??1)-(z.over?2:z.p??1));
+  const score=({a,b})=>a.pts===b.pts?`It's tied at ${f1(a.pts)}`:`${mlink(a.pts>b.pts?a.m:b.m)} leads ${f1(Math.max(a.pts,b.pts))} to ${f1(Math.min(a.pts,b.pts))}`;
+  const story=o=>{const {a,b,p}=o,A=mlink(a.m),B=mlink(b.m);
+    if(o.over)return a.pts===b.pts?[`${A} and ${B} finish even`,`Everybody is done, and it's ${f1(a.pts)} all.`]:[`${A} finishes ahead of ${B}`,`Everybody is done, and it's ${f1(a.pts)} to ${f1(b.pts)}. It becomes official when the week closes.`];
+    if(p==null)return [`${A} and ${B} are underway`,`${score(o)}.`];
+    return [p>=.8?`${A} is in good shape against ${B}`:p>=.57?`${A} has the edge on ${B}, for now`:`${A} against ${B} is too close to call`,
+      `${score(o)}${a.pts<b.pts&&p>=.57?`, but ${A} is still the favorite`:''}. ${A} has ${a.todo?crN(a.todo,'starter'):'no starters'} left to finish and ${B} has ${a.todo&&b.todo?b.todo:b.todo?crN(b.todo,'starter'):'none'}. The projected final is ${f1(a.proj)} to ${f1(b.proj)}, which gives ${A} a ${oPct(p)} chance.`]};
+  const [lead,...rest]=main.map(story);
+  const row=({a,b,p,over})=>`<div class="crl"><span>${mlink(a.m)}</span><b>${f1(a.pts)}</b><span>${mlink(b.m)}</span><b>${f1(b.pts)}</b><small>${over?'Everybody is done':p==null?'In progress':`Projected ${f1(a.proj)} to ${f1(b.proj)}. ${esc(a.m)}: ${oPct(p)} to win`}</small></div>`;
+  const GR=[['Regular Season',''],['Championship','Championship'],['Semi-Finals','Semifinals'],['Playoffs','Quarterfinals'],['Consolation','Consolation'],['Toilet Bowl','Toilet bowl']];
+  const scores=GR.map(([t,l])=>{const a=gs.filter(o=>o.t===t);return a.length?(l?`<p class="crg">${l}</p>`:'')+a.map(row).join(''):''}).join('');
+  const top=(lv?.mu?.[w]||[]).flatMap(x=>(x.starters||[]).map((p,i)=>({p,m:tm[x.roster_id]?.m,v:x.starters_points?.[i]||0}))).filter(s=>s.v>0&&s.m&&DB.P[s.p]).sort((a,b)=>b.v-a.v).slice(0,6).map(s=>crRow(`<span class="slot" style="display:inline-block">${esc(ppos(s.p))}</span>${plink(s.p)}`,f1(s.v),`Started by ${mlink(s.m)}`)).join('');
+  let od='';if(st){const O=oNow(T,lv),[k,l]=rd<0?['po','Playoffs']:[['sf','Semifinal'],['f','Final']][rd]||['t',''];
+    od=`<div class="crog"><span>Manager</span><span>${l}</span><span>Title</span>${T.ms.filter(m=>rd<0||O[m].t>0).sort((a,b)=>O[b].t-O[a].t||O[b].po-O[a].po).map(m=>`<span>${mlink(m)}</span><span>${l?oPct(O[m][k]):''}</span><b>${oPct(O[m].t)}</b>`).join('')}</div><p class="note" style="margin-top:10px"><a href="#odds">See the ${y} odds, week by week</a></p>`}
+  const by={};for(const a of S.seasons.find(s=>s.year===y)?.adds||[])if(a[0]===w)(by[tm[a[1]]?.m]??=[]).push(`${plink(a[2])}${a[4]==='w'&&a[3]!=null?` <span class="pos">$${a[3]}</span>`:''}`);
+  const time=d=>d.toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'long',hour:'numeric',minute:'2-digit'});
+  return `<p class="crlv"><i></i>Live edition. ${lv?`Updated ${time(lv.at)}`:`Scores from ${time(new Date(L.asOf))}`}</p><div class="lead"><h2>${lead[0]}</h2><p>${lead[1]}</p></div>
+  <div class="cols"><div>${crSec('Also this week',rest.slice(0,3).map(([h,t])=>`<div class="story"><h4>${h}</h4><p>${t}</p></div>`).join(''),1)}${crSec('Best starters so far',top,3)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),4)}${crSec('The wire',Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join(''))}</div>
+  <div>${crSec('Scores right now',scores,2)}${crSec('Odds right now',od,3)}</div></div>
+  <p class="note" style="margin:16px 0 0">The star of the week, start/sit crimes, luck report and everything else that needs a final score will be here when the week is over.</p>`;
 }
 // NFL stat lines come straight from Sleeper when the page opens. Without them the rest of the issue still stands.
 async function crStatSheet(y,w){
@@ -1384,7 +1430,7 @@ function oState(x,proj,clock){
   for(const id of x.players||[])if(!st.includes(id)&&left(id)===1)pool.push(id);
   const c=pool.map(id=>[ppos(id),pr(id)]).sort((a,b)=>b[1]-a[1]);
   for(const [p,v] of c){if(NEED[p]>0){NEED[p]--;rem+=v}else if(flex>0&&['RB','WR','TE'].includes(p)){flex--;rem+=v}}
-  return {pts,rem,proj:pts+rem,mean:pts+OD.pf*rem,v:OD.psd**2*rem/100};
+  return {todo:(x.starters||[]).filter(i=>i&&i!=='0'&&left(i)>0).length,pts,rem,proj:pts+rem,mean:pts+OD.pf*rem,v:OD.psd**2*rem/100};
 }
 let OSC=null;
 async function oLoad(){
@@ -1400,7 +1446,7 @@ async function oLoad(){
     for(const g of sc){const m=g.metadata||{};let l=1;if(g.status==='complete'||m.is_over)l=0;else if(g.status!=='pre_game'){const [a,b]=String(m.time_remaining||'15:00').split(':').map(Number),q=+m.quarter_num||1;l=Math.max(.02,Math.min(.99,((4-Math.min(q,4))*15+(a||0)+(b||0)/60)/60))}clock[m.home_team]=clock[m.away_team]=l}
     const o={};for(const x of mu[w]||[])if(x.players?.length&&tm[x.roster_id]?.m)o[tm[x.roster_id].m]=oState(x,proj,clock);
     if(Object.keys(o).length===T.ms.length)live[w]=o}));
-  return {y,wk,sched,live,at:new Date()};
+  return {y,wk,sched,live,mu,at:new Date()};
 }
 
 function oNow(T,lv){return lv?oddsAt(T,lv.wk,lv.sched.length?lv.sched:null,lv.live):oddsAt(T,T.done)}
