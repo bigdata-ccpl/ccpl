@@ -146,6 +146,7 @@ a.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;fle
 .paper section p{margin:0 0 10px}.paper section p:last-child{margin-bottom:0}
 .story h4{font:600 24px/1.15 'Playfair Display',Georgia,serif;margin:0 0 4px;text-wrap:balance}.story+.story{margin-top:18px}
 .story p{color:var(--mute)}
+.crog{display:grid;grid-template-columns:1fr auto auto}.crog>*{padding:6px 0;border-bottom:1px solid var(--line)}.crog>:not(:nth-child(3n+1)){padding-left:20px;text-align:right;font-variant-numeric:tabular-nums}.crog>:nth-child(-n+3){font-size:13px;color:var(--mute);font-weight:600}
 .crstar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:end}.crstar img{width:150px;height:auto;display:block;border-bottom:2px solid var(--acc)}.crstar.nopic{grid-template-columns:minmax(0,1fr)}.crstar.nopic img{display:none}
 .crstar h4{font:600 26px/1.1 'Playfair Display',Georgia,serif;margin:0}
 .crnums{display:flex;flex-wrap:wrap;gap:10px 26px;margin:12px 0 0}.crnums b{font:700 24px/1.1 Bitter,serif;display:block}.crnums span{font-size:13px;font-weight:600;color:var(--mute)}
@@ -1016,7 +1017,7 @@ function chronicle(y,w){
   return `<div class="wrap">${bar}<article class="paper"><div class="mast"><div class="ear"><span>Vol. ${y-2009}, No. ${w}</span><span>Est. 2010</span><span>Week ${w}, ${y}</span></div><h1>The CCPL Chronicle</h1><div class="ear tag">Carroll County's leading source of unsolicited box scores</div></div>
   <div class="lead"><h2>${lead.head}</h2><p>${lead.deck}${more(lead.g)}</p></div>
   <div class="cols"><div>${crSec('Also this week',stories.slice(1).map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}${more(s.g)}</p></div>`).join(''),1)}${crSec(po?'Playoff star':'Star of the week',star,2)}${crSec('Corbin\'s county report',countyReport(y,w),3)}${crSec('Start/sit crimes',cr)}${crSec('Points left on the bench',line)}${crSec('Player notebook',perf.join(''))}<div id="crstat"></div>${crSec('Luck report',luck.join(''))}${crSec('For the record',note.join(''))}${crSec('The wire',wire)}</div>
-  <div>${crSec(po?'Playoff manager of the week':'Manager of the week',face,3)}${crSec('By the numbers',tape,4)}${crSec('Scores',scores,3)}${crSec('Streaks',streaks)}${crSec('Best starter at each position',best)}${crSec(`Standings after week ${w}`,table)}</div></div>
+  <div>${crSec(po?'Playoff manager of the week':'Manager of the week',face,3)}${crSec('By the numbers',tape,4)}${crSec('Scores',scores,3)}<div id="crodds"></div>${crSec('Streaks',streaks)}${crSec('Best starter at each position',best)}${crSec(`Standings after week ${w}`,table)}</div></div>
   ${eff.length?'':`<p class="note" style="margin:16px 0 0">ESPN kept only the starters before 2018, so this issue has no bench or lineup stories.</p>`}</article><div class="controls crbar" style="justify-content:space-between;margin-top:14px">${step(iss[at-1],'◀ Previous issue')||'<span></span>'}${step(iss[at+1],'Next issue ▶')}</div></div>`;
 }
 // Corbin, the Carroll County insider, files one story per issue: [headline, story, source, link, first issue it can run in, Corbin's twist].
@@ -1174,7 +1175,7 @@ function crInit(y,w){
     try{if(navigator.share)await navigator.share({title:`The CCPL Chronicle, week ${w}, ${y}`,url});else{await navigator.clipboard.writeText(url);say(b,'Link copied')}}catch(err){if(err.name!=='AbortError')say(b,'Couldn\'t share')}};
   $('#crpng').onclick=async e=>{const b=e.currentTarget;try{const c=await crImage(y,w),blob=await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error('No image')),'image/png')),name=`ccpl-chronicle-${y}-week-${w}.png`,file=new File([blob],name,{type:'image/png'});
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say(b,'Saved')}}catch(err){if(err.name!=='AbortError')say(b,'Couldn\'t save')}};
-  crStatSheet(y,w);
+  crStatSheet(y,w);crOdds(y,w);
 }
 // NFL stat lines come straight from Sleeper when the page opens. Without them the rest of the issue still stands.
 async function crStatSheet(y,w){
@@ -1184,6 +1185,20 @@ async function crStatSheet(y,w){
   if(T&&$('#crline')){const n=(k,one,many)=>v(T,k)?crN(f0(v(T,k)),one,many).replace(/^1 (.*)s$/,'1 $1'):'';$('#crline').textContent=[n('pass_yd','passing yards','passing yards'),n('pass_td','passing TD'),v(T,'rush_yd')>=10||T.pos==='RB'?n('rush_yd','rushing yards','rushing yards'):'',n('rush_td','rushing TD'),n('rec','catch','catches'),n('rec_yd','receiving yards','receiving yards'),n('rec_td','receiving TD'),T.pos==='K'?n('fgm','field goal'):''].filter(Boolean).join(', ').replace(/\b1 TDs/g,'1 TD')}
   const rows=[['Passing yards',s=>v(s,'pass_yd')],['Rushing yards',s=>v(s,'rush_yd')],['Receiving yards',s=>v(s,'rec_yd')],['Catches',s=>v(s,'rec')],['Touchdowns scored',s=>v(s,'rush_td')+v(s,'rec_td')]].map(([t,f])=>{const a=I.st.filter(s=>s.pos!=='DEF'),x=Math.max(0,...a.map(f));if(!x)return '';const who=a.filter(s=>f(s)===x);return crRow(t,f0(x),who.slice(0,3).map(s=>`${plink(s.p)} for ${mlink(s.m)}`).join(', ')+(who.length>3?` and ${who.length-3} more`:''))}).join('');
   if(rows)$('#crstat').outerHTML=crSec('Stat leaders among CCPL starters',rows);
+}
+// Playoff and title odds with this week's games in the books: the same numbers as the week-by-week charts on the Odds page.
+async function crOdds(y,w){
+  if(!oYears().includes(y))return;const at=curRoute(),T=oSeason(y),c=T.done<T.ps-1?await oddsLive():null;await new Promise(r=>setTimeout(r,20));
+  if(curRoute()!==at||!$('#crodds')||w>T.ps+2||T.done<T.ps-1&&!c?.sched.length)return;
+  const sched=c?[...T.reg.filter(g=>!g.live),...c.sched]:null,O=oddsAt(T,w,sched,null,1500),B=oddsAt(T,w-1,sched,null,1500),po=w>=T.ps-1,rd=w+1-T.ps,champ=T.ms.find(m=>O[m].t>=1);
+  const link=`<p class="note" style="margin-top:10px"><a href="#odds${y===oYears().at(-1)?'':'-'+y}">See the ${y} odds, week by week</a>${DB.champ[y]?'':'. That page also counts current lineups, so its latest numbers can differ.'}</p>`;
+  let h;
+  if(champ)h=`<p>${mlink(champ)} went into the final with a ${oPct(B[champ].t)} chance and won it.</p>`;
+  else{
+    const [k,l]=po?[['sf','Semifinal'],['f','Final']][rd]||['t','']:['po','Playoffs'],ms=T.ms.filter(m=>O[m].t>0||!po).sort((a,b)=>O[b].t-O[a].t||O[b].po-O[a].po),two=k!=='t';
+    const mv=T.ms.map(m=>[m,O[m].t-B[m].t]).filter(([m])=>O[m].t>0).sort((a,b)=>b[1]-a[1]),up=mv[0],dn=mv.at(-1),say=(m,t)=>`<b>${t}:</b> ${mlink(m)}, from ${oPct(B[m].t)} to ${oPct(O[m].t)} to win the title.`,ok=([m,d],n)=>d*n>=.02&&oPct(B[m].t)!==oPct(O[m].t);
+    h=`<div class="crog"${two?'':' style="grid-template-columns:1fr auto auto"'}><span>Manager</span><span>${l}</span><span>Title</span>${ms.map(m=>`<span>${mlink(m)}</span><span>${two?oPct(O[m][k]):''}</span><b>${oPct(O[m].t)}</b>`).join('')}</div>${up&&ok(up,1)?`<p style="margin-top:10px">${say(up[0],'Biggest climb')}</p>`:''}${dn&&dn!==up&&ok(dn,-1)?`<p style="margin-top:4px">${say(dn[0],'Biggest drop')}</p>`:''}`}
+  $('#crodds').outerHTML=crSec(champ?'Title odds':`Odds after week ${w}`,h+link);
 }
 // A shareable front page, drawn at 1080 pixels wide.
 async function crImage(y,w){
