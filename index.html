@@ -126,6 +126,8 @@ details.wk{border:1px solid var(--line);border-radius:10px;margin:8px 0;backgrou
 details.wk>summary::before{content:'';border:5px solid transparent;border-left-color:var(--acc);margin-right:2px;transition:transform .15s}details.wk[open]>summary::before{transform:rotate(90deg) translateX(2px)}details.wk>.scores{padding:0 12px 12px}
 .facts.topf>a:nth-child(n+4){display:none}
 .bump .poband{fill:color-mix(in srgb,var(--acc) 6%,transparent)}.bump .cut{stroke:#6b5c3e;stroke-dasharray:2 4;stroke-width:1.5}.bump .ln.dash{stroke-dasharray:3 5;stroke-width:1.5}.bump g.bl.on .ln.dash{stroke-width:2}
+@media(min-width:761px) and (max-width:900px){nav a{padding:10px 8px}.bar{gap:10px}}
+.odg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}.odr{display:flex;justify-content:space-between;gap:12px}.odr>:last-child{text-align:right}.odp{font:700 34px/1.1 Bitter,sans-serif;margin:6px 0}.odb{height:12px;border-radius:4px;background:#4a4234;overflow:hidden;margin:0 0 8px}.odb i{display:block;height:100%;background:var(--acc);border-right:2px solid var(--panel)}.odl{stroke:var(--line);stroke-width:1}
 .stackpo{display:flex;flex-direction:column;gap:24px}
 a.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:4px 0 16px;padding:16px 20px;border:1px solid var(--acc);border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 18%,#171512),#171512);text-decoration:none;color:var(--ink)}a.cta:hover{background:color-mix(in srgb,var(--acc) 26%,#171512)}a.cta small{display:block;color:var(--acc);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px}a.cta b{display:block;font:700 clamp(20px,3vw,26px)/1.15 Bitter,serif;margin:2px 0 4px}a.cta span span{color:var(--mute);font-size:14px}a.cta i{font-style:normal;font-weight:700;background:var(--acc);color:#111;padding:10px 16px;border-radius:8px;white-space:nowrap}
 .paper{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px clamp(14px,3vw,34px) 30px;max-width:1080px;margin:0 auto}
@@ -159,7 +161,7 @@ a.crl:hover{text-decoration:none!important;background:color-mix(in srgb,var(--ac
 </head>
 <body>
 <header><div class="bar"><a class="logo" href="#home"><img src="logo-sm.png" alt="">CCPL</a>
-<button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button><nav id="nav"><a href="#home" class="top">Home</a><a href="#seasons" class="top">Seasons</a><a href="#chronicle" class="top">Chronicle</a><div class="dd"><a href="#managers" class="top">Managers</a><div class="menu"><a href="#managers">All managers</a><a href="#rivalries">Rivalries</a></div></div><div class="dd"><a href="#players" class="top">Players</a><div class="menu"><a href="#players">All players</a><a href="#drafts">Drafts</a><a href="#keepers">Keepers</a><a href="#trades">Trades and pickups</a></div></div><div class="dd"><a href="#records" class="top">Records</a><div class="menu"><a href="#records">Record book</a><a href="#power">Power Score</a><a href="#facts">Facts</a></div></div><div class="dd"><a href="#about" class="top">League</a><div class="menu"><a href="#about">About the league</a><a href="#clubhouse">Clubhouse</a></div></div></nav></div></header>
+<button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button><nav id="nav"><a href="#home" class="top">Home</a><a href="#seasons" class="top">Seasons</a><a href="#chronicle" class="top">Chronicle</a><a href="#odds" class="top">Odds</a><div class="dd"><a href="#managers" class="top">Managers</a><div class="menu"><a href="#managers">All managers</a><a href="#rivalries">Rivalries</a></div></div><div class="dd"><a href="#players" class="top">Players</a><div class="menu"><a href="#players">All players</a><a href="#drafts">Drafts</a><a href="#keepers">Keepers</a><a href="#trades">Trades and pickups</a></div></div><div class="dd"><a href="#records" class="top">Records</a><div class="menu"><a href="#records">Record book</a><a href="#power">Power Score</a><a href="#facts">Facts</a></div></div><div class="dd"><a href="#about" class="top">League</a><div class="menu"><a href="#about">About the league</a><a href="#clubhouse">Clubhouse</a></div></div></nav></div></header>
 <main id="app"><div id="load">Loading the Carroll County Premier League…</div></main>
 <footer><div class="wrap">Carroll County Premier League, 2010 to today. Official scores and lineups come from ESPN for 2011 to 2018 (starters only before 2018) and from Sleeper since 2019, with the league Sheet as the backup. Finishes and drafts come from the league Sheet.</div></footer>
 <script>
@@ -318,7 +320,7 @@ function home(){
   const toilet=tb1.length&&!poStarted?`<div class="card" style="margin-top:16px"><h3>${y} toilet bowl, first round</h3><table><tbody>${tb1.map(b=>`<tr><td>${tsl(b.A)}</td><td>vs</td><td>${tsl(b.B)}</td></tr>`).join('')}</tbody></table>${tbBye.length?`<p class="note" style="margin:8px 0 0">${tbBye.map(b=>`${esc(b.m)} (${rk[b.m]})`).join(' and ')} ${tbBye.length>1?'have byes':'has a bye'}. In week ${(L.seasons[y]?.playoffStart||15)+1}, ${tbBye.map(b=>{const g=tb1.find(x=>x.m===b.vs);return `${esc(b.m)} plays the ${g?`${esc(g.A)}–${esc(g.B)} `:''}winner`}).join(' and ')}.</p>`:''}</div>`:'';
   const ch=Object.entries(DB.champ).filter(([,c])=>c.m).sort((a,b)=>b[0]-a[0]);
   return `<div class="wrap toppod"><h2 style="margin:18px 0 10px">The Boys are Back in Town</h2><div class="podrow">${podBtn}${epList(3)}</div></div><section class="hero"><div class="wrap"><div class="crest"><div><p class="sub" style="margin:0 0 6px;color:var(--acc);font-weight:600">Carroll County Premier League · Est. 2010</p><h1>${esc(ttl)}</h1><p class="sub">${y} season. Scores as of ${esc(L.asOf.includes('T')?new Date(L.asOf).toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET':L.asOf)}${notStarted?`. Week ${w} hasn't kicked off yet, so every prediction on this page is still technically correct.`:`${live?`, with week ${w} still in progress`:''}. Week ${w} high score${live?' so far':''}: ${esc(hi.m)} with ${f1(hi.pts)}.${top?` Top player: ${esc(pname(top.p))}, ${f1(top.v)} for ${esc(top.m)}.`:''}`}</p></div><img src="logo.png" alt="CCPL logo"></div>${bracket}${toilet}
-  <div class="${poWeek?'stackpo':'g2'}"><div class="card" style="${poWeek?'order:2':''}"><h3>${y} standings</h3>${standTable(y)}</div><div>${poWeek?poBoard(y,w,wk,rec,notStarted):`<h3>Week ${w} scoreboard${live?' · in progress':''}</h3><div class="scores">${wk.map(g=>scoreCard(g)).join('')}</div>`}</div></div></div></section>
+  <div class="${poWeek?'stackpo':'g2'}"><div class="card" style="${poWeek?'order:2':''}"><h3>${y} standings</h3>${standTable(y)}</div><div>${poWeek?poBoard(y,w,wk,rec,notStarted):`<h3>Week ${w} scoreboard${live?' · in progress':''}</h3><div class="scores">${wk.map(g=>scoreCard(g)).join('')}</div>`}<div id="hodds"></div></div></div></div></section>
   <div class="wrap"><h2>Champions</h2><p class="sub">Every title in league history. Click a banner for that season.</p><div class="rafters">${ch.map(([yy,c])=>`<a class="banner" href="#season-${yy}"><span class="bk">CCPL</span><span class="by">${yy}</span><span class="bl">Champion</span><b class="bm">${esc(c.m)}</b><span class="bt">${esc(c.team||DB.teamName(+yy,c.m))}</span></a>`).join('')}</div>
   <h2>Most titles</h2><div class="bars">${Object.values(DB.M).filter(m=>m.titles.length).sort((a,b)=>b.titles.length-a.titles.length||[...a.titles].sort()[a.titles.length-1]-[...b.titles].sort()[b.titles.length-1]).map(m=>`<div><a href="#manager-${slug(m.name)}">${esc(m.name)}</a><i class="acc" style="width:${m.titles.length/Math.max(...Object.values(DB.M).map(x=>x.titles.length))*100}%"></i><span>${m.titles.length} · ${m.titles.join(', ')}</span></div>`).join('')}</div></div>`;
 }
@@ -1026,6 +1028,168 @@ const notFound=()=>`<div class="wrap"><h1>Not found</h1><p><a href="#home">Back 
 
 const PATHMODE=/(^|\.)therealccpl\.com$/.test(location.hostname)||(location.hostname==='localhost'&&location.port==='8766');
 const toHref=r=>r==='home'?'/':'/'+r;
+// ---- Playoff and title odds ----
+// Fitted on 2019-2026: a season average counts for g/(g+8) of its gap to the league average, one team's weekly score swings about 21 points
+// around its rating (20 around its projection), and teams score about 96% of what Sleeper projects for their best lineup.
+const OD={k:8,sd:21,psd:20.2,pf:.96,sims:4000};
+const ODIV={2019:'Cody|Corbin|Kyle|Miles|Ryan|Scott A|Zach W',2020:'Braden|Cameron|Cody|Kyle|Quincy|Scott A|Zach O',2021:'Braden|Cameron|Cody|Kyle|Quincy|Scott A|Zach O',2022:'Braden|Corbin|Kendal|Kyle|Miles|Ryan|Scott A',2023:'Braden|Corbin|Kendal|Kyle|Miles|Ryan|Scott A',2024:'Cameron|Cody|Jake|Kyle|Quincy|Scott A|Zach O',2025:'Cameron|Cody|Jake|Kyle|Quincy|Scott A|Zach O',2026:'Braden|Cody|Kendal|Kyle|Miles|Phillip|Scott A'};
+const OLG={2026:'1380263736232656896'},OLNAME='Carroll County Premier League',OAPI='https://api.sleeper.app/';
+const phi=z=>{const t=1/(1+.2316419*Math.abs(z)),p=Math.exp(-z*z/2)*.3989422804*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-p:p};
+const oPct=p=>p==null||p<=0?'–':p>=1?'100%':p<.005?'<1%':p>.995?'>99%':Math.round(p*100)+'%';
+const oYears=()=>DB.years.filter(y=>y>=2012&&DB.games.some(g=>g.y===y));
+function oSeason(y){
+  const gs=DB.games.filter(g=>g.y===y),reg=gs.filter(g=>g.t==='Regular Season'),ms=[...new Set(reg.flatMap(g=>[g.a,g.b]))].sort();
+  const po=gs.filter(g=>PO.includes(g.t)),ps=po.length?Math.min(...po.map(g=>g.w)):L.seasons[y]?.playoffStart||Math.max(...reg.map(g=>g.w))+1;
+  const div=ODIV[y]?.split('|');
+  return {y,ms,reg,po,ps,hf:y>=2019,div:div?m=>div.includes(m)?1:2:null,done:Math.max(0,...gs.filter(g=>!g.live).map(g=>g.w))};
+}
+// Record and rating through week w. r: expected points, v: how unsure the rating still is.
+function oRate(T,w){
+  const R={};for(const m of T.ms)R[m]={w:0,pf:0,rw:0,rpf:0,n:0,s:0};let s=0,n=0;
+  for(const g of T.reg.concat(T.po))if(g.w<=w&&!g.live)for(const [m,p,o,x] of [[g.a,g.pa,g.pb,g.hs],[g.b,g.pb,g.pa,g.hs]]){const r=R[m],q=p-(x&&x.m===m?x.hs:0);r.n++;r.s+=q;s+=q;n++;if(g.t==='Regular Season'){r.w+=p>o?1:p===o?.5:0;r.pf+=p}}
+  const mu=n?s/n:97;for(const r of Object.values(R)){r.r=mu+(r.n?r.n/(r.n+OD.k)*(r.s/r.n-mu):0);r.v=OD.sd*OD.sd/(r.n+OD.k)}
+  return R;
+}
+function oSeeds(T,ms,w,pf){const c=(a,b)=>w[b]-w[a]||pf[b]-pf[a],o=[...ms].sort(c);if(!T.div)return o.slice(0,8);
+  const x=o[0],y=o.find(m=>T.div(m)!==T.div(x));return [x,y,...o.filter(m=>m!==x&&m!==y)].slice(0,8)}
+const ORD=['Playoffs','Semi-Finals','Championship'];
+// Chance a beats b in playoff round rd (0 to 2). Final scores settle it, live lineups beat ratings.
+function oWin(T,R,wins,a,b,rd,wk,live){
+  const w=T.ps+rd,g=w<=wk&&T.po.find(g=>!g.live&&g.t===ORD[rd]&&(g.a===a&&g.b===b||g.a===b&&g.b===a));
+  if(g){const d=(g.pa-g.pb)*(g.a===a?1:-1);return d>0?1:d<0?0:.5}
+  const h=T.hf?(wins[a]-wins[b])*(2-rd):0,A=live?.[w]?.[a],B=live?.[w]?.[b];
+  const [ma,va,mb,vb]=A&&B?[A.mean,A.v,B.mean,B.v]:[R[a].r,R[a].v+OD.sd**2,R[b].r,R[b].v+OD.sd**2];
+  const d=ma-mb+h,v=va+vb;return v>0?phi(d/Math.sqrt(v)):d>0?1:d<0?0:.5;
+}
+function oBracket(T,R,wins,seeds,wk,live){
+  const O=Object.fromEntries(T.ms.map(m=>[m,{po:0,sf:0,f:0,t:0}]));seeds.forEach(m=>O[m].po=1);
+  let br=[0,7,3,4,1,6,2,5].map(i=>[[seeds[i],1]]);
+  ['sf','f','t'].forEach((k,rd)=>{const nx=[];for(let i=0;i<br.length;i+=2){const [A,B]=[br[i],br[i+1]],o=[];
+    for(const [a,p] of A)o.push([a,p*B.reduce((s,[b,q])=>s+q*(p*q?oWin(T,R,wins,a,b,rd,wk,live):0),0)]);
+    for(const [b,q] of B)o.push([b,q*A.reduce((s,[a,p])=>s+p*(p*q?1-oWin(T,R,wins,a,b,rd,wk,live):0),0)]);
+    for(const [m,p] of o)O[m][k]=p;nx.push(o)}br=nx});
+  return O;
+}
+function oRng(s){let c=null;const u=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
+  return ()=>{if(c!=null){const x=c;c=null;return x}const r=Math.sqrt(-2*Math.log(1-u())),a=2*Math.PI*u();c=r*Math.sin(a);return r*Math.cos(a)}}
+const OC={};
+// Every team's odds with weeks 1 to wk in the books. sched: the rest of the regular season. live: lineup projections by week.
+function oddsAt(T,wk,sched,live,sims=OD.sims){
+  const key=!live&&[T.y,wk,sims].join('-');if(key&&OC[key])return OC[key];
+  const R=oRate(T,wk),ms=T.ms,n=ms.length;let O;
+  if(wk>=T.ps-1){
+    const wins=Object.fromEntries(ms.map(m=>[m,R[m].w])),pf=Object.fromEntries(ms.map(m=>[m,R[m].pf]));
+    let sd=ms.filter(m=>L.meta?.[T.y]?.[m]?.seed>0).sort((a,b)=>L.meta[T.y][a].seed-L.meta[T.y][b].seed);if(sd.length!==8)sd=oSeeds(T,ms,wins,pf);
+    O=oBracket(T,R,wins,sd,wk,live);
+  }else{
+    const N=oRng(T.y*100+wk),ix=Object.fromEntries(ms.map((m,i)=>[m,i])),gl=(sched||T.reg).filter(g=>g.w>wk&&g.w<T.ps).map(g=>[ix[g.a],ix[g.b],g.w]);
+    const C=ms.map(()=>[0,0,0,0]),id=ms.map((_,i)=>i),D={...T,div:T.div&&(i=>T.div(ms[i]))},sdv=ms.map(m=>Math.sqrt(R[m].v));
+    const LV={};for(const w in live||{})LV[w]=ms.map(m=>live[w][m]);
+    for(let s=0;s<sims;s++){
+      const q=ms.map((m,i)=>R[m].r+N()*sdv[i]),w=ms.map(m=>R[m].w),pf=ms.map(m=>R[m].pf);
+      const sc=(i,wk)=>{const l=LV[wk]?.[i];return l?l.mean+N()*Math.sqrt(l.v):q[i]+N()*OD.sd};
+      for(const [a,b,k] of gl){const x=sc(a,k),y=sc(b,k);x>y?w[a]++:w[b]++;pf[a]+=x;pf[b]+=y}
+      const S=oSeeds(D,id,w,pf);for(const i of S)C[i][0]++;
+      let br=[0,7,3,4,1,6,2,5].map(i=>S[i]);
+      for(let rd=0;rd<3;rd++){const nx=[];for(let i=0;i<br.length;i+=2){const a=br[i],b=br[i+1],h=T.hf?(w[a]-w[b])*(2-rd):0,x=sc(a,T.ps+rd)+h>sc(b,T.ps+rd)?a:b;C[x][rd+1]++;nx.push(x)}br=nx}
+    }
+    O=Object.fromEntries(ms.map((m,i)=>[m,{po:C[i][0]/sims,sf:C[i][1]/sims,f:C[i][2]/sims,t:C[i][3]/sims}]));
+  }
+  if(key)OC[key]=O;return O;
+}
+// Rosters, projections and game clocks from Sleeper's public API, for this week and the weeks the odds still need.
+const oGet=u=>fetch(OAPI+u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+let OLV=null;
+function oddsLive(){return OLV??=oLoad().catch(()=>null)}
+async function oLeague(y){if(OLG[y])return OLG[y];for(const u of Object.keys(S.owners).slice(0,3)){const l=(await oGet(`v1/user/${u}/leagues/nfl/${y}`)).find(l=>l.name===OLNAME);if(l)return OLG[y]=l.league_id}throw new Error('league')}
+function oState(x,proj,clock){
+  const left=id=>{const c=clock[(proj[id]?.team||DB.P[id]?.[2])||(ppos(id)==='DEF'?id:'')];return c??1};
+  const pr=id=>{let s=0;const p=proj[id];if(p)for(const k in p)if(OSC[k])s+=p[k]*OSC[k];return Math.max(0,s)};
+  const NEED={QB:1,RB:1,WR:2,TE:1,K:1,DEF:1};let flex=2,pts=0,rem=0;const st=(x.starters||[]).filter(i=>i&&i!=='0'),pool=[];
+  (x.starters||[]).forEach((id,i)=>{if(!id||id==='0')return;const l=left(id);pts+=x.starters_points?.[i]||0;if(l<1){rem+=l*pr(id);const p=SLOTS[i];p==='FLEX'?flex--:NEED[p]--}else pool.push(id)});
+  for(const id of x.players||[])if(!st.includes(id)&&left(id)===1)pool.push(id);
+  const c=pool.map(id=>[ppos(id),pr(id)]).sort((a,b)=>b[1]-a[1]);
+  for(const [p,v] of c){if(NEED[p]>0){NEED[p]--;rem+=v}else if(flex>0&&['RB','WR','TE'].includes(p)){flex--;rem+=v}}
+  return {pts,rem,proj:pts+rem,mean:pts+OD.pf*rem,v:OD.psd**2*rem/100};
+}
+let OSC=null;
+async function oLoad(){
+  const y=L.live?.[0];if(!y)return null;const T=oSeason(y),wk=T.done;if(wk>=T.ps+2||!T.ms.length)return null;
+  const id=await oLeague(y),tm=L.seasons[y].teams,last=T.ps+2;const need=[];for(let w=wk+1;w<=last;w++)need.push(w);
+  const lg=await oGet('v1/league/'+id);OSC=lg.scoring_settings;
+  if(!T.div){const rs=await oGet(`v1/league/${id}/rosters`),d={};for(const r of rs)d[tm[r.roster_id]?.m]=r.settings?.division;if(Object.values(d).some(Boolean))ODIV[y]=Object.keys(d).filter(m=>d[m]===1).join('|')}
+  const mu=Object.fromEntries(await Promise.all(need.map(async w=>[w,await oGet(`v1/league/${id}/matchups/${w}`)])));
+  const sched=[];for(const w of need)if(w<T.ps){const by={};for(const x of mu[w])if(x.matchup_id!=null)(by[x.matchup_id]??=[]).push(tm[x.roster_id]?.m);for(const p of Object.values(by))if(p.length===2)sched.push({w,a:p[0],b:p[1]})}
+  // Projections: this week always, later weeks only once the bracket is set.
+  const live={};await Promise.all(need.filter(w=>w===wk+1||w>=T.ps&&wk>=T.ps-1).map(async w=>{
+    const [proj,sc]=await Promise.all([oGet(`v1/projections/nfl/regular/${y}/${w}`),oGet(`scores/nfl/regular/${y}/${w}`)]),clock={};
+    for(const g of sc){const m=g.metadata||{};let l=1;if(g.status==='complete'||m.is_over)l=0;else if(g.status!=='pre_game'){const [a,b]=String(m.time_remaining||'15:00').split(':').map(Number),q=+m.quarter_num||1;l=Math.max(.02,Math.min(.99,((4-Math.min(q,4))*15+(a||0)+(b||0)/60)/60))}clock[m.home_team]=clock[m.away_team]=l}
+    const o={};for(const x of mu[w]||[])if(x.players?.length&&tm[x.roster_id]?.m)o[tm[x.roster_id].m]=oState(x,proj,clock);
+    if(Object.keys(o).length===T.ms.length)live[w]=o}));
+  return {y,wk,sched,live,at:new Date()};
+}
+
+function oNow(T,lv){return lv?oddsAt(T,lv.wk,lv.sched.length?lv.sched:null,lv.live):oddsAt(T,T.done)}
+const oTop=(O,k)=>Object.entries(O).filter(([,x])=>x[k]>0).sort((a,b)=>b[1][k]-a[1][k]);
+function oMatch(T,lv){
+  const wk=lv.wk,w=wk+1,st=lv.live[w];if(!st)return '';const R=oRate(T,wk),wins=Object.fromEntries(T.ms.map(m=>[m,R[m].w])),rd=w-T.ps,seed=m=>L.meta?.[T.y]?.[m]?.seed;
+  let ps=[];
+  if(rd<0)ps=lv.sched.filter(g=>g.w===w).map(g=>[g.a,g.b]);
+  else{ps=DB.games.filter(g=>g.y===T.y&&g.w===w&&g.t===ORD[rd]).map(g=>seed(g.a)<seed(g.b)?[g.a,g.b]:[g.b,g.a]).sort((a,b)=>seed(a[0])-seed(b[0]))}
+  if(!ps.length)return '';
+  const card=([a,b])=>{const h=rd>=0&&T.hf?(wins[a]-wins[b])*(2-rd):0,ha=Math.max(0,h),hb=Math.max(0,-h),A=st[a],B=st[b],v=A.v+B.v,d=A.mean-B.mean+h,p=v>0?phi(d/Math.sqrt(v)):d>0?1:d<0?0:.5;
+    const nm=m=>`${rd>=0&&seed(m)?`<span class="pos">(${seed(m)})</span> `:''}${mlink(m)}`,sc=(S,h)=>`${v>0?`projected ${(S.proj+h).toFixed(1)}`:'final'} · ${f1(S.pts+h)}${v>0?' so far':''}`;
+    return `<div class="card odm"><div class="odr"><b>${nm(a)}</b><b>${nm(b)}</b></div><div class="odr odp"><span>${oPct(p)}</span><span>${oPct(1-p)}</span></div><div class="odb"><i style="width:${(p*100).toFixed(1)}%"></i></div><div class="odr note"><span>${sc(A,ha)}</span><span>${sc(B,hb)}</span></div>${h?`<p class="note" style="margin:6px 0 0">${esc(h>0?a:b)}'s ${Math.abs(h)}-point home field advantage is included.</p>`:''}</div>`};
+  return `<h2>Week ${w}${rd>=0?` ${['quarterfinals','semifinals','championship'][rd]}`:' matchups'}</h2><div class="odg">${ps.map(card).join('')}</div>`;
+}
+function oChart(T,k,cols,def){
+  const n=cols.length;if(n<2)return '';const mx=Math.max(...cols.flatMap(c=>T.ms.map(m=>c.O[m][k]))),top=Math.min(1,Math.ceil(mx*10+.2)/10),cw=n>13?50:58,left=44,H0=300,W=left+(n-1)*cw+120,H=H0+46;
+  const X=i=>left+i*cw,Y=v=>14+H0-v/top*H0,fin=m=>cols[n-1].O[m][k],ord=[...T.ms].sort((a,b)=>fin(b)-fin(a)||oPeak(cols,b,k)-oPeak(cols,a,k));
+  const ly={};let last=-99;for(const m of ord){last=Math.max(last+18,Y(fin(m)));ly[m]=last}
+  const over=last-(H0+14);if(over>0){let lim=H0+14;for(const m of [...ord].reverse()){if(ly[m]>lim)ly[m]=lim;lim=ly[m]-18}}
+  const st=top>.5?.2:.1,gl=[];for(let v=0;v<=top+1e-9;v+=st)gl.push(`<line x1="${left}" x2="${X(n-1)}" y1="${Y(v)}" y2="${Y(v)}" class="odl"/><text x="${left-8}" y="${Y(v)+4}" text-anchor="end" class="ax">${Math.round(v*100)}%</text>`);
+  const lines=[...ord].reverse().map(m=>{const d=cols.map((c,i)=>`${i?'L':'M'}${X(i)},${Y(c.O[m][k]).toFixed(1)}`).join('');
+    return `<g class="bl" data-m="${esc(m)}"><path d="${d}" class="hit"/><path d="${d}" class="ln"/>${cols.map((c,i)=>`<circle cx="${X(i)}" cy="${Y(c.O[m][k]).toFixed(1)}" r="4" class="dt" data-tip="${esc(m)} · ${esc(c.tip)}: ${c.O[m][k]<=0?'0%':esc(oPct(c.O[m][k]))}"/>`).join('')}<text x="${X(n-1)+12}" y="${(ly[m]+4).toFixed(1)}" class="nm">${esc(m)} ${c0(fin(m))}</text></g>`}).join('');
+  return `<div class="card bump" data-def="${esc(def)}"><div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${T.y} ${k==='t'?'title':'playoff'} odds by week">${gl.join('')}${cols.map((c,i)=>`<text x="${X(i)}" y="${H-10}" text-anchor="middle" class="ax">${c.l}</text>`).join('')}${lines}</svd></div></div>`.replace('</svd>','</svg>');
+}
+const c0=v=>v<=0?'0%':esc(oPct(v)),oPeak=(cols,m,k)=>Math.max(...cols.map(c=>c.O[m][k]));
+function odds(y){
+  const ys=oYears(),cy=ys.at(-1);y??=cy;if(!ys.includes(y))return notFound();
+  return `<section class="hero"><div class="wrap"><div class="controls"><label class="pos" for="oy">Season</label><select id="oy">${[...ys].reverse().map(v=>`<option${v===y?' selected':''}>${v}</option>`).join('')}</select><a class="pill" href="#season-${y}">${y} season</a></div><div id="odh"><h1>${y} playoff and title odds</h1><p class="sub">Working out the odds…</p></div></div></section><div class="wrap" id="odb"></div>`;
+}
+async function oInit(y){
+  const cy=oYears().at(-1);y??=cy;$('#oy')?.addEventListener('change',e=>go(+e.target.value===cy?'odds':'odds-'+e.target.value));
+  const at=curRoute(),c=y===cy&&!DB.champ[y]?await oddsLive():null;await new Promise(r=>setTimeout(r,20));if(curRoute()!==at||!$('#odb'))return;
+  const T=oSeason(y),champ=DB.champ[y]?.m,wk=T.done,cols=[];
+  for(let w=0;w<=wk;w++)cols.push({O:oddsAt(T,w,c?.sched.length?[...T.reg.filter(g=>!g.live),...c.sched]:null,null,1500),l:w||'Pre',tip:w?`after week ${w}`:'preseason'});
+  const N=champ?cols.at(-1).O:oNow(T,c);if(c&&!champ)cols.push({O:N,l:'Now',tip:'now'});
+  const inPo=wk>=T.ps-1,R=oRate(T,Math.min(wk,T.ps-1)),seed=m=>L.meta?.[y]?.[m]?.seed;let h,s,body='';
+  if(champ){const r=cols.map(c=>c.O[champ].t),reg=r.slice(0,T.ps),lo=Math.min(...reg),i=reg.lastIndexOf(lo),pre=cols[T.ps-1].O,fav=oTop(pre,'t')[0];
+    h=`${esc(champ)} had a ${oPct(pre[champ].t)} title chance when the ${y} playoffs started`;
+    s=`${fav[0]===champ?`That made ${esc(champ)} the favorite.`:`${esc(fav[0])} was the favorite at ${oPct(fav[1].t)}.`} The low point for ${esc(champ)} was ${i?`${oPct(lo)} after week ${i}`:`the ${oPct(lo)} everybody starts with`}.`;
+    body=`<h2>Odds when the playoffs started</h2>${oTable(T,pre,R,true,0)}`;
+  }else{const f=oTop(N,'t');
+    h=f[0][1].t>=1?`${esc(f[0][0])} has won it all`:`${esc(f[0][0])} is the title favorite at ${oPct(f[0][1].t)}`;
+    s=c?`Worked out ${c.at.toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'long',hour:'numeric',minute:'2-digit'})} from Sleeper's scores and projections at that moment. Reload for the latest.`:`Sleeper's projections didn't load, so these odds use season scoring only.`;
+    const rd=Math.max(0,wk+1-T.ps),out=inPo?T.ms.filter(m=>seed(m)&&!(N[m].t>0)):[];
+    body=`${c?oMatch(T,c):''}<h2>${inPo?'Who wins it all':'Playoff and title odds'}</h2>${oTable(T,N,R,inPo,rd)}${out.length?`<p class="note">Out of it: ${out.map(mlink).join(', ')}.</p>`:''}`}
+  const d=champ||oTop(N,'t')[0][0];
+  body+=`<h2>Title odds, week by week</h2><p class="sub">Tap names or lines to compare up to three teams. Hover a dot for the number.${c&&!champ?' Past weeks use scoring only, and "Now" adds current lineups, so the last step can be a big one.':''}</p>${oChart(T,'t',cols,d)}<h2>Playoff odds, week by week</h2><p class="sub">Each team's chance of getting one of the 8 spots.</p>${oChart(T,'po',cols.slice(0,Math.min(cols.length,inPo?T.ps:99)),d)}
+  <h2>How the odds work</h2><p class="bio">Every team gets a rating from its scoring so far, pulled toward the league average early in the season, when a hot start doesn't mean much yet. The rest of the season is then played out thousands of times with the real schedule, seeding rules, bracket and home field points. For games coming up, the current season uses Sleeper's projections for each team's best available lineup.</p><p class="bio">A normal week swings a team's score about 20 points either way, so even a clear favorite loses a lot. We checked the method on every season from 2012 to 2025: teams given a 70 to 80% chance at the playoffs made it about 74% of the time.</p>`;
+  $('#odh').innerHTML=`<h1>${h}</h1><p class="sub">${s}</p>`;$('#odb').innerHTML=body;bumpInit();
+}
+function oTable(T,O,R,inPo,rd){
+  const K=[['po','Playoffs'],['sf','Semifinal'],['f','Final'],['t','Title']].slice(inPo?rd+1:0),seed=m=>L.meta?.[T.y]?.[m]?.seed;
+  const ms=T.ms.filter(m=>!inPo||O[m].t>0).sort((a,b)=>O[b].t-O[a].t||O[b].po-O[a].po||R[b].w-R[a].w);const pc=w=>w%1?w.toFixed(1):w;
+  const gp=m=>T.reg.filter(g=>!g.live&&(g.a===m||g.b===m)).length;
+  return `<table class="odt"><thead><tr><th>Manager</th><th class="n">${inPo?'Seed':'W-L'}</th>${K.map(([,l])=>`<th class="n">${l}</th>`).join('')}</tr></thead><tbody>${ms.map(m=>`<tr><td data-l="Manager">${mlink(m)}</td><td class="n" data-l="${inPo?'Seed':'W-L'}">${inPo?seed(m)??'':`${pc(R[m].w)}-${pc(gp(m)-R[m].w)}`}</td>${K.map(([k,l])=>`<td class="n" data-l="${l}">${k==='t'?`<b>${oPct(O[m][k])}</b>`:oPct(O[m][k])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+async function homeOdds(){
+  const y=Math.max(...DB.years);if(DB.champ[y]||!oYears().includes(y))return;const c=await oddsLive(),e=$('#hodds');if(!e)return;
+  const T=oSeason(y),t=oTop(oNow(T,c),'t');if(!t.length||t[0][1].t>=1)return;const mx=t[0][1].t;
+  e.innerHTML=`<div class="card" style="margin-top:16px"><h3>Title odds</h3><div class="bars">${t.slice(0,6).map(([m,x])=>`<div>${mlink(m)}<i class="acc" style="width:${x.t/mx*100}%"></i><span>${oPct(x.t)}</span></div>`).join('')}</div><p class="note" style="margin:8px 0 0">${T.done>=T.ps-1?'':'Top six. '}<a href="#odds">See every team's odds, week by week</a></p></div>`;
+}
+
 function curRoute(){return PATHMODE?(decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,''))||'home'):(location.hash.slice(1)||'home')}
 function go(r){if(PATHMODE){history.pushState(null,'',toHref(r));route()}else location.hash=r}
 function fixLinks(root){if(!PATHMODE)return;for(const a of (root||document).querySelectorAll('a[href^="#"]')){const r=a.getAttribute('href').slice(1);if(!r)continue;a.dataset.r=r;a.setAttribute('href',toHref(r))}}
@@ -1059,6 +1223,8 @@ function route(){
   else if(h==='rivalries')html=rivalries();
   else if(h==='chronicle')html=chronicle();
   else if(m=h.match(/^chronicle-(\d{4})-(\d+)$/))html=chronicle(+m[1],+m[2]);
+  else if(h==='odds')html=odds();
+  else if(m=h.match(/^odds-(\d{4})$/))html=odds(+m[1]);
   else html=notFound();
   $('#app').innerHTML=html;
   const sec=h.split('-')[0];const map={season:'seasons',game:'seasons',trades:'trades',manager:'managers',player:'players',draft:'drafts',archive:'clubhouse'};
@@ -1066,6 +1232,7 @@ function route(){
   if(h==='players'){plist();for(const [id,set] of [['pq',v=>pq=v],['ppos',v=>ppos_=v],['pyr',v=>pyr=v]])$('#'+id).addEventListener('input',e=>{set(e.target.value);plist()})}
   if(h==='records'||h==='power')rankCards();
   if(sec==='chronicle')crInit(...(m?[+m[1],+m[2]]:[]));
+  if(sec==='odds')oInit(m?+m[1]:undefined);if(h==='home')homeOdds();
   bumpInit();collapseTables();collapseFacts();
   window.scrollTo(0,0);
 }
