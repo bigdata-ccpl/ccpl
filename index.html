@@ -630,8 +630,13 @@ function records(){
   ${luckCard('Luckiest seasons',1)}${luckCard('Unluckiest seasons',-1)}
   </div>${recordsMore()}</div>`;
 }
+const ALINK={Cody:'Cody',Quincy:'Quincy',Kyle:'Kyle',Corbin:'Corbin',Braden:'Braden','Scott A':'Scott A',Scotty:'Scott A',Pete:'Pete',Cameron:'Cameron',Cam:'Cameron',Ryan:'Ryan','Zach O':'Zach O',Phillip:'Phillip',Kendal:'Kendal',Jake:'Jake',Miles:'Miles','Producer Tim':'Producer Tim'};
+const ALINK_KEYS=Object.keys(ALINK).sort((a,b)=>b.length-a.length);
+// Links manager names in weekly articles. A name followed by a capitalized word is an NFL player (Kyle Pitts, Cam Little), so it stays plain.
+const ALINK_RE=new RegExp(`(?<![\\w'’-])(?:(${ALINK_KEYS.join('|')})(?! [A-Z][a-z])|(${ALINK_KEYS.map(k=>k.toUpperCase()).join('|')}))(?![\\w-])`,'g');
+const linkNames=html=>html.replace(ALINK_RE,m=>`<a href="#manager-${slug(ALINK[m]||ALINK[ALINK_KEYS.find(k=>k.toUpperCase()===m)])}">${m}</a>`);
 function archive(id){const a=ARCH.find(x=>x.id===id);if(!a)return notFound();
-  return `<div class="wrap"><div class="controls" style="margin-top:16px"><a class="pill" href="#clubhouse">◀ Clubhouse</a></div><p class="sub" style="margin:12px 0 0;color:var(--acc);font-weight:600">${esc(a.kind)} · ${esc(a.date)}</p><h1>${esc(a.title)}</h1>${a.pair?(()=>{const [x,y]=a.pair.split('|');let wx=0,wy=0;for(const g of DB.games){if(g.live||![g.a,g.b].includes(x)||![g.a,g.b].includes(y))continue;const px=g.a===x?g.pa:g.pb,py=g.a===x?g.pb:g.pa;px>py?wx++:py>px&&wy++}return `<p class="note">Live all-time series, every completed game: ${esc(x)} ${wx}, ${esc(y)} ${wy}.</p>`})():''}<div class="card arch${a.kind==='Poem'?' poem':''}">${esc(a.text)}</div></div>`}
+  return `<div class="wrap"><div class="controls" style="margin-top:16px"><a class="pill" href="#clubhouse">◀ Clubhouse</a></div><p class="sub" style="margin:12px 0 0;color:var(--acc);font-weight:600">${esc(a.kind)} · ${esc(a.date)}</p><h1>${esc(a.title)}</h1>${a.pair?(()=>{const [x,y]=a.pair.split('|');let wx=0,wy=0;for(const g of DB.games){if(g.live||![g.a,g.b].includes(x)||![g.a,g.b].includes(y))continue;const px=g.a===x?g.pa:g.pb,py=g.a===x?g.pb:g.pa;px>py?wx++:py>px&&wy++}return `<p class="note">Live all-time series, every completed game: ${esc(x)} ${wx}, ${esc(y)} ${wy}.</p>`})():''}<div class="card arch${a.kind==='Poem'?' poem':''}">${['Live','Preview','Recap'].includes(a.kind)?linkNames(esc(a.text)):esc(a.text)}</div></div>`}
 const FACTS=[
 ['Only in the CCPL',[
  ['14-0','The perfect season that wasn\'t','Cody\'s Big Data went 14-0 in 2025, won his first playoff game to stretch it to 15 straight, then lost in the semifinal. It\'s the only unbeaten regular season in league history.','season-2025'],
