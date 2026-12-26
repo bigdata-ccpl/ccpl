@@ -1423,7 +1423,7 @@ function bigFact(y,w){
         const f=D.map(d=>d.filter(p=>!p.kp).sort((a,b)=>a.n-b.n)[0]).filter(Boolean),fp={};for(const p of f)fp[p.pos]=(fp[p.pos]||0)+1;const R=Object.entries(fp).sort((a,b)=>b[1]-a[1])[0];
         if(f.length>=5&&R&&R[1]/f.length>=.75)add('open',m,R[1]/f.length*5,`${mlink(m)}'s draft plan is not a secret`,`Leaving out keepers, ${mlink(m)}'s first pick has been a ${BDPOS[R[0]]} in ${R[1]} of ${f.length} drafts through ${yy}.`);return out})())add(...a)}
       // The wire. Sleeper has every pickup since 2019.
-      if(now)for(const a of S.seasons.find(s=>s.year===yy)?.adds||[])if(a[0]===ww){const m=L.seasons[yy].teams[a[1]]?.m,x=adds[a[2]]??={n:0,ms:new Set()};if(!m)continue;x.n++;x.ms.add(m);if(x.n>=8&&DB.P[a[2]]&&!BDSKIP.includes(pname(a[2])))add('wire',a[2],x.n/3,`${plink(a[2])} can't stay on a roster`,`${mlink(m)} picked up ${plink(a[2])} this week. That's pickup number ${x.n} since 2019, by ${who(x.ms.size)}.`,1)}
+      if(now)for(const a of S.seasons.find(s=>s.year===yy)?.adds||[])if(a[0]===ww){const m=L.seasons[yy].teams[a[1]]?.m,x=adds[a[2]]??={n:0,ms:new Set()};if(!m)continue;x.n++;x.ms.add(m);if(x.n>=8&&DB.P[a[2]]&&!BDSKIP.includes(pname(a[2])))add('wire',a[2],x.n/3,`${plink(a[2])} can't stay on a roster`,`${mlink(m)} picked up ${plink(a[2])} this week. That makes at least ${x.n} pickups since 2019, by ${who(x.ms.size)}.`,1)}
       // Names.
       const sur={};if(ready('name'))for(const p in pl){const s=last1[p]??=pname(p).replace(/ (Jr\.?|Sr\.?|II|III|IV|V)$/,'').split(' ').pop();if(ppos(p)!=='DEF')(sur[s]??=[]).push(p)}
       for(const [s,a] of Object.entries(sur))if(a.length>=6){const v=a.reduce((t,p)=>t+pl[p].pts,0),b=best(a,p=>pl[p].pts);add('name',s,a.length/3,`The ${esc(s)} family`,`${asOf}, ${a.length} different players named ${esc(s)} have started in the CCPL since 2011. Together they have ${n0(Math.round(v))} points, led by ${plink(b)} with ${n0(Math.round(pl[b].pts))}.`)}
@@ -1446,17 +1446,34 @@ function bigFact(y,w){
     })}
   const o=DB.bdf[y*100+w];return o?`<div class="story"><h4>${o.head}</h4><p>${o.text}</p></div>`:'';
 }
-// The live edition. It starts from the scores saved with the site, then follows Sleeper every two minutes while the page is open.
-// Nothing here treats an unfinished game as decided. Once the week is final the normal issue takes this one's place.
-let crTick=0;
+// The live edition. It starts from the scores saved with the site, then follows Sleeper for as long as the page is open:
+// every two minutes while an NFL game is on, every ten minutes between games, and right away when someone comes back to the page.
+// Nothing here treats an unfinished game as decided. Once the week is final the normal issue takes this one's place, on open pages too.
+let crTick=0,crWake=null;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)crWake?.()});
 async function crLiveRun(y,w){
-  const at=curRoute(),me=++crTick,on=()=>crTick===me&&curRoute()===at&&$('#crlive');
+  const at=curRoute(),me=++crTick,on=()=>crTick===me&&curRoute()===at&&$('#crlive');let checked=Date.now();
   for(;;){
     const lv=await oddsLive();if(!on())return;
-    if(lv?.wk===w-1)$('#crlive').innerHTML=crLiveBody(y,w,lv);
-    do await new Promise(r=>setTimeout(r,120000));while(document.hidden&&on());
+    if(lv?.wk===w-1){
+      const tx=await oGet(`v1/league/${lv.id}/transactions/${w}`).catch(()=>null);if(!on())return;
+      if(tx)lv.wire=crLiveWire(y,tx);
+      $('#crlive').innerHTML=crLiveBody(y,w,lv)}
+    // Has the site itself moved on? Then load the final issue.
+    if(Date.now()-checked>=6e5){checked=Date.now();const n=await fetch('/league.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null);if(!on())return;if(n&&String(n.live)!==String(L.live))return location.reload()}
+    const every=!lv||lv.playing?12e4:6e5,since=Date.now();
+    do await new Promise(r=>{const t=setTimeout(r,every);crWake=()=>{if(Date.now()-since>=6e4){clearTimeout(t);r()}}});while(document.hidden&&on());
     if(!on())return;OLV=null;
   }
+}
+// This week's trades and pickups, straight from Sleeper.
+function crLiveWire(y,tx){
+  const tm=L.seasons[y].teams,by={},tr=[];
+  for(const t of tx.filter(t=>t.status==='complete').sort((a,b)=>a.created-b.created)){
+    const got=Object.entries(t.adds||{}).filter(([p])=>DB.P[p]);
+    if(t.type==='trade')tr.push(`<p><b>Trade.</b> ${t.roster_ids.map(r=>`${mlink(tm[r]?.m)} got ${[...got.filter(([,x])=>x===r).map(([p])=>plink(p)),...(t.draft_picks||[]).filter(d=>d.owner_id===r).map(d=>`a ${d.season} round ${d.round} pick`),...(t.waiver_budget||[]).filter(b=>b.receiver===r).map(b=>`$${b.amount} in waiver money`)].join(', ')||'nothing listed'}`).join('. ')}.</p>`);
+    else for(const [p,r] of got)if(tm[r]?.m)(by[tm[r].m]??=[]).push(`${plink(p)}${t.type==='waiver'&&t.settings?.waiver_bid!=null?` <span class="pos">$${t.settings.waiver_bid}</span>`:''}`)}
+  return tr.join('')+Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join('');
 }
 function crLiveBody(y,w,lv){
   const T=oSeason(y),st=lv?.live[w],rd=w-T.ps,tm=L.seasons[y].teams;
@@ -1484,7 +1501,7 @@ function crLiveBody(y,w,lv){
   const by={};for(const a of S.seasons.find(s=>s.year===y)?.adds||[])if(a[0]===w)(by[tm[a[1]]?.m]??=[]).push(`${plink(a[2])}${a[4]==='w'&&a[3]!=null?` <span class="pos">$${a[3]}</span>`:''}`);
   const time=d=>d.toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'long',hour:'numeric',minute:'2-digit'});
   return `<p class="crlv"><i></i>Live edition. ${lv?`Updated ${time(lv.at)}`:`Scores from ${time(new Date(L.asOf))}`}</p><div class="lead"><h2>${lead[0]}</h2><p>${lead[1]}</p></div>
-  <div class="cols"><div>${crSec('Also this week',rest.slice(0,3).map(([h,t])=>`<div class="story"><h4>${h}</h4><p>${t}</p></div>`).join(''),1)}${crSec('Best starters so far',top,3)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),4)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),4)}${crSec('The wire',Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join(''))}</div>
+  <div class="cols"><div>${crSec('Also this week',rest.slice(0,3).map(([h,t])=>`<div class="story"><h4>${h}</h4><p>${t}</p></div>`).join(''),1)}${crSec('Best starters so far',top,3)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),4)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),4)}${crSec('The wire',lv?.wire??Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join(''))}</div>
   <div>${crSec('Scores right now',scores,2)}${crSec('Odds right now',od,3)}</div></div>
   <p class="note" style="margin:16px 0 0">The star of the week, start/sit crimes, luck report and everything else that needs a final score will be here when the week is over.</p>`;
 }
@@ -1624,12 +1641,13 @@ async function oLoad(){
   const mu=Object.fromEntries(await Promise.all(need.map(async w=>[w,await oGet(`v1/league/${id}/matchups/${w}`)])));
   const sched=[];for(const w of need)if(w<T.ps){const by={};for(const x of mu[w])if(x.matchup_id!=null)(by[x.matchup_id]??=[]).push(tm[x.roster_id]?.m);for(const p of Object.values(by))if(p.length===2)sched.push({w,a:p[0],b:p[1]})}
   // Projections: this week always, later weeks only once the bracket is set.
-  const live={};await Promise.all(need.filter(w=>w===wk+1||w>=T.ps&&wk>=T.ps-1).map(async w=>{
+  let playing=false;const live={};await Promise.all(need.filter(w=>w===wk+1||w>=T.ps&&wk>=T.ps-1).map(async w=>{
     const [proj,sc]=await Promise.all([oGet(`v1/projections/nfl/regular/${y}/${w}`),oGet(`scores/nfl/regular/${y}/${w}`)]),clock={};
+    if(w===wk+1)playing=sc.some(g=>g.metadata?.is_in_progress||g.status==='in_game');
     for(const g of sc){const m=g.metadata||{};let l=1;if(g.status==='complete'||m.is_over)l=0;else if(g.status!=='pre_game'){const [a,b]=String(m.time_remaining||'15:00').split(':').map(Number),q=+m.quarter_num||1;l=Math.max(.02,Math.min(.99,((4-Math.min(q,4))*15+(a||0)+(b||0)/60)/60))}clock[m.home_team]=clock[m.away_team]=l}
     const o={};for(const x of mu[w]||[])if(x.players?.length&&tm[x.roster_id]?.m)o[tm[x.roster_id].m]=oState(x,proj,clock);
     if(Object.keys(o).length===T.ms.length)live[w]=o}));
-  return {y,wk,sched,live,mu,at:new Date()};
+  return {y,wk,sched,live,mu,id,playing,at:new Date()};
 }
 
 function oNow(T,lv){return lv?oddsAt(T,lv.wk,lv.sched.length?lv.sched:null,lv.live):oddsAt(T,T.done)}
