@@ -227,7 +227,7 @@ const sameP=id=>SAMEID[id]||id;
 function namesake(d,y){
   if(d[3]==='4068'&&y<2017)return d[5]==='SEA'?'wmikewilliamssea':'748'; // Tampa Bay's and Seattle's Mike Williams, not the Chargers'
   if(d[3]==='169'&&d[5]==='NYG')return 'wstevesmithnyg';                  // the Giants' Steve Smith, not Carolina's
-  if(d[3]==='171'&&d[5]==='CHI')return '749';                             // the Bears' Zach Miller, not the Raiders'
+  if(d[3]==='171'&&(d[5]==='CHI'||d[5]==='JAC'))return '749';             // the Jaguars' and Bears' Zach Miller, not the Raiders' and Seahawks'
   return d[3]}
 function joinPlayers(){
   const P=S.players;P.wmikewilliamssea=['Mike Williams','WR',''];P.wstevesmithnyg=['Steve Smith','WR',''];
