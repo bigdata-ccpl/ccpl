@@ -207,22 +207,41 @@ const RLIVE=()=>{if(!L.live)return null;const y=L.live[0],ps=L.seasons[y]?.playo
 // and never in records, points or head to head. post is 7 games in each of the 3 playoff weeks, because consolation games still counted then.
 const G2010={reg:98,each:14,post:21};G2010.all=G2010.reg+G2010.post;
 const KNOCKOUT=2016;
-// The same defense under an older code. Sleeper has the 2019 Raiders as OAK, and two old draft sheets have the Jaguars as JAC.
-// The Chargers and Rams are already joined with San Diego and St. Louis in the data. Old links such as /player-OAK go through this too.
-const SAMEDST={OAK:'LV',JAC:'JAX'};
-const sameP=id=>SAMEDST[id]||id;
-function joinDefenses(){
+// The same player or defense under two ids. Sleeper has the 2019 Raiders as OAK, and two old draft sheets have the Jaguars as JAC.
+// The Chargers and Rams are already joined with San Diego and St. Louis in the data.
+// Ids starting with w come from the 2010 to 2018 draft sheets, where the spelling or position didn't match the lineups. Each one here was matched on
+// NFL team and years, and nearly all were also in the drafting manager's lineup that season. Old links such as /player-OAK go through this too.
+const SAMEID={OAK:'LV',JAC:'JAX',
+  waaronjones:'4199',walbertwilson:'2025',wandrewilliams:'2088',wbenwatson:'663',wchandlercantanzaro:'2242',wchrisgodwin:'4037',wcordarrellepatterson:'1535',
+  wdevinfunchess:'2346',wdextermccluster:'564',wdukejohnsonjr:'2382',wejmanuel:'1349',wgarybarnridge:'176',wjakebutt:'4151',wjamaalcharles:'323',wjordanmatthews:'1800',
+  wkenyandrake:'3242',wlaquantreadwell:'3155',wlaquontreadwell:'3155',wmarcelreece:'126',wmarvinjonesjr:'1067',wmathewstafford:'421',wmattcrosby:'59',wmiketolbert:'182',
+  wrashardjennings:'380',wrobbieanderson:'3423',wrobertgriffiniii:'1169',wrodsmith:'2892',wronaldjonesii:'5052',wstevesmithsr:'169',wtaiwanjones:'886',wtedginnjr:'695',
+  wtimtebow:'559',wtoddgurleyii:'2315',wwillfullerv:'3157',wzayjones:'4080'};
+// Picks the sheets list at the wrong position.
+const PICKPOS={wjamaalcharles:'RB',wkenyandrake:'RB',wandrewilliams:'RB',walbertwilson:'WR',wzayjones:'WR',wlaquontreadwell:'WR',wjakebutt:'TE'};
+// The position they played in the CCPL, where Sleeper only has a later one, and the names people search for.
+const PLAYERFIX={1800:[,'WR'],2346:[,'WR'],559:[,'QB'],182:[,'RB'],126:[,'RB'],3157:['Will Fuller'],1169:['Robert Griffin III']};
+const sameP=id=>SAMEID[id]||id;
+// Different players who share a name: the sheets' picks were filed under the wrong one.
+function namesake(d,y){
+  if(d[3]==='4068'&&y<2017)return d[5]==='SEA'?'wmikewilliamssea':'748'; // Tampa Bay's and Seattle's Mike Williams, not the Chargers'
+  if(d[3]==='169'&&d[5]==='NYG')return 'wstevesmithnyg';                  // the Giants' Steve Smith, not Carolina's
+  if(d[3]==='171'&&d[5]==='CHI')return '749';                             // the Bears' Zach Miller, not the Raiders'
+  return d[3]}
+function joinPlayers(){
+  const P=S.players;P.wmikewilliamssea=['Mike Williams','WR',''];P.wstevesmithnyg=['Steve Smith','WR',''];
   for(const s of S.seasons){
     for(const wk of s.weeks)for(const x of wk){x[3]=x[3].map(sameP);for(const b of x[5])b[0]=sameP(b[0])}
-    for(const d of s.draft)if(d[4]==='DEF'){d[3]=sameP(d[3]);d[5]=sameP(d[5])}
+    for(const d of s.draft){d[4]=PICKPOS[d[3]]||d[4];d[3]=sameP(namesake(d,s.year));if(d[4]==='DEF')d[5]=sameP(d[5])}
     for(const a of s.adds||[])a[2]=sameP(a[2]);
-    for(const [,sides] of s.trades||[])for(const x of sides){x[1]=x[1].map(sameP);for(const k of x[2]||[])k[2]=sameP(k[2])}
+    for(const [,sides] of s.trades||[])for(const x of sides){x[1]=x[1].map(sameP);for(const k of x[2]||[])if(SAMEID[k[2]])k[2]=sameP(k[2])}
   }
   for(const k of S.keepers)k[2]=sameP(k[2]);
-  for(const id in SAMEDST)delete S.players[id];
+  for(const id in SAMEID)delete P[id];
+  for(const [id,[n,pos]] of Object.entries(PLAYERFIX))if(P[id]){if(n)P[id][0]=n;if(pos)P[id][1]=pos}
 }
 function prep(){
-  joinDefenses();
+  joinPlayers();
   const G=L.games.map(g=>({y:g[0],w:g[1],t:g[2],a:g[3],b:g[4],pa:g[5],pb:g[6],k:g[7],hs:g[8]||null,live:L.live&&g[0]===L.live[0]&&g[1]>=L.live[1]}));
   // Since 2016 (KNOCKOUT), a team that has been knocked out plays no more games. Sleeper, ESPN and the Sheet still pair knocked-out teams with each other,
   // and teams on a bye too, so from then on only the playoff bracket and the toilet bowl bracket count after the regular season. The rest is dropped here:
@@ -603,17 +622,19 @@ function draftProfile(mn){
   ${keeps.length?`<h3 style="margin-top:16px">Keepers</h3><p style="margin:0">${keeps.map(([pid,ys])=>`${plink(pid)} (${ys.length} season${ys.length>1?'s':''})`).join(' · ')}</p>`:''}</div></div>
   <div class="g2" style="margin-top:20px"><div class="card"><h3>Draft hall of fame</h3>${plist(steals)}</div><div class="card"><h3>Draft hall of shame</h3>${plist(busts)}</div></div>`;
 }
+// A pick's place in its round, counted from the picks we have, because the 2016 to 2018 sheets are missing a few.
+function inRound(picks){const n={};for(const p of picks)p.pn=n[p.rd]=(n[p.rd]||0)+1}
 function draftInfo(y){const s=S.seasons.find(x=>x.year===y&&x.draft.length);const ls=L.seasons[y];
   const val=pid=>{const p=DB.pl[pid];return p?.byY[y]?{all:p.byY[y].all}:{all:0}};
-  const picks=s.draft.map(([rd,no,rid,pid,pos,tm,kp])=>({rd,no,m:typeof rid==='string'?rid:ls?.teams[rid]?.m,pid,pos,tm,kp,...val(pid)}));const per=picks.filter(p=>p.rd===1).length||14;const hasV=picks.some(p=>p.all>0);
+  const picks=s.draft.map(([rd,no,rid,pid,pos,tm,kp])=>({rd,no,m:typeof rid==='string'?rid:ls?.teams[rid]?.m,pid,pos,tm,kp,...val(pid)}));inRound(picks);const hasV=picks.some(p=>p.all>0);
   const byPos={};for(const p of picks)(byPos[p.pos]??=[]).push(p);
   for(const arr of Object.values(byPos)){const r=[...arr].sort((a,b)=>b.all-a.all);r.forEach((p,i)=>p.prk=i+1);arr.forEach((p,i)=>p.drk=i+1)}
   const steal=hasV?[...picks].filter(p=>p.rd>3&&!p.kp).sort((a,b)=>(b.drk-b.prk)-(a.drk-a.prk))[0]:null;
   const bust=hasV?[...picks].filter(p=>p.rd<=4&&!p.kp).sort((a,b)=>(b.prk-b.drk)-(a.prk-a.drk))[0]:null;const first=picks.find(p=>!p.kp&&p.rd===1)||picks[0];
-  return {y,s,picks,per,hasV,steal,bust,first,keep:picks.filter(p=>p.kp).length,done:s.status==='complete'}}
+  return {y,s,picks,hasV,steal,bust,first,keep:picks.filter(p=>p.kp).length,done:s.status==='complete'}}
 function draftsHome(){
   const yrs=S.seasons.filter(x=>x.draft.length).map(x=>x.year).sort((a,b)=>b-a);const D=yrs.map(draftInfo);
-  const pk=(d,p)=>`${p.rd}.${String(p.no-(p.rd-1)*d.per).padStart(2,'0')}`;const ml=m=>m&&DB.M[m]?mlink(m):esc(m||'');
+  const pk=(d,p)=>`${p.rd}.${String(p.pn).padStart(2,'0')}`;const ml=m=>m&&DB.M[m]?mlink(m):esc(m||'');
   const sc={};for(const d of D)if(d.steal&&d.done&&d.steal.m)(sc[d.steal.m]??=[]).push(d.y);const scs=Object.entries(sc).sort((a,b)=>b[1].length-a[1].length||a[1].at(-1)-b[1].at(-1));const bc={};for(const d of D)if(d.bust&&d.done&&d.bust.m)(bc[d.bust.m]??=[]).push(d.y);const bcs=Object.entries(bc).sort((a,b)=>b[1].length-a[1].length||a[1].at(-1)-b[1].at(-1));
   const r1={};for(const d of D)for(const p of d.picks)if(p.rd===1&&!p.kp)(r1[d.y]??={})[p.pos]=(r1[d.y][p.pos]||0)+1;
   const POS=['QB','RB','WR','TE'];const tot=POS.map(x=>D.reduce((s,d)=>s+(r1[d.y]?.[x]||0),0));
@@ -631,7 +652,7 @@ function draft(y){
   const s=S.seasons.find(x=>x.year===y&&x.draft.length);if(!s)return notFound();
   const ls=L.seasons[y];const yrs=S.seasons.filter(x=>x.draft.length).map(x=>x.year);
   const val=(pid,m)=>{const p=DB.pl[pid];return p?.byY[y]?{all:p.byY[y].all,st:p.byY[y].pts}:{all:0,st:0}};
-  const picks=s.draft.map(([rd,no,rid,pid,pos,tm,kp])=>({rd,no,m:typeof rid==='string'?rid:ls.teams[rid].m,pid,pos,tm,kp,...val(pid)}));const per=picks.filter(p=>p.rd===1).length||14;const pk=p=>`${p.rd}.${String(p.no-(p.rd-1)*per).padStart(2,'0')}`;const hasV=picks.some(p=>p.all>0);
+  const picks=s.draft.map(([rd,no,rid,pid,pos,tm,kp])=>({rd,no,m:typeof rid==='string'?rid:ls.teams[rid].m,pid,pos,tm,kp,...val(pid)}));inRound(picks);const pk=p=>`${p.rd}.${String(p.pn).padStart(2,'0')}`;const hasV=picks.some(p=>p.all>0);
   const byPos={};for(const p of picks)(byPos[p.pos]??=[]).push(p);
   for(const arr of Object.values(byPos)){const r=[...arr].sort((a,b)=>b.all-a.all);r.forEach((p,i)=>p.prk=i+1);arr.forEach((p,i)=>p.drk=i+1)}
   const steals=[...picks].filter(p=>p.rd>3&&!p.kp).sort((a,b)=>(b.drk-b.prk)-(a.drk-a.prk)).slice(0,5);
@@ -817,8 +838,8 @@ const FACTS=[
  ['8','The redraft romance','Julio Jones spent 8 seasons on Cody\'s roster (2012, 2016 to 2020, 2022 and 2025) but was only kept 3 times. Cody drafted him 5 times. Ryan has done the same with Justin Jefferson, who has been kept 4 times and redrafted 3 times.','player-947'],
  ['7','Drafted 7 times, never kept','Pete drafted Justin Tucker 7 times (2015 to 2019, 2021 and 2024) and never spent a keeper on him. The Seattle D/ST went to Pete in 5 drafts, also never kept.','player-1264'],
  ['11 years','Big Ben, every so often','Zach O drafted Ben Roethlisberger in 2010, 2011, 2012 and again in 2021, and never kept him. Phillip drafted Lamar Jackson three years in a row (2021 to 2023) without keeping him.','player-138'],
- ['6','Rostered, rarely kept','Jamaal Charles spent 6 seasons with Kyle, who drafted him 4 times but kept him once. DeAndre Hopkins spent 6 seasons with Corbin and was kept 3 times. Todd Gurley spent 5 seasons with Zach O, who never drafted him.','manager-kyle'],
- ['17','Every season','Matthew Stafford and Aaron Rodgers have been on a CCPL roster in all 17 seasons. Stafford has played for 12 different managers and Rodgers for 11. Stafford and the Ravens D/ST have each been drafted 14 times.','player-421'],
+ ['6','Rostered, rarely kept','Jamaal Charles spent 6 seasons with Kyle, who drafted him 4 times but kept him once. DeAndre Hopkins spent 6 seasons with Corbin and was kept 3 times. Todd Gurley went the other way: Zach O drafted him once, in 2015, and kept him the next four years.','manager-kyle'],
+ ['17','Every season','Matthew Stafford and Aaron Rodgers have been on a CCPL roster in all 17 seasons. Stafford has played for 12 different managers and Rodgers for 11. Stafford has been drafted 15 times, and the Ravens D/ST 14.','player-421'],
  ['17','The league\'s journeymen','The Dallas Cowboys D/ST has been on the roster of 17 different managers. Kicker Dan Bailey has been on 15. Before 2018 only starters are recorded, so all of these counts are minimums.','player-899'],
 ]],
 ['Scoring eras',[
