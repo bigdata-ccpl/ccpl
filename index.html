@@ -140,6 +140,7 @@ a.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;fle
 .mast h1{font:600 clamp(34px,8vw,84px)/1 'Playfair Display',Georgia,serif;color:var(--ink);margin:0;padding:14px 0 16px;border-block:1px solid #6b5c3e}
 .crlv{font-weight:600;color:var(--gold2);margin:0 0 10px}.crlv i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--loss);margin-right:8px}
 .crgif{max-width:420px;margin:12px 0 4px}.crgif iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:var(--line)}.crgif a{font-size:13px;color:var(--mute)}
+.cred{font:600 clamp(20px,3.4vw,30px)/1.2 'Playfair Display',Georgia,serif;color:var(--gold2);margin:0;padding:10px 0;border-bottom:1px solid #6b5c3e}#crholi:empty{display:none}
 .mast .ear.tag{font-weight:500;justify-content:center;font-style:italic}
 .lead h2{font:600 clamp(32px,5.4vw,58px)/1.08 'Playfair Display',Georgia,serif;margin:0 0 12px;text-wrap:balance}
 .lead p{font-size:18px;max-width:66ch;margin:0 0 10px}
@@ -367,8 +368,8 @@ function poBoard(y,w,wk,rec,notStarted){
 }
 // Home page link to the newest Chronicle issue. It works out the week by itself, so nothing needs updating by hand. Cody asked for it: keep it when the weekly articles change.
 function crCta(){
-  const i=crIssues().at(-1);if(!i)return '';const [y,w]=i,live=crLive(y,w);
-  return `<a class="cta" id="crcta" href="#chronicle"><span><small>${live?'Live':'Latest issue'}</small><b>The CCPL Chronicle</b><span>${live?`Week ${w} as it happens: scores, odds and Corbin's Insider Corner`:`Week ${w}, ${y}: results, start/sit crimes and Corbin's Insider Corner`}</span></span><i>Read the ${live?'live':'latest'} issue →</i></a>`;
+  const i=crAll().at(-1);if(!i)return '';const [y,w]=i,live=crLive(y,w),hol=typeof w==='number'&&crHoliday(y,w);
+  return `<a class="cta" id="crcta" href="#chronicle"><span><small>${live?'Live':'Latest issue'}</small><b>The CCPL Chronicle</b><span>${live?`${hol?`The ${hol.n} Edition`:`Week ${w}`} as it happens: scores, odds and Corbin's Insider Corner`:w===crPre?`The ${y} Pre-Draft Edition: keepers, draft order and Corbin's Insider Corner`:w===crPost?`The ${y} Post-Draft Edition: first picks, slides and Corbin's Insider Corner`:`${hol?`The ${hol.n} Edition`:`Week ${w}`}, ${y}: results, start/sit crimes and Corbin's Insider Corner`}</span></span><i>Read the ${live?'live':'latest'} issue →</i></a>`;
 }
 function home(){
   const y=Math.max(...DB.years);const gs=DB.games.filter(g=>g.y===y);const w=Math.max(...gs.map(g=>g.w));
@@ -1139,14 +1140,16 @@ const CRCHAT={202616:[['Pete','watching the games on Christmas Day',['ZeL6v4ATJK
 const crChat=(y,w)=>crSec('Seen in the league chat',(CRCHAT[y*100+w]||[]).map(([m,t,g])=>`<p>${mlink(m)}, ${t}:</p>${crGif(y,w,'',g)}`).join(''));
 function crGif(y,w,k,g=CRGIF[y*100+w]?.[k]){return g?`<div class="crgif"><iframe data-src="https://giphy.com/embed/${g[0]}" title="${g[1]}"${g[3]?` style="aspect-ratio:${g[3]}"`:''} allowfullscreen></iframe><a href="https://giphy.com/gifs/${g[0]}" target="_blank" rel="noopener">${g[2]||'NFL'}, via GIPHY</a></div>`:''}
 function chronicle(y,w){
-  const iss=crIssues();if(!iss.length)return notFound();if(y==null)[y,w]=iss[iss.length-1];
+  const iss=crAll();if(!iss.length)return notFound();if(y==null)[y,w]=iss[iss.length-1];
   const at=iss.findIndex(i=>i[0]===y&&i[1]===w);if(at<0)return notFound();
   const more=g=>g?.k?` <a href="#game-${g.k}">Box score</a>`:'';
   const years=[...new Set(iss.map(i=>i[0]))].reverse(),weeks=iss.filter(i=>i[0]===y).map(i=>i[1]).reverse();
+  const dr=typeof w!=='number',hol=dr?null:crHoliday(y,w),ed=dr?`The ${crWk(w)} Edition`:hol?`The ${hol.n} Edition`:'';
   const step=(i,t)=>i?`<a class="step" href="#${crRoute(...i)}">${t}</a>`:'';
-  const bar=`<div class="controls crbar"><label>Year<select id="cry">${years.map(v=>`<option${v===y?' selected':''}>${v}</option>`).join('')}</select></label><label>Week<select id="crw">${weeks.map(v=>`<option value="${v}"${v===w?' selected':''}>Week ${v}${crLive(y,v)?' · Live':''}</option>`).join('')}</select></label><button type="button" id="crshare">Share link</button>${crLive(y,w)?'':'<button type="button" id="crpng">Save as image</button>'}</div>`;
-  const shell=body=>`<div class="wrap">${bar}<article class="paper"><div class="mast"><div class="ear"><span>Vol. ${y-2009}, No. ${w}</span><span>Est. 2010</span><span>Week ${w}, ${y}</span></div><h1>The CCPL Chronicle</h1><div class="ear tag">Carroll County's leading source of unsolicited box scores</div></div>
+  const bar=`<div class="controls crbar"><label>Year<select id="cry">${years.map(v=>`<option${v===y?' selected':''}>${v}</option>`).join('')}</select></label><label>Week<select id="crw">${weeks.map(v=>`<option value="${v}"${v===w?' selected':''}>${crWk(v)}${crLive(y,v)?' · Live':typeof v==='number'&&crHoliday(y,v)?' · '+crHoliday(y,v).n:''}</option>`).join('')}</select></label><button type="button" id="crshare">Share link</button>${crLive(y,w)||dr?'':'<button type="button" id="crpng">Save as image</button>'}</div>`;
+  const shell=body=>`<div class="wrap">${bar}<article class="paper"><div class="mast"><div class="ear"><span>Vol. ${y-2009}${dr?'':`, No. ${w}`}</span><span>Est. 2010</span><span>${crWk(w)}, ${y}</span></div><h1>The CCPL Chronicle</h1>${ed?`<p class="cred${hol?' '+hol.k:''}">${ed}</p>`:''}<div class="ear tag">Carroll County's leading source of unsolicited box scores</div></div>
   ${body}</article><div class="controls crbar" style="justify-content:space-between;margin-top:14px">${step(iss[at-1],'◀ Previous issue')||'<span></span>'}${step(iss[at+1],'Next issue ▶')}</div></div>`;
+  if(dr)return shell(crDraftIssue(y,w));
   if(crLive(y,w))return shell(`<div id="crlive">${crLiveBody(y,w,null)}</div>${crChat(y,w)}`);
   const I=crIssue(y,w),{gs,po,main,rows,rec,seed,st,crimes,bench,eff}=I,S0=S.seasons.find(s=>s.year===y),stories=crStories(I),lead=stories[0];
   const F=crFace(I),fs=crStreak(y,w,F.m),face=`<div class="story"><h4>${tlink(F.m,y)}</h4><p>${esc(DB.teamName(y,F.m))}${rec[F.m]?`, ${crRec(rec[F.m])}${po?' in the regular season':''}`:''}</p></div><p>${crPick([`${f1(F.pf)} points and a win over ${mlink(F.op)}.`,`Beat ${mlink(F.op)} with ${f1(F.pf)} points.`],y,w,'f')} ${F.beat===F.of?'It would have beaten everybody else, too.':`That score beats ${F.beat} of the ${F.of} other teams that played.`}</p><div class="crnums"><div><b>${F.beat} of ${F.of}</b><span>Teams outscored</span></div>${fs>1?`<div><b>${fs}</b><span>Straight wins</span></div>`:''}${po&&seed(F.m)?`<div><b>${seed(F.m)}</b><span>Seed</span></div>`:''}</div>`;
@@ -1182,7 +1185,7 @@ function chronicle(y,w){
   const tr=S0?.trades?tradeRows(S0).filter(t=>t.w===w).map(t=>`<p><b>Trade.</b> ${t.sd.map(x=>`${mlink(x.m)} got ${[...x.ps.map(p=>plink(p.pid)),...x.pk.map(p=>`a ${p.sy} round ${p.rd} pick`),...(x.faab?[`$${x.faab} in waiver money`]:[])].join(', ')||'nothing listed'}`).join('. ')}.</p>`).join(''):'';
   const wire=tr+Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join('');
   return shell(`<div class="lead"><h2>${lead.head}</h2><p>${lead.deck}${more(lead.g)}</p>${crGif(y,w,lead.ty)}${wtfAt&&wtfIn(lead)||''}</div>
-  <div class="cols"><div>${crSec('Also this week',stories.slice(1).map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}${more(s.g)}</p>${crGif(y,w,s.ty)}${wtfAt&&wtfIn(s)||''}</div>`).join(''),1)}${crSec(po?'Playoff star':'Star of the week',star&&star+crGif(y,w,'star'),2)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),3)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),3)}${crChat(y,w)}${crSec('Start/sit crimes',cr)}${crSec('Points left on the bench',line)}${crSec('Player notebook',perf.join('')+(dud?crGif(y,w,'dud'):''))}<div id="crstat"></div>${crSec('Luck report',luck.join(''))}${crSec('For the record',note.join(''))}${crSec('The wire',wire)}</div>
+  <div class="cols"><div>${hol?`<div id="crholi" style="--o:1">${crHoliSec(y,w,crBoxes(y,w))}</div>`:''}${crSec('Also this week',stories.slice(1).map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}${more(s.g)}</p>${crGif(y,w,s.ty)}${wtfAt&&wtfIn(s)||''}</div>`).join(''),1)}${crSec(po?'Playoff star':'Star of the week',star&&star+crGif(y,w,'star'),2)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),3)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),3)}${crChat(y,w)}${crSec('Start/sit crimes',cr)}${crSec('Points left on the bench',line)}${crSec('Player notebook',perf.join('')+(dud?crGif(y,w,'dud'):''))}<div id="crstat"></div>${crSec('Luck report',luck.join(''))}${crSec('For the record',note.join(''))}${crSec('The wire',wire)}</div>
   <div>${crSec(po?'Playoff manager of the week':'Manager of the week',face,3)}${crSec('By the numbers',tape&&tape+(rows[0].m==='Ryan'?crGif(y,w,'',RYANGIF):''),4)}${crSec('Scores',scores,3)}<div id="crodds"></div>${crSec('Streaks',streaks)}${crSec('Best starter at each position',best)}${crSec(`Standings after week ${w}`,table)}</div></div>
   ${eff.length?'':`<p class="note" style="margin:16px 0 0">ESPN kept only the starters before 2018, so this issue has no bench or lineup stories.</p>`}`);
 }
@@ -1390,21 +1393,208 @@ const CNEWS={
 function countyStory(y,w){
   if(!DB.county){DB.county={};const C=COUNTY.map(s=>({s,last:-1,mix:[...s[0]].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)}));let i=0;
     crIssues().forEach(([yy,ww],n)=>{const k=yy*100+ww;if(CNEWS[k])return DB.county[k]=CNEWS[k];
-      const real=++i%4>0,c=C.filter(c=>!!c.s[2]===real&&(c.s[4]||0)<=k&&(!c.s[6]||ww>=c.s[6][0]&&ww<=c.s[6][1])).sort((a,b)=>a.last-b.last||a.mix-b.mix)[0];c.last=n;DB.county[k]=c.s})}
+      const real=++i%4>0,c=C.filter(c=>!!c.s[2]===real&&(c.s[4]||0)<=k&&(!c.s[6]||ww>=c.s[6][0]&&ww<=c.s[6][1])).sort((a,b)=>a.last-b.last||a.mix-b.mix)[0];c.last=n;DB.county[k]=c.s});
+    // Holiday issues since 2020 get a holiday story instead, unless the week has real news. The deal above stays as it was.
+    crIssues().forEach(([yy,ww])=>{const h=yy>=2020&&crHoliday(yy,ww);if(h&&!CNEWS[yy*100+ww])DB.county[yy*100+ww]=CHOLI[h.k][(yy-2020)%CHOLI[h.k].length]})}
   return DB.county[y*100+w]}
-function countyReport(y,w){const me=mlink('Corbin'),[h,t,src,url,,tw]=countyStory(y,w);return `<div class="story"><h4>${esc(h)}</h4><p>${esc(t)}</p>${tw?`<p style="margin-top:8px"><b>Corbin adds:</b> ${esc(tw)}</p>`:''}</div><p class="note" style="margin-top:4px">Source: ${url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(src)}</a>${tw?`. Expanded reporting by ${me}.`:''}`:me}</p>`}
+const countyReport=(y,w)=>countyHtml(countyStory(y,w));
+function countyHtml([h,t,src,url,,tw]){const me=mlink('Corbin');return `<div class="story"><h4>${esc(h)}</h4><p>${esc(t)}</p>${tw?`<p style="margin-top:8px"><b>Corbin adds:</b> ${esc(tw)}</p>`:''}</div><p class="note" style="margin-top:4px">Source: ${url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(src)}</a>${tw?`. Expanded reporting by ${me}.`:''}`:me}</p>`}
+// ---- Special editions: Thanksgiving, Christmas, and the issues before and after each draft. ----
+// The issue whose week holds the holiday is the holiday edition. NFL weeks turn over on Wednesday here, so a Tuesday Christmas goes with the week before it.
+function crHoliday(y,w){
+  const D=(m,d)=>Date.UTC(y,m,d),wd=t=>new Date(t).getUTCDay();let a=D(8,1);while(wd(a)!==1)a+=864e5;const t0=a+2*864e5;
+  let t=D(10,22);while(wd(t)!==4)t+=864e5;const x=D(11,25),wk=v=>Math.floor((v-t0)/6048e5)+1,iso=v=>new Date(v).toISOString().slice(0,10);
+  return wk(t)===w?{k:'T',n:'Thanksgiving',date:iso(t)}:wk(x)===w?{k:'X',n:'Christmas',date:iso(x)}:null;
+}
+// Which NFL games fell on the holiday, and which players on CCPL teams were in them. A season that isn't listed is looked up on Sleeper when the issue opens.
+const HOLI={
+ 201112:["SF BAL,MIA DAL,GB DET","232 175 200 264 648 SF 904 655 574 500 96 DAL 421 e11289 179 240 DET BAL 23 59"],
+ 201116:["CHI GB","175 59 CHI 49 GB 264 96"],
+ 201212:["WAS DAL,HOU DET,NE NYJ","23 574 269 669 1169 465 167 814 811 758 817 110 421 177 344 122 92 DAL 142 178 1170 240 64 NE 899"],
+ 201216:["",""],
+ 201313:["PIT BAL,OAK DAL,GB DET","380 1527 826 59 421 574 BAL 19 326 240 179 175 536 23 904 1173 142 899 126 1264 1408"],
+ 201413:["PHI DAL,CHI DET,SEA SF","103 745 642 229 SF 350 904 1149 1234 246 232 574 980 DET 411 240 40 1974 1339 1490 416 455 1800 775 421 648 142 676 899"],
+ 201512:["CAR DAL,PHI DET,CHI GB","326 2146 59 954 642 DAL 142 904 103 1527 749 2346 762 221 17 928 503 96 574 695 2133 899 GB 218 1149 23 CAR 58 421 240 49 PHI"],
+ 201612:["WAS DAL,MIN DET,PIT IND","232 23 574 1110 120 1517 1971 943 147 2118 899 3657 536 PIT 1144 1067 2463 2449 1500 2410 1166 3391 3294 3164 17 138 1408 1348 MIN"],
+ 201616:["DEN KC,BAL PIT","138 1408 560 1264"],
+ 201712:["LAC DAL,MIN DET,NYG WAS","1479 1819 1592 2161 4147 1170 4066 574 1689 LAC 943 1287 23 WAS 2449 2410 200 331 2359 1476 1077 1166 2320 642 3214 3294"],
+ 201716:["PIT HOU,OAK PHI","745 1426 1945 1149 1339"],
+ 201812:["WAS DAL,CHI DET,ATL NO","956 947 4131 2255 3294 5013 184 WAS 3164 1903 1793 4958 CHI DET 2378 127 5026 4981 1071 5004 5068 17 DAL 1502 2309 1517 3678 1067 289 3306 1144 663 1984 24 4157 3199 3202 3178 1992 1500 1348 730 4035 3976"],
+ 201816:["",""],
+ 201913:["NO ATL,BUF DAL,CHI DET","4984 5038 3199 232 1992 NO 2168 421 2238 1476 947 3294 6130 4131 BUF 1144 5110 5112 4157 17 1067 3202 289 367 24 ATL 2309 CHI DAL 928 4981 4958 695 5892 4666 3164 5967 1903 4035 3678 491"],
+ 202012:["WAS DAL,HOU DET","421 4131 3157 2251 5001 4017 184 17 6790 5927 3664 5032 6945 2382 2197 WAS 1067 491 3164 5967 5844 3451 2309 6786"],
+ 202016:["MIN NO","6794 MIN"],
+ 202112:["LV DAL,CHI DET,BUF NO","2505 4984 538 7042 5026 7608 6790 5038 DET 3294 2449 5844 CHI 7547 2028 5892 2309 6869 5955 4149 5850 1144 1266 6130 5113 BUF 3242 5001 5906 6870 3164 7090 5967 6826 DAL 6984 6989 5095 3199"],
+ 202116:["IND ARI,CLE GB","6828 6824 IND 4098 5849 6813 4199 1825 6819 17 5185 830 1339 5230 5347 1110 4950"],
+ 202212:["NYG DAL,BUF DET,NE MIN","8148 5906 4149 7042 6790 6149 4171 7611 2449 3164 NE 4197 5987 BUF 4951 7547 503 3294 6794 5844 650 5001 5137 5890 5347 4984 4029 6943 5870 2319 5038 6786 DAL 1166 1689 5947 5967 4958 5131 4866 8138 4455 3163 3214 6130"],
+ 202216:["TB ARI,GB MIA,DEN LAR","2216 6828 TB 8150 5119 8167 8172 1476 8136 3969 LAR 8121 ARI 4137 8130 391 4199 5848 7588 7526"],
+ 202312:["WAS DAL,GB DET,SF SEA","8119 8148 5892 5872 8167 1373 3163 6828 5927 10222 7021 9221 6945 9488 7561 4034 11533 8162 8408 9481 9753 6786 7547 5846 DET 3294 2251 4082 10859 8183 2747 DAL 8154 SEA 2374 5967 6803 8121 8110 2197 4217 6804 SF"],
+ 202316:["LV KC,NYG PHI,BAL SF","7525 8205 8126 5859 5872 8131 10229 4195 KC 8139 5012 9511 6904 PHI 5995 4881 9997 8183 5947 10937 6806"],
+ 202413:["NYG DAL,CHI DET,MIA GB","4144 11539 1479 3163 5850 11435 6149 11581 9226 7526 DET 7547 11620 9484 10235 DAL MIA 6786 10222 6768 8917 6804 6826 11632 3321 GB 10859 6790 5892 8126 11560 4983 7021 8148 9221 11533 8167 2749 11597 5119 8117 11655 2197 6130 3634"],
+ 202417:["BAL HOU,KC PIT","4018 5001 1945 7571 9758 7528 8228 KC 9502"],
+ 202513:["CIN BAL,KC DAL,GB DET","9224 8137 4881 7588 5850 5848 4046 7547 11539 DET 4147 8205 7571 BAL 11581 9997 4227 10226 9484 1466 12711 8121 10859 10229 8110 11624 5012 11533 6804 5892 11435 8148 9221 8917 19 3294 6786 7839 3198 8167 9481 10222 5995 6770 7564 3163 4098"],
+ 202517:["DEN KC,DET MIN,DAL WAS","8137 DEN 5872 4227 11563 6794 5045 1466 6806"],
+ 202612:["KC BUF,PHI DAL,CHI DET","10229 10236 10859 11237 11377 11533 11539 11557 11560 11575 11577 11620 11624 11637 11729 11783 12455 12457 12517 12519 12534 12535 1264 13150 13294 13322 13337 1339 13413 1466 2020 2750 3163 3294 3634 4046 4179 4195 4227 4866 4983 4984 5022 5127 5133 5154 5374 5906 5970 6039 6290 6786 6790 6826 6904 6918 7042 7525 7547 7561 7588 7591 7596 7670 7828 7891 8134 8137 8138 8148 8162 8188 8205 8207 8800 8917 9221 9225 9227 9486 9500 9757 BUF CHI DAL DET KC PHI"]};
+const crHoliSet=k=>DB.holi?.[k]||(HOLI[k]?{g:HOLI[k][0]?HOLI[k][0].split(',').map(g=>g.split(' ')):[],has:(s=>p=>s.has(p))(new Set(HOLI[k][1].split(' '))),done:true}:null);
+async function crHoliLoad(y,w,only){
+  const h=crHoliday(y,w),k=y*100+w;if(!h)return;
+  if(!only)await Promise.all(crIssues().filter(([a,b])=>a<y&&!HOLI[a*100+b]&&crHoliday(a,b)?.k===h.k).map(([a,b])=>crHoliLoad(a,b,true)));
+  if(HOLI[k]||DB.holi?.[k]?.done)return;
+  try{
+    const g=(await oGet(`schedule/nfl/regular/${y}`)).filter(g=>g.date===h.date),tm=new Set(g.flatMap(g=>[g.away,g.home])),live=crLive(y,w);let has=p=>tm.has(ppos(p)==='DEF'?p:DB.P[p]?.[2]);
+    if(!live&&g.length){const s=new Set((await oGet(`stats/nfl/${y}/${w}?season_type=regular`)).filter(e=>e.date===h.date).map(e=>e.player_id));has=p=>s.has(p)}
+    (DB.holi??={})[k]={g:g.map(g=>[g.away,g.home]),has,done:!live,over:g.every(g=>g.status==='complete')};
+  }catch{}
+}
+// T: this week's lineups, as [{m, st:[{p,v}], bench:[{p,v}]}].
+function crHoliBody(y,w,T,live){
+  const h=crHoliday(y,w),H=h&&crHoliSet(y*100+w);if(!H)return '';
+  const day=h.n==='Thanksgiving'?'Thanksgiving':'Christmas Day',nick=t=>BDNFL[t]||t,num=n=>['no','one','two','three','four','five','six'][n]||n;
+  // The best holiday game so far, going back to 2011. Old issues only look at the years before them.
+  let top=null;for(const k of new Set([...Object.keys(HOLI),...Object.keys(DB.holi||{})]))if(+k<y*100+w&&crHoliday(Math.floor(k/100),k%100)?.k===h.k){const s=crHoliSet(k);for(const e of DB.tw)if(e.y*100+e.w===+k)e.st.forEach((p,i)=>{const v=e.spt[i]||0;if(p!=='0'&&DB.P[p]&&s.has(p)&&(!top||v>top.v))top={p,v,m:e.m,y:e.y}})}
+  const was=top?live?`The best ${day} any CCPL starter had before this year was ${f1(top.v)} points, from ${plink(top.p)} for ${mlink(top.m)} in ${top.y}.`:`The best ${day} by a CCPL starter ${H.g.length?'before this one':'so far'} was ${f1(top.v)} points, from ${plink(top.p)} for ${mlink(top.m)} in ${top.y}.`:'';
+  if(!H.g.length)return `<p>The NFL didn't play on ${day} this year, so nobody in the league had to hide a phone under the table.</p>${was?`<p>${was}</p>`:''}`;
+  const S1=T.flatMap(t=>t.st.filter(s=>H.has(s.p)).map(s=>({...s,m:t.m}))).sort((a,b)=>b.v-a.v),B=T.flatMap(t=>(t.bench||[]).filter(s=>H.has(s.p)).map(s=>({...s,m:t.m}))).sort((a,b)=>b.v-a.v);
+  const list=H.g.map(([a,b])=>`${nick(a)} at ${nick(b)}`),games=`The NFL had ${num(list.length)} game${list.length>1?'s':''} on ${day}: ${list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):list[0]}.`;
+  if(!S1.length)return `<p>${games} No CCPL team still playing had a starter in ${list.length>1?'any of them':'it'}.</p>${was?`<p>${was}</p>`:''}`;
+  const W=h.k==='T'?['Turkey leg','Left in the fridge','Dry turkey']:['Top of the tree','Never got unwrapped','Batteries not included'],best=S1[0],bn=B[0],over=!live||H.over;
+  const dud=over?S1.filter(s=>!['K','DEF'].includes(ppos(s.p))&&s!==best&&s.v<6).at(-1):null,row=(t,s,x)=>`<div class="crl"><span>${t}</span><b>${f1(s.v)}</b><small>${plink(s.p)}, ${x} ${mlink(s.m)}</small></div>`;
+  const by=T.map(t=>{const a=S1.filter(s=>s.m===t.m);return {m:t.m,n:a.length,v:a.reduce((z,s)=>z+s.v,0)}}).filter(t=>t.n).sort((a,b)=>b.v-a.v),none=T.filter(t=>!by.some(b=>b.m===t.m)).map(t=>mlink(t.m));
+  return `<p>${games} ${by.length>1?`${mlink(by[0].m)} ${live&&!over?'has gotten':'got'} the most out of ${list.length>1?'them':'it'}${live&&!over?' so far':''}, with ${f1(by[0].v)} points from ${crN(by[0].n,'starter')}.`:`${mlink(by[0].m)} was the only one with anybody in ${list.length>1?'them':'it'}.`}</p>
+  ${row(W[0],best,'the best starter of the day, for')}${bn&&bn.v>=8?row(W[1],bn,'the best player left on a bench, by'):''}${dud?row(W[2],dud,'the quietest starter, for'):''}
+  ${by.length>1?`<p class="crg">Points from ${day==='Thanksgiving'?'Thanksgiving':'Christmas'} starters</p>${by.map(t=>crRow(`${mlink(t.m)} <span class="lo">${crN(t.n,'starter')}</span>`,f1(t.v))).join('')}`:''}
+  ${none.length&&by.length>1?`<p style="margin-top:10px">${crAnd(none)} ${['had nobody playing and could enjoy dinner.','had nobody playing and could leave the phone in the other room.','had nobody playing and got to watch football for fun.'][y%3]}</p>`:''}${was?`<p style="margin-top:10px">${top&&best.v>top.v&&!live?`That's the best ${day} any CCPL starter has had. The old mark was ${f1(top.v)}, from ${plink(top.p)} for ${mlink(top.m)} in ${top.y}.`:was}</p>`:''}`;
+}
+const crHoliSec=(y,w,T,live)=>{const h=crHoliday(y,w),b=h&&crHoliBody(y,w,T,live);return b?crSec(h.n==='Thanksgiving'?'Thanksgiving in the CCPL':'Christmas in the CCPL',b,1):''};
+const crBoxes=(y,w)=>DB.tw.filter(e=>e.y===y&&e.w===w).map(e=>({m:e.m,st:e.st.map((p,i)=>({p,v:e.spt[i]||0})).filter(s=>s.p!=='0'&&DB.P[s.p]),bench:e.bench.map(([p,v])=>({p,v:v||0}))}));
+// Corbin's holiday stories. They take the holiday issue unless that week has real news.
+const CHOLI={T:[
+["Camden Man fries turkey, everybody watches from behind the garage","A Camden man offered to deep-fry the turkey this year. His wife asked him to do it away from the house, and his brother-in-law asked him to do it away from the truck. He set up in the middle of the yard while 11 people watched from behind the garage. It was the best turkey they've ever had, and the grass should be back by June."],
+["Deer Creek Woman hides last piece of pie too well","Last Thanksgiving a Deer Creek woman hid the last piece of pecan pie behind the lettuce, because nobody in her family would ever look there. She was right. She also forgot about it until the week before Christmas. This year she left it on the counter with her name on it, and it was gone in ten minutes."],
+["Flora Family plans dinner for noon, eats at 2:40","A Flora family told everybody dinner was at noon. The turkey said otherwise. By 1:15 the kids had eaten all the olives, and by 2 an uncle was cutting into a pie and calling it an appetizer. They sat down at 2:40, and next year they're telling everybody 10."],
+["Bringhurst Man rests his eyes, misses second half","A Bringhurst man sat down in the recliner after dinner on Thanksgiving and said he was only going to rest his eyes. That was in the second quarter. He woke up when somebody tried to change the channel, said he was watching that, and went right back to sleep. He says it was a pretty good game."],
+["Burlington Woman makes nine pies for eight people","A Burlington woman had eight people coming for Thanksgiving, so she made nine pies in case somebody wanted a choice. There were two pumpkin, two pecan and one of everything else. Everybody said they were too full and then had three pieces. She's asking around to see if she should make ten next year."],
+["Cutler Uncle asked to bring anything he wants, brings rolls","A Cutler uncle has been in charge of the rolls at Thanksgiving for 22 years. This year his niece told him he could bring anything he wanted. He thought about it for three weeks and brought rolls. They were gone before the turkey was, and he hasn't said \"told you so\" more than five times."]],
+X:[
+["Camden Man starts Christmas shopping at 4:15 on Christmas Eve","A Camden man walked into the gas station at 4:15 on Christmas Eve and asked where they kept the gifts. He left with an ice scraper, a bag of jerky and a scratch-off ticket, all for his wife. She won $12 on the ticket. He's telling people he planned it that way."],
+["Flora Dad finishes bike at 3 a.m., has four parts left over","A Flora dad started putting a bike together after the kids went to bed on Christmas Eve. The box said it would take 30 minutes. He finished at 3 a.m. with two bolts, a washer and a spring left over. The bike rides fine, and he follows it down the driveway every time."],
+["Pyrmont Family loses cat in wrapping paper","A Pyrmont family opened presents in about nine minutes, and the paper was up to everybody's knees. Then somebody asked where the cat was. It took four people and a flashlight to find her, asleep in a sweater box. She got a new bed for Christmas and has not been in it once."],
+["Deer Creek Grandma says not to get her anything","A Deer Creek grandma tells her family every year that she doesn't need anything for Christmas. In 2009 they believed her. Nobody has made that mistake since. This year she got slippers, a bird feeder and two calendars, and she told all of them they shouldn't have."],
+["Rockfield Man gets same flashlight from three people","A Rockfield man opened a flashlight from his wife on Christmas morning and said it was just what he wanted. Then he opened one from his son. Then he opened one from his mother-in-law, and it was the same flashlight. He used all three that night to look for the one he already had."],
+["Burlington Man buys own gift, acts surprised","A Burlington man bought himself a socket set in November because he didn't trust anybody else to get the right one. He wrapped it, put his kids' names on the tag and set it under the tree. On Christmas morning he held it up and told them they shouldn't have. They agreed."]]};
+
+// ---- Draft issues. The pre-draft one only knows what was known before the draft, and the post-draft one judges nothing by how it turned out. ----
+const crPre='predraft',crPost='postdraft',crWk=w=>w===crPre?'Pre-draft':w===crPost?'Post-draft':`Week ${w}`;
+// Every issue in order, with the draft issues ahead of week 1.
+function crAll(){return DB.crall??=(()=>{
+  const o=[];for(const s of S.seasons){if(DB.champ[s.year-1])o.push([s.year,crPre]);if(s.draft.length)o.push([s.year,crPost])}
+  const at=([y,w])=>y*100+(w===crPre?-2:w===crPost?-1:w);return [...o,...crIssues()].sort((a,b)=>at(a)-at(b))})()}
+function crDraft(y){
+  const s=S.seasons.find(s=>s.year===y),tm=L.seasons[y]?.teams||{},K=new Set(S.keepers.filter(k=>k[0]===y).map(k=>k[2])),n={};
+  return (s?.draft||[]).map(d=>({r:d[0],no:d[1],pn:n[d[0]]=(n[d[0]]||0)+1,m:typeof d[2]==='string'?(d[2]==='Unknown'?null:d[2]):tm[d[2]]?.m,p:d[3],pos:d[4],nfl:BDNFL[d[5]],kp:!!(d[6]||K.has(d[3]))}));
+}
+// Where everybody finished, best to worst. The Sheet has final places for most years. When its first place isn't the champion it only has the regular season,
+// so the playoffs are worked out here: the later a team was knocked out the higher it finished, then by its score that week, with the playoff teams ahead of the rest.
+function crFinal(y){
+  const f=Object.entries(L.meta?.[y]||{}).filter(([,v])=>v.finish).sort((a,b)=>a[1].finish-b[1].finish).map(([m])=>m),C=DB.champ[y]?.m;if(f[0]===C||!C||y<KNOCKOUT)return f;
+  const g=DB.games.filter(g=>g.y===y&&g.t!=='Regular Season'),up=new Set(g.filter(g=>PO.includes(g.t)).flatMap(g=>[g.a,g.b])),out={},rec=crRecords(y,99);for(const x of g)out[x.pa<x.pb?x.a:x.b]={w:x.w,s:Math.min(x.pa,x.pb)};
+  return Object.keys(rec).sort((a,b)=>up.has(b)-up.has(a)||(out[b]?.w??99)-(out[a]?.w??99)||(out[a]?out[b].s-out[a].s:0));
+}
+const crNth=n=>['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'][n]||crOrd(n);
+// Points for CCPL teams the season before, and where that ranked among players at the position.
+function crLast(y){return (DB.crlast??={})[y]??=(()=>{const a=Object.values(DB.pl).filter(p=>p.byY[y-1]?.all>0).map(p=>({p:p.id,v:p.byY[y-1].all,pos:ppos(p.id)})).sort((a,b)=>b.v-a.v),n={},o={};for(const x of a){x.rk=n[x.pos]=(n[x.pos]||0)+1;o[x.p]=x}return o})()}
+const crWas=(m,y)=>S.seasons.some(s=>s.year===y&&s.draft.some(d=>(typeof d[2]==='string'?d[2]:L.seasons[y]?.teams[d[2]]?.m)===m))||!!L.meta?.[y]?.[m];
+const crAnd=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0]||'';
+const crNum=n=>['zero','one','two','three','four','five','six','seven','eight','nine','ten'][n]||n;
+function crDraftCorbin(y,w){
+  // A real story that hasn't run lately. Weekly issues are dealt first and never change because of this.
+  if(!DB.dcorb){countyStory(...crIssues()[0]);DB.dcorb={};const n={};
+    for(const [yy,ww] of crAll().filter(i=>typeof i[1]!=='number')){const near=new Set();for(const k in DB.county)if(Math.abs(Math.floor(k/100)-yy)<=1)near.add(DB.county[k][0]);
+      const s=COUNTY.filter(s=>s[2]&&s[3]&&!s[6]&&(s[4]||0)<=yy*100+(ww===crPost?1:0)&&!near.has(s[0])).sort((a,b)=>(n[a[0]]||0)-(n[b[0]]||0))[0];if(s){n[s[0]]=yy*10+(ww===crPost?2:1);DB.dcorb[yy+ww]=s}}}
+  return DB.dcorb[y+w]?countyHtml(DB.dcorb[y+w]):'';
+}
+function crDraftIssue(y,w){
+  const P=crDraft(y),open=P.filter(p=>!p.kp),kept=P.filter(p=>p.kp),LY=crLast(y),teams=[...new Set(P.length?P.map(p=>p.m).filter(Boolean):Object.values(L.seasons[y]?.teams||{}).map(t=>t.m))],prev=y-1,rec=crRecords(prev,99),ord=crFinal(prev),C=DB.champ[prev]?.m;
+  const st=[],add=(s,ms,head,deck)=>st.push({s,ms,head,deck}),titles=(m,b)=>Object.entries(DB.champ).filter(([yy,c])=>+yy<b&&c.m===m).length,yrsIn=m=>DB.years.filter(v=>v<y&&crWas(m,v)).length;
+  const pr=p=>`${plink(p.p)} <span class="pos">${esc(p.pos)}</span>`,ago=p=>LY[p]?`${LY[p].pos}${LY[p].rk}`:'';
+  let left='',right='',lead;
+  if(w===crPre){
+    const c=titles(C,y),back=teams.includes(C),R=DB.champ[prev]?.ru;
+    lead={head:back?[`${mlink(C)} has the trophy, and everybody else wants it`,`${mlink(C)} is the one to beat`,`It's ${mlink(C)}'s trophy until somebody takes it`,`Everybody lines up for a shot at ${mlink(C)}`][y%4]:`The champion isn't coming back`,deck:`${mlink(C)} won it all in ${prev}${R?`, beating ${mlink(R)} in the final`:''}. ${prev===2010?`It was the league's first title.`:c>1?`That's title number ${c}.`:`That was a first title for ${mlink(C)}.`} ${back?['Now everybody starts over at 0-0.','None of it carries over.','That\'s worth nothing once the clock starts.'][y%3]:`${mlink(C)} isn't in the league this year, so there will be a new name at the top.`}`};
+    const f=P[0];if(f?.m){const lw=Math.max(...DB.games.filter(g=>g.y===prev).map(g=>g.w)),tb=DB.games.find(g=>g.y===prev&&g.w===lw&&g.t==='Toilet Bowl'&&(g.a===f.m?g.pa>g.pb:g.b===f.m&&g.pb>g.pa)),was=ord.indexOf(f.m)+1,n=S.seasons.filter(s=>s.year<y&&s.year>2009&&crDraft(s.year)[0]?.m===f.m).length;
+      add(9,[f.m],`${mlink(f.m)} has the first pick`,`${tb?`${mlink(f.m)} won the toilet bowl last season, beating ${mlink(tb.a===f.m?tb.b:tb.a)}.`:was===1?`${mlink(f.m)} won it all last season and gets to pick first, too.`:was&&was===ord.length?`${mlink(f.m)} finished last out of ${was} teams last season.`:was?`${mlink(f.m)} finished ${crNth(was)} of ${ord.length} last season.`:crWas(f.m,prev)?'':`${mlink(f.m)} wasn't in the league last season.`} ${prev<2011?(P[1]?.m?`${mlink(P[1].m)} is up next.`:''):`It's the ${crNth(n+1)} time ${mlink(f.m)} has picked first.`}${f.kp?` The pick is already spoken for: ${plink(f.p)} is a keeper.`:''}`)}
+    const nw=teams.filter(m=>!crWas(m,prev)),gone=(ord.length?ord:[...new Set(crDraft(prev).map(p=>p.m).filter(Boolean))]).filter(m=>!teams.includes(m));
+    if((nw.length||gone.length)&&P.length)add(8,[],nw.length?`${crAnd(nw.map(m=>mlink(m)))} ${nw.length>1?'join':'joins'} the league`:`The league gets smaller`,`${nw.length?`${nw.some(m=>yrsIn(m))?`${crAnd(nw.filter(m=>yrsIn(m)).map(m=>mlink(m)))} ${nw.filter(m=>yrsIn(m)).length>1?'have':'has'} played here before. `:''}`:''}${gone.length?`Not back this year: ${crAnd(gone.map(m=>mlink(m)))}.`:'Everybody from last season is back, too.'} ${teams.length!==ord.length&&ord.length?`That makes ${teams.length} teams, ${teams.length>ord.length?'up':'down'} from ${ord.length}.`:''}`);
+    const low=ord.at(-1);if(low&&teams.includes(low)&&low!==f?.m)add(6,[low],`${mlink(low)} has nowhere to go but up`,`${mlink(low)} finished last in ${prev}${rec[low]?` after going ${crRec(rec[low])}`:''}.`);
+    const wait=teams.filter(m=>!titles(m,y)&&yrsIn(m)>=4).sort((a,b)=>yrsIn(b)-yrsIn(a)||(ord.indexOf(a)+1||99)-(ord.indexOf(b)+1||99)),top=wait.filter(m=>yrsIn(m)===yrsIn(wait[0]));
+    if(wait.length)add(7,top.length<4?top:[],top.length<4?`${crAnd(top.map(m=>mlink(m)))} ${top.length>1?'are':'is'} still looking for a first title`:`Still no titles after ${yrsIn(wait[0])} seasons`,top.length<4?`That's ${yrsIn(wait[0])} seasons${top.length>1?' each':''} without one.${wait.length>top.length?` ${mlink(wait[top.length])} is next, at ${yrsIn(wait[top.length])}.`:''}`:`${crAnd(top.map(m=>mlink(m)))} have all been here that long without winning one.`);
+    const by={};for(const k of kept)(by[k.m]??=[]).push(k);
+    const keep=teams.map(m=>[m,by[m]||[]]).sort((a,b)=>Math.min(999,...a[1].map(k=>k.no))-Math.min(999,...b[1].map(k=>k.no))).map(([m,a])=>`<div class="crl"><span>${mlink(m)}</span><b></b><small>${a.length?a.map(k=>`${plink(k.p)}, round ${k.r}${LY[k.p]?`, ${f1(LY[k.p].v)} points last season`:''}`).join('<br>'):'Keeping nobody'}</small></div>`).join('');
+    const pc={},pool=open.filter(p=>LY[p.p]).sort((a,b)=>LY[b.p].v-LY[a.p].v).filter(p=>(pc[p.pos]=(pc[p.pos]||0)+1)<=3).slice(0,10).map(p=>crRow(`${plink(p.p)} <span class="pos">${esc(p.pos)}</span>`,f1(LY[p.p].v))).join('');
+    const ps=pool?crSec(kept.length?'The best players going back in the pool':'Last season\'s top scorers',`${pool}<p class="note" style="margin-top:10px">Points for CCPL teams in ${prev}${prev<2018?', starts only':''}. No more than three at a position.</p>`,4):'';
+    left=kept.length?crSec('Keepers',keep,3):ps;
+    right=(P.length?crSec('First round order',P.filter(p=>p.r===1).map(p=>crRow(`${p.no}. ${p.m?mlink(p.m):'Name lost'}`,'',p.kp?`Keeping ${plink(p.p)} here`:'')).join(''),2):'')+(ord.length?crSec(`How ${prev} ended`,ord.map((m,i)=>crRow(`${i+1}. ${mlink(m)}`,rec[m]?crRec(rec[m]):'')).join('')+'<p class="note" style="margin-top:10px">Final places, with regular season records.</p>',5):'')+(kept.length?ps:'');
+  }else{
+    const f=open[0],nx=open.slice(1,3);
+    lead={head:y===2010?'The CCPL holds its first draft':`${f.m?mlink(f.m)+' opens with':'It all starts with'} ${plink(f.p)}`,deck:`${y===2010?`${mlink(f.m)} took ${plink(f.p)} with the first pick in league history.`:f.no>1?`The first ${f.no-1===1?'pick was a keeper':`${crNum(f.no-1)} picks were keepers`}, so the draft really started at number ${f.no}.`:'That was the first pick of the draft.'} ${nx.length===2?`${nx[0].m?mlink(nx[0].m):'The next team'} followed with ${plink(nx[0].p)}, and ${nx[1].m?mlink(nx[1].m):'the team after that'} took ${plink(nx[1].p)}.`:''}`};
+    const first=(pos,a=open)=>a.filter(p=>p.pos===pos).sort((x,z)=>x.no-z.no)[0];
+    const qb=teams.map(m=>first('QB',P.filter(p=>p.m===m))).filter(Boolean).sort((a,b)=>b.no-a.no),lq=qb[0];
+    if(lq&&lq.r>=8&&qb.length===teams.length)add(5+lq.r/3,[lq.m],`${mlink(lq.m)} waits until round ${lq.r} for a quarterback`,`${plink(lq.p)} was the answer. Everybody else already had one, and ${mlink(qb.at(-1).m)} had ${plink(qb.at(-1).p)} since round ${qb.at(-1).r}.`);
+    const k=first('K');if(k?.m)add(k.r<=9?12-k.r/2:3,[k.m],`${mlink(k.m)} takes the first kicker, in round ${k.r}`,`It was ${plink(k.p)}. ${(n=>n?`${crN(n,'kicker')} followed.`:'Nobody else took one.')(open.filter(p=>p.pos==='K').length-1)}`);
+    const nf={};for(const p of P)if(p.m&&p.nfl)(nf[p.m+'|'+p.nfl]??=[]).push(p);const sk=Object.entries(nf).sort((a,b)=>b[1].length-a[1].length)[0];
+    if(sk?.[1].length>=4)add(4+sk[1].length,[sk[1][0].m],`${mlink(sk[1][0].m)} loads up on ${sk[0].split('|')[1]}`,`${mlink(sk[1][0].m)} left with ${crNum(sk[1].length)} of them: ${crAnd(sk[1].map(p=>plink(p.p)))}.`);
+    const seen={};for(const s of S.seasons)if(s.year<y&&s.year>2009)for(const p of crDraft(s.year))if(p.m&&!p.kp)(seen[p.m+'|'+p.p]??=[]).push(s.year);
+    const re=open.filter(p=>p.m&&(seen[p.m+'|'+p.p]||[]).length>=2).sort((a,b)=>seen[b.m+'|'+b.p].length-seen[a.m+'|'+a.p].length||a.no-b.no)[0];
+    if(re){const a=seen[re.m+'|'+re.p];add(5+a.length*1.5,[re.m],`${mlink(re.m)} drafts ${plink(re.p)} again`,`That's ${crNum(a.length+1)} times now. ${mlink(re.m)} also did it in ${crAnd(a.map(String))}. This time it cost a round ${re.r} pick.`)}
+    const pr1=open.filter(p=>p.r===1),cnt={};for(const p of pr1)cnt[p.pos]=(cnt[p.pos]||0)+1;const lp=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],PL={RB:'Running backs',WR:'Receivers',QB:'Quarterbacks',TE:'Tight ends'};
+    if(lp&&pr1.length>=5&&lp[1]/pr1.length>=.55)add(7,[],`${PL[lp[0]]||lp[0]} take over the first round`,`They went with ${lp[1]} of the ${pr1.length} ${kept.length?'picks that weren\'t keepers':'picks'}.`);
+    // Slid: players whose place in the draft was furthest below their rank at the position the year before. Nothing here knows how the season went.
+    const dr={};for(const p of P)p.dk=dr[p.pos]=(dr[p.pos]||0)+1;
+    const slid=open.filter(p=>LY[p.p]?.pos===p.pos&&['QB','RB','WR','TE'].includes(p.pos)&&LY[p.p].rk<=(p.pos==='RB'||p.pos==='WR'?24:10)&&p.dk-LY[p.p].rk>=4).sort((a,b)=>(b.dk-LY[b.p].rk)-(a.dk-LY[a.p].rk));
+    const s0=slid[0];if(s0?.m&&prev>=2011)add(6.5,[s0.m],`${plink(s0.p)} slides to round ${s0.r}`,`Only ${LY[s0.p].rk===1?'nobody':crN(LY[s0.p].rk-1,(BDPOS[s0.pos]||s0.pos))} scored more for CCPL teams last season. ${mlink(s0.m)} got ${plink(s0.p)} with the ${crOrd(s0.no)} pick.`.replace(/^Only nobody scored more/,`No ${BDPOS[s0.pos]} scored more`));
+    const r1=P.filter(p=>p.r===1).map(p=>`<div class="crl"><span>${p.no}. ${p.m?mlink(p.m):'Name lost'}</span><b></b><small>${pr(p)}${p.kp?' Keeper':''}</small></div>`).join('');
+    const fb=['QB','RB','WR','TE','K','DEF'].map(x=>first(x)).filter(Boolean).map(p=>`<div class="crl"><span><span class="slot" style="display:inline-block">${p.pos}</span>${plink(p.p)}</span><b>Round ${p.r}</b>${p.m?`<small>To ${mlink(p.m)}, pick ${p.no}</small>`:''}</div>`).join('');
+    const each=teams.map(m=>[m,open.filter(p=>p.m===m).slice(0,3)]).filter(([,a])=>a.length).map(([m,a])=>`<div class="crl"><span>${mlink(m)}</span><b></b><small>${a.map(p=>`${plink(p.p)} (${p.r})`).join(', ')}</small></div>`).join('');
+    const all={};for(const p of P)all[p.pos]=(all[p.pos]||0)+1;const nums=['QB','RB','WR','TE','K','DEF'].filter(x=>all[x]).map(x=>crRow({QB:'Quarterbacks',RB:'Running backs',WR:'Receivers',TE:'Tight ends',K:'Kickers',DEF:'Defenses'}[x],all[x])).join('');
+    const z=P.at(-1),sl=slid.slice(0,5).map(p=>`<div class="crl"><span>${plink(p.p)}</span><b>Round ${p.r}</b><small>${LY[p.p].pos}${LY[p.p].rk} last season, the ${crOrd(p.dk)} ${esc(p.pos)} drafted${p.m?`. Went to ${mlink(p.m)}`:''}</small></div>`).join('');
+    const S0=S.seasons.find(s=>s.year===y),tr=S0?.trades?tradeRows(S0).filter(t=>t.dd&&t.w<=1&&t.sd.some(x=>x.pk.some(k=>+k.sy===y))).map(t=>`<p>${t.sd.map(x=>`${mlink(x.m)} got ${crAnd([...x.ps.map(p=>plink(p.pid)),...x.pk.map(k=>`a ${k.sy===String(y)||+k.sy===y?'':k.sy+' '}round ${k.rd} pick${k.pid&&+k.sy===y?` (${plink(k.pid)})`:''}`),...(x.faab?[`$${x.faab} in waiver money`]:[])])||'nothing listed'}`).join('. ')}.</p>`).join(''):'';
+    left=crSec('Everybody\'s first three picks',each+`<p class="note" style="margin-top:10px">${kept.length?'Keepers aren\'t counted. ':''}The number is the round. <a href="#draft-${y}">See the whole ${y} board</a></p>`,3)+(sl&&prev>=2011?crSec('Slid the furthest',sl+`<p class="note" style="margin-top:10px">Based on points for CCPL teams in ${prev}.</p>`,4):'')+crSec('Draft-day trades',tr);
+    right=crSec('The first round',r1,2)+crSec('First off the board',fb,3)+crSec('What got drafted',nums+(z?`<p style="margin-top:10px">The last pick was ${plink(z.p)}${z.m?`, by ${mlink(z.m)}`:''}. It was number ${z.no}.</p>`:''));
+  }
+  const used=new Set(),pick=[];for(const s of st.sort((a,b)=>b.s-a.s)){if(s.ms.some(m=>used.has(m)))continue;pick.push(s);s.ms.forEach(m=>used.add(m));if(pick.length===3)break}
+  return `<div class="lead"><h2>${lead.head}</h2><p>${lead.deck}</p></div><div class="cols"><div>${crSec(w===crPre?'Also before the draft':'Also at the draft',pick.map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}</p></div>`).join(''),1)}${left}${crSec('Corbin\'s Insider Corner',crDraftCorbin(y,w),4)}${crSec('Big Data\'s Draft Fact',crDraftFact(y,w),4)}</div><div>${right}</div></div>`;
+}
+// One piece of draft history per issue, counting only the years before it (and the draft itself, in the post-draft issue).
+function crDraftFact(y,w){
+  const post=w===crPost,Y=S.seasons.map(s=>s.year).filter(v=>v<y||post&&v===y),D=Y.map(v=>[v,crDraft(v)]),F=[],add=(h,t)=>F.push(`<div class="story"><h4>${h}</h4><p>${t}</p></div>`);
+  if(!post){
+    const ch=Y.filter(v=>DB.champ[v]&&v>2009),rep=ch.filter(v=>DB.champ[v-1]?.m===DB.champ[v].m);
+    if(ch.length>1)add(rep.length?'Back to back':'Nobody has won two in a row',rep.length?`${crAnd(rep.map(v=>`${mlink(DB.champ[v].m)} (${v-1} and ${v})`))} won two in a row. In ${ch.length} seasons, nobody else has.`:`The league has crowned ${crNum(ch.length)} champions through ${y-1}, and none of them won again the next year.`);
+    const sp=ch.map(v=>[v,crDraft(v).find(p=>p.m===DB.champ[v].m)?.no]).filter(x=>x[1]&&x[1]<=14);if(sp.length>1){const l=sp.at(-1),e=sp.filter(x=>x[1]<=5).length;add('Where champions pick',`${mlink(DB.champ[l[0]].m)} won the ${l[0]} title after picking ${crNth(l[1])}. The champion has had a top five pick in ${e} of ${sp.length} seasons.`)}
+    const ls=ch.filter(v=>v<y-1&&L.meta[v]).map(v=>{const o=crFinal(v).at(-1),n=crFinal(v+1).indexOf(o)+1;return n&&{m:o,v,n}}).filter(Boolean).sort((a,b)=>a.n-b.n)[0];if(ls?.n<=8)add('From last to better',`The best comeback from last place belongs to ${mlink(ls.m)}, who finished last in ${ls.v} and ${ls.n===1?'won the title':crNth(ls.n)} in ${ls.v+1}.`);
+    const kc={};for(const [,d] of D)for(const p of d)if(p.kp&&p.m)(kc[p.p]??=[]).push(p.m);const kt=Object.entries(kc).sort((a,b)=>b[1].length-a[1].length)[0];if(kt?.[1].length>=3)add('The most kept player',`${plink(kt[0])} has been a keeper ${crNum(kt[1].length)} times through ${y-1}. Nobody has been kept more.`);
+  }else{
+    const pc={};for(const [,d] of D)for(const p of d)if(!p.kp&&p.m)(pc[p.p]??=new Set()).add(p.m);const t=Object.entries(pc).sort((a,b)=>b[1].size-a[1].size)[0];if(t?.[1].size>=4&&DB.P[t[0]])add('Everybody gets a turn',`${plink(t[0])} has been drafted by ${t[1].size} different managers through ${y}. Nobody has been drafted by more.`);
+    const n1={};for(const [,d] of D)for(const p of d)if(p.nfl)n1[p.nfl]=(n1[p.nfl]||0)+1;const a=Object.entries(n1).sort((x,z)=>z[1]-x[1]);if(D.length>2)add('The league\'s favorite NFL team',`CCPL managers have drafted ${a[0][1]} ${a[0][0]} through ${y}, more than any other team. The ${a.at(-1)[0]} are last with ${a.at(-1)[1]}.`);
+    const r1=D.map(([v,d])=>[v,d.filter(p=>p.r===1&&p.pos==='RB').length]),me=r1.at(-1),o=r1.slice(0,-1);if(o.length>2){const mx=Math.max(...o.map(x=>x[1])),mn=Math.min(...o.map(x=>x[1])),av=o.reduce((z,x)=>z+x[1],0)/o.length;add('Running backs in round 1',`This year it was ${me[1]}. ${me[1]>mx?'That\'s the most in any CCPL draft.':me[1]<mn?'That\'s the fewest in any CCPL draft.':me[1]===mx?'That ties the most in any CCPL draft.':me[1]===mn?'That ties the fewest in any CCPL draft.':`The average before this was ${av.toFixed(1)}, with a high of ${mx} and a low of ${mn}.`}`)}
+    const ks=D.map(([v,d])=>[v,d.find(p=>p.pos==='K'&&!p.kp)]).filter(x=>x[1]?.m).sort((x,z)=>x[1].no-z[1].no)[0];if(ks)add('The earliest kicker',`The earliest a kicker has gone in a CCPL draft is round ${ks[1].r}. ${ks[0]===y?`It happened this year, when ${mlink(ks[1].m)} took ${plink(ks[1].p)}.`:`${mlink(ks[1].m)} took ${plink(ks[1].p)} there in ${ks[0]}.`}`);
+  }
+  return F.length?F[y%F.length]:'';
+}
 const crStats={};
 function crInit(y,w){
-  const iss=crIssues();if(y==null)[y,w]=iss[iss.length-1]||[];if(!$('#cry'))return;
+  const iss=crAll();if(y==null)[y,w]=iss[iss.length-1]||[];if(!$('#cry'))return;
   $('#cry').onchange=e=>{const ny=+e.target.value,ws=iss.filter(i=>i[0]===ny).map(i=>i[1]);go(crRoute(ny,ws.includes(w)?w:ws[ws.length-1]))};
   $('#crw').onchange=e=>go(crRoute(y,e.target.value));
   const say=(b,t)=>{const o=b.dataset.t??=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,2000)};
   $('#crshare').onclick=async e=>{const b=e.currentTarget,url=PATHMODE?location.origin+toHref(crRoute(y,w)):location.href.split('#')[0]+'#'+crRoute(y,w);
-    try{if(navigator.share)await navigator.share({title:`The CCPL Chronicle, week ${w}, ${y}`,url});else{await navigator.clipboard.writeText(url);say(b,'Link copied')}}catch(err){if(err.name!=='AbortError')say(b,'Couldn\'t share')}};
+    try{if(navigator.share)await navigator.share({title:`The CCPL Chronicle, ${crWk(w).toLowerCase()}, ${y}`,url});else{await navigator.clipboard.writeText(url);say(b,'Link copied')}}catch(err){if(err.name!=='AbortError')say(b,'Couldn\'t share')}};
   if($('#crpng'))$('#crpng').onclick=async e=>{const b=e.currentTarget;try{const c=await crImage(y,w),blob=await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error('No image')),'image/png')),name=`ccpl-chronicle-${y}-week-${w}.png`,file=new File([blob],name,{type:'image/png'});
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say(b,'Saved')}}catch(err){if(err.name!=='AbortError')say(b,'Couldn\'t save')}};
   const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);e.target.src=e.target.dataset.src}},{rootMargin:'200px'});document.querySelectorAll('.crgif iframe').forEach(f=>io.observe(f));
-  if(crLive(y,w))crLiveRun(y,w);else{crStatSheet(y,w);crOdds(y,w)}
+  if(typeof w!=='number')return;
+  if(crLive(y,w))crLiveRun(y,w);else{crStatSheet(y,w);crOdds(y,w);
+    if(crHoliday(y,w)&&!crHoliSet(y*100+w)){const at=curRoute();crHoliLoad(y,w).then(()=>{if(curRoute()===at&&$('#crholi'))$('#crholi').innerHTML=crHoliSec(y,w,crBoxes(y,w))})}}
 }
 // Big Data's Fact of the Week: one piece of league trivia per issue, worked out from the data as it stood that week.
 // Issues are walked in order, so an old issue never knows the future. Each fact is used once and each kind of fact rests before it comes back.
@@ -1508,6 +1698,7 @@ async function crLiveRun(y,w){
     if(lv?.wk===w-1){
       const tx=await oGet(`v1/league/${lv.id}/transactions/${w}`).catch(()=>null);if(!on())return;
       if(tx)lv.wire=crLiveWire(y,tx);
+      await crHoliLoad(y,w);if(!on())return;
       $('#crlive').innerHTML=crLiveBody(y,w,lv)}
     // Has the site itself moved on? Then load the final issue.
     if(Date.now()-checked>=6e5){checked=Date.now();const n=await fetch('/league.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null);if(!on())return;if(n&&String(n.live)!==String(L.live))return location.reload()}
@@ -1547,12 +1738,13 @@ function crLiveBody(y,w,lv){
   const scores=GR.map(([t,l])=>{const a=gs.filter(o=>o.t===t);return a.length?(l?`<p class="crg">${l}</p>`:'')+a.map(row).join(''):''}).join('');
   // Knocked-out teams still have a lineup on Sleeper, but they have no game.
   const inn=new Set(gs.flatMap(o=>[o.a.m,o.b.m])),top=(lv?.mu?.[w]||[]).flatMap(x=>(x.starters||[]).map((p,i)=>({p,m:tm[x.roster_id]?.m,v:x.starters_points?.[i]||0}))).filter(s=>s.v>0&&inn.has(s.m)&&DB.P[s.p]).sort((a,b)=>b.v-a.v).slice(0,6).map(s=>crRow(`<span class="slot" style="display:inline-block">${esc(ppos(s.p))}</span>${plink(s.p)}`,f1(s.v),`Started by ${mlink(s.m)}`)).join('');
+  const lt=(lv?.mu?.[w]||[]).filter(x=>inn.has(tm[x.roster_id]?.m)).map(x=>({m:tm[x.roster_id].m,st:(x.starters||[]).map((p,i)=>({p,v:x.starters_points?.[i]||0})).filter(s=>DB.P[s.p]),bench:(x.players||[]).filter(p=>!(x.starters||[]).includes(p)&&DB.P[p]).map(p=>({p,v:x.players_points?.[p]||0}))}));
   let od='';if(st){const O=oNow(T,lv),[k,l]=rd<0?['po','Playoffs']:[['sf','Semifinal'],['f','Final']][rd]||['t',''];
     od=`<div class="crog"><span>Manager</span><span>${l}</span><span>Title</span>${T.ms.filter(m=>rd<0||O[m].t>0).sort((a,b)=>O[b].t-O[a].t||O[b].po-O[a].po).map(m=>`<span>${tlink(m,y)}</span><span>${l?oPct(O[m][k]):''}</span><b>${oPct(O[m].t)}</b>`).join('')}</div><p class="note" style="margin-top:10px"><a href="#odds">See the ${y} odds, week by week</a></p>`}
   const by={};for(const a of S.seasons.find(s=>s.year===y)?.adds||[])if(a[0]===w)(by[tm[a[1]]?.m]??=[]).push(`${plink(a[2])}${a[4]==='w'&&a[3]!=null?` <span class="pos">$${a[3]}</span>`:''}`);
   const time=d=>d.toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'long',hour:'numeric',minute:'2-digit'});
   return `<p class="crlv"><i></i>Live edition. ${lv?`Updated ${time(lv.at)}`:`Scores from ${time(new Date(L.asOf))}`}</p><div class="lead"><h2>${lead[0]}</h2><p>${lead[1]}</p></div>
-  <div class="cols"><div>${crSec('Also this week',rest.slice(0,3).map(([h,t])=>`<div class="story"><h4>${h}</h4><p>${t}</p></div>`).join(''),1)}${crSec('Best starters so far',top,3)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),4)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),4)}${crSec('The wire',lv?.wire??Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join(''))}</div>
+  <div class="cols"><div>${crHoliSec(y,w,lt,true)}${crSec('Also this week',rest.slice(0,3).map(([h,t])=>`<div class="story"><h4>${h}</h4><p>${t}</p></div>`).join(''),1)}${crSec('Best starters so far',top,3)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),4)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),4)}${crSec('The wire',lv?.wire??Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join(''))}</div>
   <div>${crSec('Scores right now',scores,2)}${crSec('Odds right now',od,3)}</div></div>
   <p class="note" style="margin:16px 0 0">The star of the week, start/sit crimes, luck report and everything else that needs a final score will be here when the week is over.</p>`;
 }
@@ -1794,7 +1986,7 @@ function route(){
   else if(m=h.match(/^keepers-(\d{4})$/))html=keeperYear(+m[1]);
   else if(h==='rivalries')html=rivalries();
   else if(h==='chronicle')html=chronicle();
-  else if(m=h.match(/^chronicle-(\d{4})-(\d+)$/))html=chronicle(+m[1],+m[2]);
+  else if(m=h.match(/^chronicle-(\d{4})-(\d+|predraft|postdraft)$/))html=chronicle(+m[1],isNaN(m[2])?m[2]:+m[2]);
   else if(h==='odds')html=odds();
   else if(m=h.match(/^odds-(\d{4})$/))html=odds(+m[1]);
   else html=notFound();
@@ -1803,7 +1995,7 @@ function route(){
   const cur=PATHMODE?toHref(map[sec]||sec):'#'+(map[sec]||sec);for(const a of document.querySelectorAll('nav .menu a'))a.classList.toggle('on',a.getAttribute('href')===cur);for(const a of document.querySelectorAll('nav > a.top'))a.classList.toggle('on',a.getAttribute('href')===cur);for(const d of document.querySelectorAll('nav .dd'))d.querySelector('.top').classList.toggle('on',!!d.querySelector('.menu a.on'));document.body.classList.remove('navopen');if(document.activeElement?.closest?.('nav'))document.activeElement.blur();$('#burger').setAttribute('aria-expanded','false');
   if(h==='players'){plist();for(const [id,set] of [['pq',v=>pq=v],['ppos',v=>ppos_=v],['pyr',v=>pyr=v]])$('#'+id).addEventListener('input',e=>{set(e.target.value);plist()})}
   if(h==='records'||h==='power')rankCards();
-  if(sec==='chronicle')crInit(...(m?[+m[1],+m[2]]:[]));
+  if(sec==='chronicle')crInit(...(m?[+m[1],isNaN(m[2])?m[2]:+m[2]]:[]));
   if(sec==='odds')oInit(m?+m[1]:undefined);if(h==='home')homeOdds();
   bumpInit();collapseTables();collapseFacts();
   window.scrollTo(0,0);
