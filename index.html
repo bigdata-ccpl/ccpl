@@ -207,7 +207,22 @@ const RLIVE=()=>{if(!L.live)return null;const y=L.live[0],ps=L.seasons[y]?.playo
 // and never in records, points or head to head. post is 7 games in each of the 3 playoff weeks, because consolation games still counted then.
 const G2010={reg:98,each:14,post:21};G2010.all=G2010.reg+G2010.post;
 const KNOCKOUT=2016;
+// The same defense under an older code. Sleeper has the 2019 Raiders as OAK, and two old draft sheets have the Jaguars as JAC.
+// The Chargers and Rams are already joined with San Diego and St. Louis in the data. Old links such as /player-OAK go through this too.
+const SAMEDST={OAK:'LV',JAC:'JAX'};
+const sameP=id=>SAMEDST[id]||id;
+function joinDefenses(){
+  for(const s of S.seasons){
+    for(const wk of s.weeks)for(const x of wk){x[3]=x[3].map(sameP);for(const b of x[5])b[0]=sameP(b[0])}
+    for(const d of s.draft)if(d[4]==='DEF'){d[3]=sameP(d[3]);d[5]=sameP(d[5])}
+    for(const a of s.adds||[])a[2]=sameP(a[2]);
+    for(const [,sides] of s.trades||[])for(const x of sides){x[1]=x[1].map(sameP);for(const k of x[2]||[])k[2]=sameP(k[2])}
+  }
+  for(const k of S.keepers)k[2]=sameP(k[2]);
+  for(const id in SAMEDST)delete S.players[id];
+}
 function prep(){
+  joinDefenses();
   const G=L.games.map(g=>({y:g[0],w:g[1],t:g[2],a:g[3],b:g[4],pa:g[5],pb:g[6],k:g[7],hs:g[8]||null,live:L.live&&g[0]===L.live[0]&&g[1]>=L.live[1]}));
   // Since 2016 (KNOCKOUT), a team that has been knocked out plays no more games. Sleeper, ESPN and the Sheet still pair knocked-out teams with each other,
   // and teams on a bye too, so from then on only the playoff bracket and the toilet bowl bracket count after the regular season. The rest is dropped here:
@@ -923,7 +938,7 @@ function addTable(a,yr){return tTable(['#','Player','>Total','Manager','Added','
 // The run ends when he isn't kept, the manager who cut him keeps him, or he gets cut again.
 // A drop only counts if another manager added the player within 2 weeks. Rosters are weekly, so the test is being on another roster that week or the next.
 // These are the drops through 2026 week 16 where Sleeper's transaction dates say otherwise (week-roster-player): on counts, off doesn't.
-const DROPDAYS={2019:{on:'3-5-1451 4-4-200 5-7-2279 5-11-17 5-14-5878 6-4-4943 6-7-6007 6-14-1555 7-2-DAL 7-2-491 7-7-2152 7-11-DEN 8-7-GB 8-8-5248 9-2-4892 9-6-1945 9-8-5127 10-6-4144 11-3-5967 11-4-4319 11-4-4171 11-12-DAL 11-12-59 12-2-284 12-5-5906 12-9-WAS 12-13-5870 13-1-OAK 13-11-6219 13-12-184 13-12-LAR 14-14-4144',off:''},2020:{on:'2-3-7042 2-8-4171 3-4-5870 4-9-223 4-12-6001 5-6-5122 5-8-6012 6-2-5284 6-4-4187 6-9-4171 7-3-4233 8-2-4319 8-6-5038 8-6-5001 8-8-59 8-9-2822 10-6-KC 13-14-ARI 15-2-1339 15-7-4973 16-2-6908 16-4-6943',off:''},2021:{on:'1-4-1166 2-3-4152 5-6-7611 6-4-928 6-6-7537 7-1-5284 7-4-4152 7-7-1945 8-2-CLE 8-8-7593 9-1-3423 9-4-4319 9-4-5870 10-7-827 11-6-5122 11-9-1817 12-1-6824 12-6-2460 12-9-LAC 12-11-NO 12-13-4531 13-10-954 15-4-5844 15-6-2028 15-12-2257',off:''},2022:{on:'1-9-4962 2-4-7066 3-1-4227 4-7-BAL 4-7-8167 4-8-4055 5-1-7594 5-6-1433 5-7-2306 5-7-2307 7-6-5133 7-7-MIN 7-11-5110 8-1-6650 8-11-7741 9-7-6149 10-3-5133 10-8-421 12-2-2307 12-7-5857 12-8-7757 13-4-2251 13-9-8119 14-6-7210 14-10-4602',off:'1-10-4111 8-12-NYG'},2023:{on:'1-12-5890 1-11-1373 2-9-4089 3-9-6130 5-4-6083 6-10-4029 6-12-7596 7-11-9754 8-1-8259 11-4-9482 11-10-TB 11-12-NO 11-13-421 13-2-8210 13-3-9494 13-9-9999 13-11-5133 13-12-11439 14-7-JAX 14-11-5995 15-6-10232 15-8-5970 15-14-9484 17-8-5848',off:'1-12-9502 2-3-JAX'},2024:{on:'1-5-11638 1-12-9757 2-2-5857 2-13-6039 3-8-9501 3-12-9484 4-10-3214 6-1-19 6-1-3678 6-7-SEA 7-6-7042 7-11-96 8-1-4234 8-3-6149 8-5-6938 8-6-11651 8-10-LAR 9-4-9229 9-11-11564 10-2-3678 10-8-2747 11-8-ARI 13-5-8142 13-5-2747 14-2-11581 15-7-11638 15-14-10955 16-6-5248',off:'11-7-BUF'},2025:{on:'2-3-8131 2-4-10219 2-4-5095 3-3-8210 3-5-9506 3-5-ARI 3-7-4195 3-9-6650 3-13-4040 4-2-9482 5-3-1945 5-6-8111 5-7-4171 6-8-3678 6-10-11610 7-2-JAX 7-4-4943 8-3-7591 10-6-GB 10-13-11626 10-14-7523 11-10-6806 11-13-3678 12-8-TB',off:'1-2-9754'},2026:{on:'1-9-9504 1-3-12509 2-4-11792 2-4-LV 2-6-CHI 4-6-SF 4-7-NE 5-1-13311 5-13-7553 6-6-LV 7-9-2020 7-12-11261 7-14-7567 7-14-5001 8-4-4147 8-8-9757 8-10-12718 9-2-LV 9-3-8210 9-5-12499 9-10-8154 10-2-11631 10-5-13293 11-1-2505 11-6-13545 11-6-GB 12-1-CHI 13-3-KC 13-7-8142 13-12-9754 13-12-4035 13-13-3271 14-3-HOU',off:'1-4-12536 1-1-12492'}};
+const DROPDAYS={2019:{on:'3-5-1451 4-4-200 5-7-2279 5-11-17 5-14-5878 6-4-4943 6-7-6007 6-14-1555 7-2-DAL 7-2-491 7-7-2152 7-11-DEN 8-7-GB 8-8-5248 9-2-4892 9-6-1945 9-8-5127 10-6-4144 11-3-5967 11-4-4319 11-4-4171 11-12-DAL 11-12-59 12-2-284 12-5-5906 12-9-WAS 12-13-5870 13-1-LV 13-11-6219 13-12-184 13-12-LAR 14-14-4144',off:''},2020:{on:'2-3-7042 2-8-4171 3-4-5870 4-9-223 4-12-6001 5-6-5122 5-8-6012 6-2-5284 6-4-4187 6-9-4171 7-3-4233 8-2-4319 8-6-5038 8-6-5001 8-8-59 8-9-2822 10-6-KC 13-14-ARI 15-2-1339 15-7-4973 16-2-6908 16-4-6943',off:''},2021:{on:'1-4-1166 2-3-4152 5-6-7611 6-4-928 6-6-7537 7-1-5284 7-4-4152 7-7-1945 8-2-CLE 8-8-7593 9-1-3423 9-4-4319 9-4-5870 10-7-827 11-6-5122 11-9-1817 12-1-6824 12-6-2460 12-9-LAC 12-11-NO 12-13-4531 13-10-954 15-4-5844 15-6-2028 15-12-2257',off:''},2022:{on:'1-9-4962 2-4-7066 3-1-4227 4-7-BAL 4-7-8167 4-8-4055 5-1-7594 5-6-1433 5-7-2306 5-7-2307 7-6-5133 7-7-MIN 7-11-5110 8-1-6650 8-11-7741 9-7-6149 10-3-5133 10-8-421 12-2-2307 12-7-5857 12-8-7757 13-4-2251 13-9-8119 14-6-7210 14-10-4602',off:'1-10-4111 8-12-NYG'},2023:{on:'1-12-5890 1-11-1373 2-9-4089 3-9-6130 5-4-6083 6-10-4029 6-12-7596 7-11-9754 8-1-8259 11-4-9482 11-10-TB 11-12-NO 11-13-421 13-2-8210 13-3-9494 13-9-9999 13-11-5133 13-12-11439 14-7-JAX 14-11-5995 15-6-10232 15-8-5970 15-14-9484 17-8-5848',off:'1-12-9502 2-3-JAX'},2024:{on:'1-5-11638 1-12-9757 2-2-5857 2-13-6039 3-8-9501 3-12-9484 4-10-3214 6-1-19 6-1-3678 6-7-SEA 7-6-7042 7-11-96 8-1-4234 8-3-6149 8-5-6938 8-6-11651 8-10-LAR 9-4-9229 9-11-11564 10-2-3678 10-8-2747 11-8-ARI 13-5-8142 13-5-2747 14-2-11581 15-7-11638 15-14-10955 16-6-5248',off:'11-7-BUF'},2025:{on:'2-3-8131 2-4-10219 2-4-5095 3-3-8210 3-5-9506 3-5-ARI 3-7-4195 3-9-6650 3-13-4040 4-2-9482 5-3-1945 5-6-8111 5-7-4171 6-8-3678 6-10-11610 7-2-JAX 7-4-4943 8-3-7591 10-6-GB 10-13-11626 10-14-7523 11-10-6806 11-13-3678 12-8-TB',off:'1-2-9754'},2026:{on:'1-9-9504 1-3-12509 2-4-11792 2-4-LV 2-6-CHI 4-6-SF 4-7-NE 5-1-13311 5-13-7553 6-6-LV 7-9-2020 7-12-11261 7-14-7567 7-14-5001 8-4-4147 8-8-9757 8-10-12718 9-2-LV 9-3-8210 9-5-12499 9-10-8154 10-2-11631 10-5-13293 11-1-2505 11-6-13545 11-6-GB 12-1-CHI 13-3-KC 13-7-8142 13-12-9754 13-12-4035 13-13-3271 14-3-HOU',off:'1-4-12536 1-1-12492'}};
 let DRP=null,RAWD=null,CUTW=null;
 function cutWeeks(){if(!CUTW){CUTW={};for(const r of rawDrops())(CUTW[[r.y,r.pid,r.m].join('|')]??=[]).push(r.w)}return CUTW}
 function rawDrops(){if(RAWD)return RAWD;const raw=[];
@@ -1744,7 +1759,7 @@ function route(){
   else if(h==='managers')html=managers();
   else if(m=h.match(/^manager-([a-z0-9-]+)$/))html=manager(m[1]);
   else if(h==='players')html=players();
-  else if(m=h.match(/^player-([A-Za-z0-9]+)$/))html=player(m[1]);
+  else if(m=h.match(/^player-([A-Za-z0-9]+)$/))html=player(sameP(m[1]));
   else if(h==='drafts')html=drafts();
   else if(m=h.match(/^draft-(\d{4})$/))html=draft(+m[1]);
   else if(h==='records')html=records();
