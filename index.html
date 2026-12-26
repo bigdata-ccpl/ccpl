@@ -1095,6 +1095,8 @@ const CRGIF={
 // Ryan posts this one every time Ryan has the week's high score, so the Chronicle does too.
 const RYANGIF=['67ThRZlYBvibtdF9JH','Bugs Bunny looking very pleased and counting a giant stack of cash','Looney Tunes','4/3'];
 // Cody's favorite. It comes out when Cody loses by less than 3 points, or loses with a score that beats three quarters of the league.
+// Issues Cody wants it left out of.
+const CODYSKIP=[202615];
 const CODYGIF=['ukGm72ZLZvYfS','Tom DeLonge in a blond wig, mouthing what in disbelief','Tom DeLonge','200/180'];
 // GIFs people posted in the league chat that week: [who, what they were doing, GIF].
 const CRCHAT={202616:[['Pete','watching the games on Christmas Day',['ZeL6v4ATJKqzNfLv5X','Jim Carrey yelling in court with wild hair','Liar Liar','200/150']]]};
@@ -1131,7 +1133,7 @@ function chronicle(y,w){
   if(rows.length>4&&ul&&ul.beat>=ul.of/2)luck.push(`<p>${mlink(ul.m)} lost with ${f1(ul.pf)}, enough to beat ${ul.beat} of the ${ul.of} other teams.</p>`);
   if(!po&&w>=3){const A={};for(let k=1;k<=w;k++){const wk=DB.games.filter(g=>g.y===y&&g.w===k&&g.t==='Regular Season').flatMap(g=>[[g.a,g.pa],[g.b,g.pb]]);for(const [m,p] of wk)A[m]=(A[m]||0)+wk.filter(([o,q])=>o!==m&&q<p).length/(wk.length-1)}
     const D=Object.keys(A).map(m=>({m,x:A[m],d:rec[m].w+rec[m].t/2-A[m]})).sort((a,b)=>b.d-a.d),u=D[0],v=D[D.length-1];luck.push(`<p>Season so far: ${mlink(u.m)} is the luckiest at ${crRec(rec[u.m])}, about ${Math.abs(u.d).toFixed(1)} wins better than the scoring says. ${mlink(v.m)} is the unluckiest at ${crRec(rec[v.m])}, about ${Math.abs(v.d).toFixed(1)} wins short.</p>`)}
-  const wtf=rows.find(r=>r.m==='Cody'&&!r.won&&!r.g.tie&&(r.g.mg<3||r.beat>=r.of*.75)),wtfAt=wtf&&stories.find(s=>s.g===wtf.g&&s.ms.includes('Cody')),wtfIn=s=>s===wtfAt?crGif(y,w,'',CODYGIF):'';
+  const wtf=!CODYSKIP.includes(y*100+w)&&rows.find(r=>r.m==='Cody'&&!r.won&&!r.g.tie&&(r.g.mg<3||r.beat>=r.of*.75)),wtfAt=wtf&&stories.find(s=>s.g===wtf.g&&s.ms.includes('Cody')),wtfIn=s=>s===wtfAt?crGif(y,w,'',CODYGIF):'';
   if(wtf&&!wtfAt)luck.push(`<p>${mlink('Cody')} scored ${f1(wtf.pf)} and lost to ${mlink(wtf.op)} by ${f1(wtf.g.mg)}.</p>${crGif(y,w,'',CODYGIF)}`);
   const note=[];
   for(const r of rows.filter(r=>r.won)){const old=DB.games.filter(g=>!g.live&&(g.y<y||g.y===y&&g.w<w)&&[g.a,g.b].includes(r.m)&&[g.a,g.b].includes(r.op)).sort((a,b)=>b.y-a.y||b.w-a.w);let n=0;for(const g of old){if(((g.a===r.op)?g.pa-g.pb:g.pb-g.pa)<=0)break;n++}if(n>=4)note.push(`<p>${mlink(r.m)} had lost ${n} straight to ${mlink(r.op)} before this week.</p>`);
