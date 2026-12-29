@@ -260,7 +260,7 @@ function prep(){
   DB.years=[...new Set(G.map(g=>g.y))].sort((a,b)=>a-b);
   DB.champ={2010:{m:'Cody',team:'Lafa Yetis',ru:null}};
   L.meta??={};L.meta[2010]??={};for(const [k,v] of Object.entries({"Pete": "Team Crowel", "Quincy": "Cromartie's Kids... Who?", "Cody": "Lafa Yetis", "Zach O": "Team Owen", "Kyle": "Team Ram Rod", "Kendal": "Team Pitiful Petey", "Corbin": "Team Beamer", "Ali": "Team Canen", "Scott R": "Team Renick", "Chris": "Team Summers", "Chad": "winner-winner Mayes", "Justin": "Team Resler"}))(L.meta[2010][k]??={}).team=v;
-  for(const g of G)if(g.t==='Championship'){const aw=g.pa>g.pb;DB.champ[g.y]={m:aw?g.a:g.b,ru:aw?g.b:g.a,s:aw?[g.pa,g.pb]:[g.pb,g.pa]}}
+  for(const g of G)if(g.t==='Championship'&&!g.live){const aw=g.pa>g.pb;DB.champ[g.y]={m:aw?g.a:g.b,ru:aw?g.b:g.a,s:aw?[g.pa,g.pb]:[g.pb,g.pa]}}
   const M={};const mm=n=>M[n]??={name:n,w:0,l:0,t:0,pf:0,pa:0,g:0,pw:0,pl:0,titles:[],ru:[],years:new Set(),games:[]};
   for(const g of G){
     for(const [me,op,p1,p2] of [[g.a,g.b,g.pa,g.pb],[g.b,g.a,g.pb,g.pa]]){
