@@ -1233,8 +1233,9 @@ const CODYGIF=['ukGm72ZLZvYfS','Tom DeLonge in a blond wig, mouthing what in dis
 const CRCHAT={202616:[['Pete','watching the games on Christmas Day',['ZeL6v4ATJKqzNfLv5X','Jim Carrey yelling in court with wild hair','Liar Liar','200/150']]]};
 const crChat=(y,w)=>crSec('Seen in the league chat',(CRCHAT[y*100+w]||[]).map(([m,t,g])=>`<p>${mlink(m)}, ${t}:</p>${crGif(y,w,'',g)}`).join(''));
 function crGif(y,w,k,g=CRGIF[y*100+w]?.[k]){return g?`<div class="crgif"><iframe data-src="https://giphy.com/embed/${g[0]}" title="${g[1]}"${g[3]?` style="aspect-ratio:${g[3]}"`:''} allowfullscreen></iframe><a href="https://giphy.com/gifs/${g[0]}" target="_blank" rel="noopener">${g[2]||'NFL'}, via GIPHY</a></div>`:''}
-// Classifieds: one ad in every issue. CRADS holds ads picked by hand for one issue. Every fourth issue gets one from ADGEN, which is never used twice,
+// Classifieds: one ad in every issue. CRADS holds ads picked by hand for one issue. Three of every four issues get one from ADGEN, which doesn't come back for at least 120 issues,
 // and the rest are built by ADWK from something that really happened that week. The least recently used wording goes first, and nobody is in the ads twice within four issues.
+// These are jokes, not stats: Cody had the ones with scores in them taken out.
 // Only add to the end of these lists, or the ads in old issues change. @Name@ links a manager, and the ad only runs in seasons when that manager was in the league.
 // Cody asked for a few quiet pineapple jokes for Kyle, from 2025 on: keep them rare and never explain them.
 const CRADS={202506:['Lost',"One decorative pineapple, last seen on @Kyle@'s porch. If you find it, please don't put it out at your place until you've talked to @Kyle@."],
@@ -1317,21 +1318,154 @@ const ADGEN=[
  ['Free','Halloween candy, only the bad kind. It comes with the running backs I have left.',2011,9,10],
  ['Resolution for sale','"I will not check my score at church." Lasted one week. Like new.',2011,16,17],
  ['For sale','Slightly bent putter. Fantasy football was supposed to be the relaxing hobby.'],
- ['Services','@Phillip@ will come over and be polite about your team for one hour. References available.',2020]];
+ ['Services','@Phillip@ will come over and be polite about your team for one hour. References available.',2020],
+ ["For sale", "One kicker, slightly used. @Kendal@ would prefer that you take all of them."],
+ ["Lost", "@Cody@'s calm. Last seen in the third quarter."],
+ ["Wanted", "Somebody to hold @Ryan@'s phone during the late games. Gloves recommended."],
+ ["For sale", "One villain cape, size large. @Miles@ says it was a gift."],
+ ["Free", "Moral victories. We have a whole garage full and need the space."],
+ ["For sale", "Used pickup. 214,000 miles, smells like a dog, starts more often than my tight end."],
+ ["Lost", "One orange cat. Doesn't listen, wanders off and comes back with something dead, like @Jake@ with a trade offer."],
+ ["Wanted", "Barn cats. Must be better at catching than my receivers."],
+ ["For sale", "Eggs, $3 a dozen. Still a better deal than the last trade @Zach O@ offered."],
+ ["Services", "Fence repair. We stop cattle, hogs and, for an extra charge, whatever got past my defense."],
+ ["Personal", "To the person who honked at me on Sunday: sorry. I was setting my lineup, and I didn't know the light had changed."],
+ ["Notice", "The support group for people who drafted a kicker too early meets Tuesday. @Pete@ is bringing snacks."],
+ ["For sale", "Church cookbook. Nothing in it about cooking up a win, but the noodles are good."],
+ ["Free", "Two sleeves, torn off at the shoulder. @Kendal@ says you can keep them."],
+ ["For sale", "Sweet corn stand. Comes with a chair, a cash box and everybody in town stopping to ask what happened to your team.", 2011, 1, 3],
+ ["Help wanted", "General manager for a struggling fantasy team. Pays nothing. The current one will be watching the whole time."],
+ ["Retraction", "@Corbin@ would like to take back last week's tip. It was a different truck."],
+ ["Correction", "In last week's paper we called @Quincy@ a genius. We regret the error."],
+ ["Correction", "We called @Zach O@'s team a contender. First it was a typo, and then it was a lie."],
+ ["Correction", "We reported that @Braden@ was humble about the win. We have not been able to find a second source."],
+ ["Auction", "One box of assorted running backs. No two of them have ever been good on the same day."],
+ ["For rent", "Billboard outside Delphi. @Ryan@ was using it to brag, and it's available as soon as somebody gets the paint off."],
+ ["Help wanted", "Ghostwriter for @Cody@'s trash talk. The current version has footnotes."],
+ ["For sale", "Trampoline. Held up great until four grown men tried to watch a game on it."],
+ ["Services", "Piano lessons, $15. Will also teach you to stop dropping a tight end on Wednesday and picking him back up on Friday."],
+ ["For sale", "Turkey fryer, used once. The neighbors have asked that it leave the county.", 2011, 12, 15],
+ ["For sale", "Christmas lights. About half of them work, and nobody knows which half. Would also describe my roster.", 2011, 13, 16],
+ ["Lost", "One inflatable snowman, last seen heading for Logansport at about 30 miles an hour.", 2011, 13, 17],
+ ["Wanted", "Ice fishing buddy. Must be able to sit in the cold and stare at something that isn't going to happen. Fantasy football experience a plus.", 2011, 14, 17],
+ ["Costume idea", "Go as @Cameron@'s bench. Sit there all night and get ignored.", 2012, 7, 8],
+ ["For sale", "Pumpkin, 212 pounds. I would start it at flex.", 2011, 5, 8],
+ ["Found", "One man in the corn maze. He would like to know who won on Sunday and what year it is.", 2011, 5, 9],
+ ["Services", "Hayrides, $5. No politics and no trade talk.", 2011, 4, 8],
+ ["Notice", "The morning coffee group will no longer discuss anybody's fantasy team before 8:00. This is about @Ryan@."],
+ ["Wanted", "A third opinion on my flex spot. The first two both came from @Miles@."],
+ ["For sale", "Dictionary. The page with \"winning\" on it is missing, which @Phillip@ says explains a lot.", 2020],
+ ["Free", "Couch. One end is fine. The other end is where I sat."],
+ ["Help wanted", "Lineup setter. Hours are one minute a week. You would not believe how hard this has been to fill."],
+ ["For sale", "Two-way radio. The only way to reach @Quincy@ in the Swamp.", 2023],
+ ["Services", "@Cameron@ can spot your mistakes from 20 feet away. Bring your roster.", 2019],
+ ["Reward", "$20 for the return of my draft-day confidence. Answers to \"sleeper.\""],
+ ["For sale", "Gas grill. Burgers come out like @Jake@'s first-round picks, burned on the outside and not ready on the inside."],
+ ["Wanted", "Smaller TV. I've seen enough."],
+ ["Personal", "We met in line at the fish fry. You said you'd trade me your tight end. Was any of it real?"],
+ ["Personal", "You had the first waiver claim, and I had the second. We wanted the same guy. I still think about it."],
+ ["Personal", "Single quarterback seeks receiver who will run the right route. No drama. Some fumbling."],
+ ["Personal", "Tall, quiet and on your bench since September. All I need is a chance. Signed, your third running back.", 2011, 5, 15],
+ ["Personal", "To my opponent: I saw you change your lineup at 12:59. I thought we had something."],
+ ["Personal", "To @Kyle@: we all talked, and it was a group decision. Please stop drafting."],
+ ["Personal", "To @Zach O@: the tight end spot is not optional. Sincerely, everybody."],
+ ["Personal", "To @Corbin@: we heard it too. It was a raccoon."],
+ ["Personal", "To @Ryan@: we have all seen the Bugs Bunny GIF. Thank you. That's plenty."],
+ ["Personal", "To @Braden@: we saw the lineup. Is everything okay?"],
+ ["Personal", "To @Quincy@: nobody asked. Thank you for understanding."],
+ ["Personal", "To @Miles@: no. Whatever it is, no."],
+ ["Personal", "To @Pete@: please answer your texts. It's been three days, and we were kidding about the trade."],
+ ["Personal", "To @Cody@: putting it in a spreadsheet doesn't make it a good trade."],
+ ["Personal", "To @Jake@: a kicker and a handshake is not an offer."],
+ ["Personal", "To @Scott A@: nobody is ignoring you. We just didn't have anything nice to say about that lineup."],
+ ["Personal", "To @Phillip@: being nice about it makes losing to you so much worse."],
+ ["Personal", "To @Cameron@: stop asking us if that's better or worse. It's worse."],
+ ["Personal", "To @Kendal@: it's 20 degrees out. Put on some sleeves.", 2011, 14, 17],
+ ["For sale", "Drum set. My neighbor has already offered to buy it twice."],
+ ["Services", "Dog grooming. Your dog will leave here looking better than your record."],
+ ["Lost", "Left glove. I needed that hand to refresh the score.", 2011, 11, 17],
+ ["Wanted", "Mechanic. My truck makes a noise like @Braden@ watching a field goal."],
+ ["Free", "Kittens. We named them after my starters, and they've already stopped coming when they're called."],
+ ["For sale", "One goat. Eats anything, including a draft board. We start over on Saturday.", 2011, 1, 2],
+ ["Notice", "The euchre tournament is postponed, because somebody at every table was checking a score."],
+ ["Raffle", "Tickets are $1. First prize is @Kyle@'s backup quarterback. Second prize is two of them."],
+ ["Raffle results", "Nobody has come forward to claim @Jake@'s bench. We will draw again, and this time somebody has to take it."],
+ ["Engagement announcement", "@Zach O@ and a running back nobody else wanted. They've been together for three weeks. We give it one more.", 2011, 4, 14],
+ ["Birth announcement", "A brand new excuse, 7 pounds, 4 ounces, to @Scott A@. Both are doing fine."],
+ ["Weather", "Cloudy over @Cody@'s team, with a strong chance of complaining."],
+ ["Lunch menu", "Tuesday, chicken and noodles. Wednesday, waivers. Thursday, regret."],
+ ["Horoscope", "If you own three tight ends, the stars would like you to sit down and think about how you got here."],
+ ["Horoscope", "@Miles@: today is a good day to apologize. You won't."],
+ ["Horoscope", "@Ryan@: a big win is coming. It belongs to somebody else."],
+ ["Horoscope", "@Quincy@: avoid open water, large crowds and your second-round pick."],
+ ["Horoscope", "@Pete@: somebody from your past is about to have a big game. You cut him in week 2.", 2013, 4, 14],
+ ["Horoscope", "@Corbin@: you will hear something interesting. Half of it will be true, and you'll tell people the other half."],
+ ["Horoscope", "@Kendal@: a kicker will hurt you again."],
+ ["Horoscope", "@Kyle@: your lucky numbers are all on somebody else's team."],
+ ["Horoscope", "@Braden@: trust your gut. It's never been right, so it's due."],
+ ["Horoscope", "@Cody@: the numbers don't lie. They just don't like you."],
+ ["Horoscope", "@Zach O@: you will come into some money. It's the league dues, and you have to give it back.", 2025],
+ ["Horoscope", "@Cameron@: you will see things more clearly this week. You won't enjoy it."],
+ ["Horoscope", "@Jake@: a stranger will accept your trade right away. Ask yourself why."],
+ ["Horoscope", "@Scott A@: big changes are coming. They're coming Thursday night, right after your lineup locks."],
+ ["Horoscope", "@Phillip@: your kindness will be repaid. Not this week."],
+ ["Recipe", "Disaster. Two cups of confidence, one tight end and no backup plan. Serves one."],
+ ["Recipe", "@Kendal@'s chili. The ingredients are none of your business."],
+ ["Lost", "A bet. The owner would like it to stay lost."],
+ ["Bake sale", "All proceeds go toward buying @Kyle@ a better draft magazine."],
+ ["Open house", "@Miles@'s roster, Sunday from 1:00 to 4:00. Needs work. Priced to move."],
+ ["Real estate", "Cozy spot at the bottom of the standings. Quiet, no stairs, close to the ditch.", 2023, 4, 14],
+ ["Real estate", "First place. Beautiful views. The current tenant is loud and never stays long.", 2011, 4, 14],
+ ["For rent", "The moral high ground. Nobody in this league has used it in years."],
+ ["Class starting", "How to Lose Gracefully, Thursday at 7:00. Several people have already signed up @Cody@."],
+ ["Class starting", "Public Speaking, taught by @Quincy@. Bring a lunch. Bring a second lunch."],
+ ["Class canceled", "Time Management, taught by @Kyle@. The teacher never showed up."],
+ ["Volunteers needed", "Somebody has to tell @Braden@ about that trade. We drew straws, and then everybody left with their straw."],
+ ["Volunteers needed", "Somebody has to sit by @Miles@ at the draft. We can't keep doing this to @Pete@."],
+ ["Thank you", "To whoever plowed my driveway. If it was @Ryan@, I take back about half of what I said.", 2016, 13, 17],
+ ["For trade", "Three good stories for one good running back."],
+ ["For trade", "Snow tires for a wide receiver. Either one has to work by Thursday.", 2011, 12, 16],
+ ["For sale", "Metal detector. So far it has found two dollars, a hinge and no reason to keep my tight end."],
+ ["Services", "Computer repair. If it's stuck on the lineup page, that isn't a virus. That's doubt."],
+ ["Services", "Notary. I can witness your trade, and I can also be disappointed by it."],
+ ["Services", "Taxidermy. We can make it look alive again. Ask about fantasy seasons.", 2011, 8, 15],
+ ["Services", "Junk hauling. No paint, no tires, no Jets."],
+ ["For sale", "Canoe with one paddle. It only goes in circles, so @Scott A@ will feel right at home."],
+ ["For sale", "Riding mower. Faster than my first-round pick, and it turns better."],
+ ["For sale", "Karaoke machine. @Ryan@ has been told that it's gone."],
+ ["Wanted", "A fourth for golf. Must be bad at it and willing to not talk about your team for all 18 holes.", 2011, 1, 7],
+ ["Wanted", "Scarecrow. I'm starting the old one at wide receiver.", 2011, 1, 10],
+ ["Found", "@Zach O@'s game plan, written on a napkin. It just says \"hope.\""],
+ ["Found", "@Jake@'s trade calculator. It has one button, and it says \"fair.\""],
+ ["Found", "@Cameron@'s draft notes. Page one says \"wing it.\" There is no page two."],
+ ["Found", "@Phillip@'s to-do list. Number one is \"set lineup.\" Number two is \"apologize to whoever I beat.\""],
+ ["Found", "@Braden@'s victory speech. It's nine pages long and dated August."],
+ ["Found", "@Pete@'s list of untouchable players. Everybody on it was offered to me on Tuesday."],
+ ["Found", "@Kendal@'s scouting report on kickers. It's a drawing, and we can't print it."],
+ ["Found", "@Corbin@'s notebook. Every page says \"big if true.\""],
+ ["Found", "@Miles@'s conscience, still in the box."],
+ ["Found", "@Kyle@'s trophy polish. Bought in 2010, never opened."],
+ ["Found", "@Cody@'s spreadsheet. It has a tab for excuses, and they're alphabetized."],
+ ["Found", "@Scott A@'s playbook. It's a coloring book, and about half of it is done."],
+ ["Personal", "To @Chris@: we know you can kick. That isn't how this works."],
+ ["Personal", "To @Chad@: having one good quarterback is not a personality."],
+ ["Personal", "To @Scott R@: blink twice if somebody else is setting your lineup."],
+ ["Personal", "To @Justin@: we got your trade offer. We've been showing it to people."],
+ ["Horoscope", "@Ali@: the stars looked at your lineup, and they have questions too."]];
 // Ads about the week. {M} is the manager, {O} the opponent, {P} the player.
 const ADWK={
- zero:['For sale|{P}. Driven one weekend by {M} and never left the driveway. Zero points on the odometer.','Missing|{P}. {M} set out a starting spot and a bowl of food, and nobody came. Zero points.','Refund wanted|{M} started {P}, got zero points and kept the receipt.','Free|{P}. Scored zero for {M} this week and doesn\'t take up much room.','For rent|One starting spot on {M}\'s team. {P} had it this week and left it exactly the way it was, with zero points.','Lost|{M}\'s faith in {P}, after zero points. No need to return it.','For trade|{P}, who got {M} zero points. Will take a ham sandwich. Will take half.','Found|{P}, asleep in {M}\'s lineup with zero points. Please come and pick up.'],
- neg:['Free|The {D}. Cost {M} {v} points this week, so there may be a hauling fee.','Help wanted|{M} needs a defense. The {D} got minus {v}, so an empty lot would be an upgrade.','Bill|{M} owes {v} points for starting the {D}. Payment is due now.','For sale|Screen door. Lets everything through. Comes with the {D}, who got {M} minus {v}.','Insurance claim|{M} started the {D} and came out {v} points worse off. Filed under flood.','Warning|The {D} took {v} points from {M} this week. If they come to your door, do not start them.'],
- bench:['Lost|{v} points, last seen on {M}\'s bench. {M} lost by {g} and would really like them back.','For sale|One bench, very sturdy. {M} had {v} extra points sitting on it during a {g}-point loss.','Services|Lineup help. {M} left {v} points on the bench and lost by {g}, so the first hour is free.','Storage unit for rent|{M} already has one. It\'s holding {v} points that would have covered a {g}-point loss.','Auction|{v} unused points from {M}\'s bench. {M} only needed {g} to win and never looked.','Found|The win {M} was looking for. It was on the bench the whole time, in a pile of {v} points.'],
- close:['Found|{g} points. {O} is keeping them, and {M} can stop calling.','Lost|{g} points. {M} has checked the couch, the truck and the box score.','Wanted|{M} will buy {g} points at any price. They were needed for {O} this week.','For sale|One tape measure. {O} beat {M} by {g} and is done with it.','Loan wanted|{M} needed {g} points this week. {O} said no.','Thank you|{O} would like to thank whoever dropped {g} points. {M} would like a word with them.'],
- rout:['Notice|{M} lost to {O} by {g} and will not be taking questions.','For sale|One white flag. {M} needed it well before the end of a {g}-point loss to {O}.','Yard sale|Everything {M} owns is already in the yard. {O} won by {g}.','Wanted|A shovel and two strong people. {O} buried {M} under {g} points.','Towing|{O} dragged {M} for {g} points this week and is available for other jobs.','Lost|{M}, somewhere about {g} points behind {O}. Don\'t bother looking.'],
- low:['For sale|{M}\'s whole lineup. Scored {v} this week. All offers considered, including no.','Fundraiser|A can drive for {M}, who scored {v} this week. Every point helps.','Wanted|Anybody who scored less than {M}\'s {v} this week. {M} has asked around, and there isn\'t anybody.','Free|{v} points from {M}. That\'s the whole lineup. There isn\'t a second box.','For sale|Space heater. {M} scored {v} this week and never got warm.'],
- hard:['For trade|{v} points, used once, in a loss. {M} will take one win for them.','Complaint|{M} scored {v}, lost to {O} and would like to speak with whoever makes the schedule.','For sale|{v} points in good shape. {M} got no use out of them against {O}.','Wanted|A different opponent. {M} scored {v}, which beats {n} of the other {o} teams, and drew {O}.','Sympathy cards|Half off for {M}, who scored {v} and lost to {O}. Nobody has bought one yet.'],
- cold:['Help wanted|{M} has lost {n} straight and is looking for new ideas. The old ones are free to anybody who wants them.','For sale|One rabbit\'s foot. {M} has lost {n} straight with it, and it didn\'t work for the rabbit either.','Wanted|One win. {M} hasn\'t had any in {n} games and is starting to forget what they look like.','Directions needed|{M} is looking for the win column. It\'s been {n} games, and {M} still won\'t stop and ask.','Clearance sale|{M} has {n} straight losses and needs the space.'],
- hot:['For rent|One high horse. {M} has been on it for {n} straight wins and has to get down eventually.','Wanted|Anybody who can beat {M}. It\'s been {n} games. The pay is respect.','Notice|{M} has won {n} straight. Residents are advised not to ask how it\'s going.','For sale|Hats, extra large. {M} has won {n} straight and none of the old ones fit.'],
- solo:['Help wanted|{P} scored {v} of {M}\'s {t} points this week and is looking for coworkers.','For hire|{P} carried {M} with {v} of {t} points this week and also moves furniture.','Overtime claim|Filed by {P}, who scored {v} of {M}\'s {t} points while everybody else stood around.','Carpool|{P} drove {v} of {M}\'s {t} points this week, and nobody else chipped in for gas.'],
- kick:['Job opening|{M} needs a star. This week the best player on the team was a kicker, {P}, with {v}.','Thank-you card|For {P}, the kicker, who outscored everybody else {M} started with {v}. The rest of the lineup is invited to sign it.','Statue proposed|Of {P}, a kicker, who was {M}\'s best player this week with {v} points. It would be a small statue.'],
- luck:['Found|One win, just lying in the road. {M} picked it up with {v} points. It probably belonged to {O}.','Lottery results|This week\'s winner is {M}, who scored {v} and got to play {O}.','For sale|One horseshoe. {M} scored {v}, beat {O} with it and doesn\'t want to push it.']};
+ zero:['For sale|{P}. Driven one weekend by {M} and never left the driveway.','Missing|{P}. {M} set out a starting spot and a bowl of food, and nobody came.','Refund wanted|{M} started {P}, got nothing at all and kept the receipt.','Free|{P}. Didn\'t score for {M} this week, but doesn\'t take up much room, either.','For rent|One starting spot on {M}\'s team. {P} had it this week and left it exactly the way it was.','Lost|{M}\'s faith in {P}. No need to return it.','For trade|{P}, straight from {M}\'s lineup. Will take a ham sandwich. Will take half.','Found|{P}, asleep in {M}\'s lineup. Please come and pick up.'],
+ neg:['Free|The {D}. {M} will pay you to haul it off.','Help wanted|{M} needs a defense. The {D} gave points back this week, so an empty lot would be an upgrade.','For sale|Screen door. Lets everything through. Comes with the {D}. Ask for {M}.','Warning|The {D} took points from {M} this week. If they come to your door, do not start them.'],
+ bench:['Found|The win {M} was looking for. It was on the bench the whole time.','For sale|One bench, very sturdy. {M} keeps all of the good players on it.','Services|Lineup help. {M} left a win on the bench this week, so the first hour is free.'],
+ close:['Lost|One win, by about an inch. {M} has checked the couch, the truck and the box score.','For sale|One tape measure. {O} needed it to beat {M} this week and is done with it.'],
+ rout:['Towing|{O} dragged {M} all over the county this week and is available for other jobs.','Yard sale|Everything {M} owns is already in the yard. {O} put it there.','For sale|One white flag. {M} could have used it by halftime against {O}.','Lost|{M}, somewhere way behind {O}. Don\'t bother looking.'],
+ low:['For sale|{M}\'s whole lineup. All offers considered, including no.','Food drive|For {M}, who couldn\'t put any points on the table this week. Canned goods also accepted.'],
+ hard:['Complaint|{M} had a great week, lost to {O} anyway and would like to speak with whoever makes the schedule.'],
+ cold:['For sale|One rabbit\'s foot. It hasn\'t done a thing for {M}, and it didn\'t work for the rabbit, either.','Directions needed|{M} has been looking for a win for a month and still won\'t stop and ask.'],
+ hot:['For rent|One high horse. {M} has been on it for weeks and has to get down eventually.','For sale|Hats, extra large. {M} keeps winning, and none of the old ones fit.','Notice|{M} is on a winning streak. Residents are advised not to ask how it\'s going.'],
+ solo:['For hire|{P}. Carried {M}\'s whole team this week and also moves furniture.','Carpool|{P} drove {M}\'s whole team this week, and nobody else chipped in for gas.'],
+ kick:['Statue proposed|Of {P}, a kicker, who was {M}\'s best player this week. It would be a small statue.'],
+ luck:['Found|One win, just lying in the road. {M} picked it up. It probably belonged to {O}.']};
 function crAdPool(y,w){
   const I=crIssue(y,w),{gs,rows,st,eff}=I,o=[],add=(k,m,d)=>o.push({k,m,d:{M:mlink(m),...d}}),lk=mlink,one=v=>String(+v.toFixed(1));
   for(const s of st){if(s.v===0&&s.pos!=='DEF')add('zero',s.m,{P:plink(s.p)});if(s.v<=-1&&s.pos==='DEF')add('neg',s.m,{D:plink(s.p).replace(' D/ST',' defense'),v:one(-s.v)})}
@@ -1346,15 +1480,15 @@ function crAdPool(y,w){
 function crAd(y,w){
   const key=y*100+w,live=crLive(y,w),men=t=>[...t.matchAll(/@(.+?)@/g)].map(x=>x[1]);
   const link=([h,t])=>({h,t:t.replace(/@(.+?)@/g,(_,m)=>mlink(m))});
-  if(!DB.ads){DB.ads={};const used=new Set(),last={},seen=[];
-    crIssues().filter(([a,b])=>!crLive(a,b)).forEach(([yy,ww],i)=>{const k=yy*100+ww,near=new Set(seen.slice(-3).flat());
+  if(!DB.ads){DB.ads={};const used={},last={},seen=[],heads=[];let prev;
+    crIssues().filter(([a,b])=>!crLive(a,b)).forEach(([yy,ww],i)=>{const k=yy*100+ww,near=new Set(seen.slice(-3).flat());heads.push(DB.ads[prev]?.h);prev=k;
       if(CRADS[k]){DB.ads[k]=link(CRADS[k]);seen.push(men(CRADS[k][1]));return}
-      const gen=()=>{const inn=new Set(DB.games.filter(g=>g.y===yy).flatMap(g=>[g.a,g.b])),c=ADGEN.map((a,j)=>({a,j})).filter(({a,j})=>!used.has(j)&&yy>=(a[2]||0)&&ww>=(a[3]||0)&&ww<=(a[4]||99)&&men(a[1]).every(m=>inn.has(m)&&!near.has(m)));
-        const r=({a,j})=>(j*37+i*11)%97-(a[3]?60:0);return c.sort((p,q)=>r(p)-r(q))[0]};
+      const gen=()=>{const inn=new Set(DB.games.filter(g=>g.y===yy).flatMap(g=>[g.a,g.b])),c=ADGEN.map((a,j)=>({a,j})).filter(({a,j})=>!(i-used[j]<120)&&yy>=(a[2]||0)&&ww>=(a[3]||0)&&ww<=(a[4]||99)&&men(a[1]).every(m=>inn.has(m)&&!near.has(m)));
+        const r=({a,j})=>(j*37+i*11)%97-(a[3]?60:0)+(used[j]!=null?500:0)+(heads.slice(-4).includes(a[0])?150:0);return c.sort((p,q)=>r(p)-r(q))[0]};
       const wk=()=>{const c=crAdPool(yy,ww).filter(x=>!near.has(x.m)).flatMap((x,n)=>ADWK[x.k].map((t,j)=>({...x,t,n,id:x.k+j}))),v=x=>(i-(last[x.id]??-150-(x.n*7+x.id.length*3+i)%40))+(i-(last[x.k]??-9)<3?-200:0);return c.sort((p,q)=>v(q)-v(p)||p.n-q.n)[0]};
-      let g=i%4===1?gen():null,x=g?null:wk();if(!g&&!x)g=gen();
-      if(g){used.add(g.j);seen.push(men(g.a[1]));DB.ads[k]=link(g.a)}
-      else if(x){last[x.id]=last[x.k]=i;seen.push([x.m]);const [h,t]=x.t.split('|');DB.ads[k]={h,t:t.replace(/\{(\w)\}/g,(_,c)=>x.d[c]).replace(/\ba (?=(8|11|18)(\.|\d\.))/g,'an ')}}})}
+      let g=i%4!==2?gen():null,x=g?null:wk();if(!g&&!x)g=gen();
+      if(g){used[g.j]=i;seen.push(men(g.a[1]));DB.ads[k]=link(g.a)}
+      else if(x){last[x.id]=last[x.k]=i;seen.push([x.m]);const [h,t]=x.t.split('|');DB.ads[k]={h,t:t.replace(/\{(\w)\}/g,(_,c)=>x.d[c])}}})}
   if(live)return link(CRADS[key]||ADGEN.filter(a=>!a[2]&&!a[3]&&!a[1].includes('@'))[(y*17+w)%30]);
   return DB.ads[key];
 }
