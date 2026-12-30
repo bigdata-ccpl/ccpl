@@ -153,6 +153,14 @@ a.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;fle
 .crlv{font-weight:600;color:var(--gold2);margin:0 0 10px}.crlv i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--loss);margin-right:8px}
 .crgif{max-width:420px;margin:12px 0 4px}.crgif iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:var(--line)}.crgif a{font-size:13px;color:var(--mute)}
 .cred{font:600 clamp(20px,3.4vw,30px)/1.2 'Playfair Display',Georgia,serif;color:var(--gold2);margin:0;padding:10px 0;border-bottom:1px solid #6b5c3e}#crholi:empty{display:none}
+.plates,.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,148px),1fr));gap:22px 16px;margin-top:4px}.gifts{gap:26px 16px}
+.hol1{text-align:center}.paper .hol1 p{margin:10px 0 0;font-size:14px;line-height:1.4;color:var(--mute);text-wrap:balance}
+.paper .plate,.paper .gift{display:flex;align-items:center;justify-content:center;color:#111;text-decoration:none!important;transition:transform .15s}.plate:hover,.gift:hover{transform:translateY(-3px)}
+.plate span,.gift span{display:flex;flex-direction:column;align-items:center;gap:5px}.plate b,.gift b{font:700 20px/1.1 Bitter,serif}.plate i,.gift i{font-style:normal;font-weight:600;font-size:14px;line-height:1.2;color:#3a2f1c;text-wrap:balance}
+.plate{aspect-ratio:1;max-width:190px;margin:0 auto;padding:15%;border-radius:50%;background:radial-gradient(circle,#f6efe0 0 56%,#d8ccb2 58%,#efe6d3 61% 100%);box-shadow:inset 0 0 0 3px #bc9956,inset 0 0 0 6px #efe6d3,inset 0 0 0 7px #bc9956,0 6px 14px #0009}
+.gift{position:relative;max-width:190px;margin:26px auto 0;min-height:138px;padding:34px 12px 14px;background:linear-gradient(180deg,transparent 22px,#0005 22px 25px,transparent 25px),linear-gradient(90deg,transparent calc(50% - 11px),#d9bb7c calc(50% - 11px) calc(50% + 11px),transparent calc(50% + 11px)),var(--box,#8e2a26);border-radius:3px;box-shadow:0 6px 14px #0009}.hol1:nth-child(4n+2) .gift,.hol1:nth-child(4n+3) .gift{--box:#2f5d43}
+.gift::before,.gift::after{content:'';position:absolute;top:-22px;width:34px;height:20px;border:6px solid #d9bb7c;box-sizing:border-box}.gift::before{right:50%;border-radius:60% 40% 10% 60%;transform:rotate(12deg)}.gift::after{left:50%;border-radius:40% 60% 60% 10%;transform:rotate(-12deg)}
+.gift span{position:relative;width:100%;min-height:84px;justify-content:center;padding:10px 8px;background:#f6efe0;border-radius:4px;box-shadow:inset 0 0 0 1px #bc9956}
 .mast .ear.tag{font-weight:500;justify-content:center;font-style:italic}
 .lead h2{font:600 clamp(32px,5.4vw,58px)/1.08 'Playfair Display',Georgia,serif;margin:0 0 12px;text-wrap:balance}
 .lead p{font-size:18px;max-width:66ch;margin:0 0 10px}
@@ -1543,7 +1551,41 @@ function crHoliBody(y,w,T,live){
   ${by.length>1?`<p class="crg">Points from ${day==='Thanksgiving'?'Thanksgiving':'Christmas'} starters</p>${by.map(t=>crRow(`${mlink(t.m)} <span class="lo">${crN(t.n,'starter')}</span>`,f1(t.v))).join('')}${over&&by.at(-1).v<4?`<p style="margin-top:10px">${mlink(by.at(-1).m)} got ${f1(by.at(-1).v)} out of the whole day. ${h.k==='T'?crSay(y,w,0,['The mashed potatoes did more.','The kids\' table did more.','Somebody\'s aunt could have picked a better lineup.']):crSay(y,w,0,['The wrapping paper did more.','A fruitcake would have been more useful.'])}</p>`:''}`:''}
   ${none.length&&by.length>1?`<p style="margin-top:10px">${crAnd(none)} ${['had nobody playing and could enjoy dinner.','had nobody playing and could leave the phone in the other room.','had nobody playing and got to watch football for fun.'][y%3]}</p>`:''}${was?`<p style="margin-top:10px">${top&&best.v>top.v&&!live?`That's the best ${day} any CCPL starter has had. The old mark was ${f1(top.v)}, from ${plink(top.p)} for ${mlink(top.m)} in ${top.y}.`:was}</p>`:''}`;
 }
-const crHoliSec=(y,w,T,live)=>{const h=crHoliday(y,w),b=h&&crHoliBody(y,w,T,live);return b?crSec(h.n==='Thanksgiving'?'Thanksgiving in the CCPL':'Christmas in the CCPL',b,1):''};
+// What everybody brought to Thanksgiving, or got for Christmas: [manager, item, why], written by hand and true as of that week.
+const CHTABLE={
+ 202612:[
+  ["Kyle","The turkey","Kyle is 10-2 and the center of the table, which usually goes badly for the turkey."],
+  ["Cody","The deviled eggs","They're always great early, and they're always gone before the real meal starts."],
+  ["Braden","The pie that's still in the oven","Braden is 8-4 and smells wonderful, and has never once been ready in time for a final."],
+  ["Corbin","The gravy","Jahmyr Gibbs scored 45.70 on Thanksgiving and covered up everything else on Corbin's plate."],
+  ["Quincy","The canned cranberry sauce","It still has the can lines on it and nobody respects it, but it's 8-4 and it shows up every year."],
+  ["Cameron","The sweet potato casserole","Cam has the second-most points in the league, and it's still 7-5 under all those marshmallows."],
+  ["Pete","The leftovers","They were fantastic last year, but now the defending champ is 6-6 and getting reheated."],
+  ["Scott A","Whatever's in the slow cooker","Scotty set it in August and hasn't looked at it since, and it came out 5-7."],
+  ["Ryan","The stuffing","Ryan is 5-7 and mostly there to take up space."],
+  ["Jake","The burned rolls","Jake scored 120.81, lost by 0.80 and left more than enough on the bench to win."],
+  ["Miles","The store-bought pie","Miles has picked up 64 players this season and still showed up with 49.81 points."],
+  ["Kendal","The paper plates","Kendal has lost five straight and has been asked not to cook."],
+  ["Phillip","The bag of ice","At 3-9, Phillip gets the one job nobody can mess up, and somebody should still check the bag."],
+  ["Zach O","The lima beans","Zach O has the fewest points in the league, and Scotty still lost to that by 23.53."]],
+ 202616:[
+  ["Cameron","A winning lottery ticket","Cam went 7-7, snuck in as the 7 seed and is somehow one win from a third title."],
+  ["Braden","A GPS","Braden finally found the championship game after four wrong turns in the semifinals."],
+  ["Pete","A framed photo of the trophy","Pete lost to Cam by 36.06 and has to give the real one back."],
+  ["Scott A","Jumper cables","Scotty's lineup died at 63.33, and Derrick Henry's 0.40 wasn't going to start it."],
+  ["Cody","A calendar with no December","Cody went 11-3, took the top seed and was done after one playoff game."],
+  ["Corbin","A ladder that's one rung short","Corbin had the 2 seed and lost to a 7-7 team by 4.71."],
+  ["Kyle","Monopoly money","Kyle led the league with 1,531.79 points, and they didn't buy a thing."],
+  ["Quincy","Socks","This was Quincy's 12th trip to the playoffs, and socks are what you get for losing the first game."],
+  ["Ryan","A tape measure","Ryan had the best Christmas Day in the league and still came up 0.43 short."],
+  ["Zach O","A gold toilet seat","Zach O scored the fewest points in the league and is one toilet bowl win from the first pick."],
+  ["Miles","A plunger","Miles beat Jake by 34.96 and gets to fight Zach O for that toilet seat."],
+  ["Jake","An empty advent calendar","Jake has lost six straight, so there's been nothing behind any of the doors."],
+  ["Phillip","A puzzle with missing pieces","Phillip put together 56.97 in the toilet bowl and got knocked out of that, too."],
+  ["Kendal","A rearview mirror","Kendal hasn't won since week 7, and that's the only place left to see it."]]};
+// Thanksgiving is served on plates and Christmas comes in presents, one per manager.
+const crTable=(y,w)=>{const a=CHTABLE[y*100+w],t=a&&crHoliday(y,w).k==='T';return a?crSec(t?'What everybody brought to Thanksgiving':'What everybody got for Christmas',`<div class="${t?'plates':'gifts'}">${a.map(([m,i,x])=>`<div class="hol1"><a href="#manager-${slug(m)}" class="${t?'plate':'gift'}"><span><b>${esc(m)}</b><i>${i}</i></span></a><p>${x.replace(/\b\d+-\d+\b/g,'<span style="white-space:nowrap">$&</span>')}</p></div>`).join('')}</div>`,1):''};
+const crHoliSec=(y,w,T,live)=>{const h=crHoliday(y,w),b=h&&crHoliBody(y,w,T,live);return (b?crSec(h.n==='Thanksgiving'?'Thanksgiving in the CCPL':'Christmas in the CCPL',b,1):'')+crTable(y,w)};
 const crBoxes=(y,w)=>DB.tw.filter(e=>e.y===y&&e.w===w).map(e=>({m:e.m,st:e.st.map((p,i)=>({p,v:e.spt[i]||0})).filter(s=>s.p!=='0'&&DB.P[s.p]),bench:e.bench.map(([p,v])=>({p,v:v||0}))}));
 // Corbin's holiday stories. They take the holiday issue unless that week has real news.
 const CHOLI={T:[
