@@ -1493,6 +1493,8 @@ function crAd(y,w){
   return DB.ads[key];
 }
 const crAds=(y,w)=>{const a=crAd(y,w);return a?crSec('Classifieds',`<p><b>${a.h}.</b> ${a.t}</p>`):''};
+// Cody's additions to the win milestones in For the record. Kyle's pizza sets up the correction in the week 9 classifieds.
+const CRMILE={'202608Kyle':' He ordered a half pineapple pizza to celebrate.'};
 function chronicle(y,w){
   const iss=crAll();if(!iss.length)return notFound();if(y==null)[y,w]=crLatest();
   const at=iss.findIndex(i=>i[0]===y&&i[1]===w);if(at<0)return notFound();
@@ -1530,7 +1532,7 @@ function chronicle(y,w){
   if(wtf&&!wtfAt)luck.push(`<p>${mlink('Cody')} scored ${f1(wtf.pf)} and lost to ${mlink(wtf.op)} by ${f1(wtf.g.mg)}.</p>${crGif(y,w,'',CODYGIF)}`);
   const note=[];
   for(const r of rows.filter(r=>r.won)){const old=DB.games.filter(g=>!g.live&&(g.y<y||g.y===y&&g.w<w)&&[g.a,g.b].includes(r.m)&&[g.a,g.b].includes(r.op)).sort((a,b)=>b.y-a.y||b.w-a.w);let n=0;for(const g of old){if(((g.a===r.op)?g.pa-g.pb:g.pb-g.pa)<=0)break;n++}if(n>=4)note.push(`<p>${mlink(r.m)} had lost ${n} straight to ${mlink(r.op)} before this week. ${note.length?`${mlink(r.op)} will be asking for a recount.`:`It had to end sometime, and ${mlink(r.op)} would have picked later.`}</p>`);
-    if(r.g.t==='Regular Season'){const c=DB.games.filter(g=>g.t==='Regular Season'&&!g.live&&(g.y<y||g.y===y&&g.w<=w)&&(g.a===r.m?g.pa>g.pb:g.b===r.m&&g.pb>g.pa)).length;if(c%25===0)note.push(`<p>${mlink(r.m)} now has ${c} regular season wins since 2011.</p>`)}}
+    if(r.g.t==='Regular Season'){const c=DB.games.filter(g=>g.t==='Regular Season'&&!g.live&&(g.y<y||g.y===y&&g.w<=w)&&(g.a===r.m?g.pa>g.pb:g.b===r.m&&g.pb>g.pa)).length;if(c%25===0)note.push(`<p>${mlink(r.m)} now has ${c} regular season wins since 2011.${CRMILE[y*100+w+r.m]||''}</p>`)}}
   const line=eff.length?eff.slice(0,3).filter(e=>e.left>0).map(e=>crRow(mlink(e.m),f1(e.left),`Scored ${f1(e.pts)} of a possible ${f1(e.mx)}`)).join('')+(()=>{const b=eff[eff.length-1];return `<p style="margin-top:10px">${b.left<.05?`${mlink(b.m)} set a perfect lineup${b.r?.won===false&&!b.r.g.tie?' and lost anyway':''}.${b.bn<25?' '+crSay(y,w,0,[`The whole bench scored ${f1(b.bn)}, so it wasn't a hard decision.`,`That's easier when your whole bench scores ${f1(b.bn)}.`,`It helps to have a bench that scores ${f1(b.bn)}, because nobody back there is worth starting.`]):''}`:`Best manager of a lineup: ${mlink(b.m)}, who left only ${f1(b.left)} behind${b.r?.won===false&&!b.r.g.tie?' and lost anyway':''}.`}</p>`})():'';
   const GR=[['Championship','Championship'],['Semi-Finals','Semifinals'],['Playoffs','Quarterfinals'],['Regular Season',''],['Consolation','Consolation'],['Toilet Bowl','Toilet bowl']];
   const scores=GR.map(([t,l])=>{const a=gs.filter(g=>g.t===t);return a.length?(l?`<p class="crg">${l}</p>`:'')+a.sort((x,z)=>z.pw-x.pw).map(g=>{const b=`<b>${tl(g.W,y)}${esc(g.W)}</b><b>${f1(g.pw)}</b><span class="lo">${tl(g.X,y)}${esc(g.X)}</span><span class="lo">${f1(g.px)}</span>`;return g.k?`<a class="crl" href="#game-${g.k}">${b}</a>`:`<div class="crl">${b}</div>`}).join(''):''}).join('');
