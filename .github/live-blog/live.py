@@ -174,14 +174,15 @@ def main():
   if not lid:
     o=next(iter(load('sleeper.json')['owners']));lid=next(l['league_id'] for l in get(f'v1/user/{o}/leagues/nfl/{y}') if l['name']=='Carroll County Premier League')
   tm={int(k):v['m'] for k,v in L['seasons'][str(y)]['teams'].items()};gs=matchups(L,y,w);key=f'{y}-{w}'
-  near=lambda G:any(state(g)=='on' or state(g)=='pre' and g['start_time']/1000-time.time()<4500 for g in G)
+  near=lambda G,s=4*3600:any(state(g)=='on' or state(g)=='pre' and g['start_time']/1000-time.time()<s for g in G)
+  # GitHub starts scheduled jobs late and skips some, so a job settles in up to four hours early and looks around every five minutes until it gets close.
   J,sha=read()
   if sha is None: sha=write(J,None)
-  if not near(get(f'scores/nfl/regular/{y}/{w}')): return print('No game on or starting within 75 minutes')
+  if not near(get(f'scores/nfl/regular/{y}/{w}')): return print('No game on or starting within four hours')
   W=J.setdefault(key,{'posts':[]});st=W.get('st') or {};last=st.get('at',0)
   # Notes from hours ago would turn into a pile of late posts, so start over.
   if time.time()-last>5400: st={}
-  miss=0;idle=0
+  miss=0;idle=0;D={'games':[]}
   while time.time()-t0<LIMIT:
     try:
       D=fetch(y,w,lid);posts,st=tick(st,D,P,tm,gs);now=dt.datetime.now(dt.timezone.utc);miss=0
@@ -203,5 +204,5 @@ def main():
     except Exception as e:
       miss+=1;print('retry',type(e).__name__,e,flush=True)
       if miss>=20: raise
-    time.sleep(EVERY)
+    time.sleep(EVERY if miss or near(D['games'],2700) else 300)
 if __name__=='__main__': main()
