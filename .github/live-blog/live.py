@@ -1,4 +1,4 @@
-"""Automatic live blog posts. Checks Sleeper every 45 seconds while an NFL game is on and quits when nothing is close to starting.
+"""Automatic live blog posts. Checks Sleeper every 45 seconds from half an hour before kickoff until the games end, and quits when nothing is close to starting.
 Every post comes from the box score: nothing is guessed, a play has to hold up on a second look, and nobody is called a winner."""
 import base64,datetime as dt,json,os,time,urllib.error,urllib.request
 from zoneinfo import ZoneInfo
@@ -31,23 +31,57 @@ def matchups(L,y,w):
     if g[1]==w: gs.append({'a':g[3],'b':g[4],'t':g[2],'hs':g[8] if len(g)>8 and g[8] else None})
   return gs
 
-def fetch(y,w,lid): return {'games':get(f'scores/nfl/regular/{y}/{w}'),'mu':get(f'v1/league/{lid}/matchups/{w}'),'stats':get(f'v1/stats/nfl/regular/{y}/{w}')}
+def fetch(y,w,lid): return {'games':get(f'scores/nfl/regular/{y}/{w}'),'mu':get(f'v1/league/{lid}/matchups/{w}'),'stats':get(f'v1/stats/nfl/regular/{y}/{w}'),'tx':get(f'v1/league/{lid}/transactions/{w}')}
 
 def standing(g,pts):
   """One line on the matchup, or on both teams being level."""
   a,b=sorted((g['a'],g['b']),key=lambda m:-pts[m]);x,z=pts[a],pts[b]
   return f"{nm(a)} and {nm(b)} are tied at {x:.2f}." if x==z else f"{nm(a)} leads {nm(b)} {x:.2f} to {z:.2f}."
 
+def moves(st,D,P,tm,inn,by,first,name):
+  """Lineup changes and pickups by teams that are still playing. A lineup has to look the same twice before it counts."""
+  out=[]
+  for t in sorted((t for t in D.get('tx') or [] if t.get('status')=='complete'),key=lambda t:t.get('status_updated') or t['created']):
+    i=str(t['transaction_id'])
+    if i in st['tx']: continue
+    st['tx'].append(i)
+    if first: continue
+    for r in t.get('roster_ids') or []:
+      m=tm.get(r);a=[name(p) for p,x in (t.get('adds') or {}).items() if x==r and p in P];d=[name(p) for p,x in (t.get('drops') or {}).items() if x==r and p in P]
+      if m not in inn or not(a or d): continue
+      if t['type']=='trade': out.append(f"Trade: {nm(m)} gets {join(a) if a else 'nobody'}.")
+      else: out.append(f"{nm(m)} "+' and '.join(([f'added {join(a)}'] if a else [])+([f'dropped {join(d)}'] if d else []))+'.')
+  for m in inn:
+    now=sorted(p for p in by[m].get('starters') or [] if p in P);L=st['line'].setdefault(m,{'s':now,'n':now})
+    if now!=L['s'] and now==L['n']:
+      a=[name(p) for p in now if p not in L['s']];d=[name(p) for p in L['s'] if p not in now]
+      out.append(f"Lineup change: {nm(m)} "+(f"is starting {join(a)} instead of {join(d)}." if a and d else f'is starting {join(a)}.' if a else f'took {join(d)} out of the lineup.'));L['s']=now
+    L['n']=now
+  return out
+
+def pregame(st,D,own,P,name,first):
+  """One post when a group of games is half an hour away: who has somebody in it."""
+  t=time.time();new=[g for g in D['games'] if state(g)=='pre' and 0<g['start_time']/1000-t<=1830 and str(g['game_id']) not in st['soon']]
+  if not new: return []
+  st['soon']+=[str(g['game_id']) for g in new]
+  teams={x for g in new for x in (g['metadata']['away_team'],g['metadata']['home_team'])};at=dt.datetime.fromtimestamp(min(g['start_time'] for g in new)/1000,ET).strftime('%I:%M').lstrip('0')
+  byM={}
+  for p,o in own.items():
+    if o[1] and p in P and P[p][2] in teams: byM.setdefault(o[0],[]).append(name(p))
+  what=f"{new[0]['metadata']['away_team']} at {new[0]['metadata']['home_team']} starts at {at}." if len(new)==1 else f'{len(new)} games start around {at}.'
+  return [what+' '+(' '.join(f"{nm(m)} has {join(a)}." for m,a in byM.items()) if byM else 'Nobody who is still playing for anything has a starter in '+('it.' if len(new)==1 else 'them.'))]
+
 def tick(st,D,P,tm,gs):
   """Compare the box scores with the last look. Returns the new posts and the new state. The first look only takes notes."""
-  first='seen' not in st;st=json.loads(json.dumps(st)) if not first else {'seen':{},'wait':{},'lead':{},'game':{}}
+  first='seen' not in st;st=json.loads(json.dumps(st)) if not first else {'seen':{},'wait':{},'lead':{},'game':{},'tx':[],'line':{},'soon':[]}
+  for k,v in (('tx',[]),('line',{}),('soon',[])): st.setdefault(k,v)
   by={tm[m['roster_id']]:m for m in D['mu'] if m['roster_id'] in tm};inn=[m for g in gs for m in (g['a'],g['b']) if m in by]
   gm={m:g for g in gs for m in (g['a'],g['b'])}
   pts={m:round(sum(by[m].get('starters_points') or []),2)+next((g['hs']['hs'] for g in gs if g['hs'] and g['hs'].get('m')==m),0) for m in inn}
   own={p:(m,p in (by[m].get('starters') or [])) for m in inn for p in (by[m].get('players') or [])}
   val=lambda p:(by[own[p][0]].get('players_points') or {}).get(p,0) or 0
   name=lambda p:P[p][0] if p in P else p
-  posts=[];lines=[];touched=[]
+  posts=pregame(st,D,own,P,name,first)+moves(st,D,P,tm,inn,by,first,name);lines=[];touched=[]
   # Plays. A new one waits for a second look, so a flag or a stat fix never makes it in.
   for p,(m,on) in own.items():
     if p not in P: continue
@@ -99,7 +133,7 @@ def tick(st,D,P,tm,gs):
     if first or was==s or was is None: continue
     t=(m['away_team'],m['home_team']);who=[(p,o[0]) for p,o in own.items() if o[1] and p in P and P[p][2] in t]
     if not who: continue
-    if s=='on' and was=='pre': start+=who
+    if s=='on' and was=='pre' and i not in st['soon']: start+=who
     if s=='half' and busy<=2: posts.append(f"Halftime: {score(m)}. "+'; '.join(f"{name(p)} has {val(p):.2f} for {nm(o)}" for p,o in who)+'.')
     if s=='done': posts.append(f"That's the end of {m['away_team']} at {m['home_team']}: {score(m)}. "+'; '.join(f"{name(p)} finishes with {val(p):.2f} for {nm(o)}" for p,o in who)+'.')
   if start:
@@ -140,10 +174,10 @@ def main():
   if not lid:
     o=next(iter(load('sleeper.json')['owners']));lid=next(l['league_id'] for l in get(f'v1/user/{o}/leagues/nfl/{y}') if l['name']=='Carroll County Premier League')
   tm={int(k):v['m'] for k,v in L['seasons'][str(y)]['teams'].items()};gs=matchups(L,y,w);key=f'{y}-{w}'
-  near=lambda G:any(state(g)=='on' or state(g)=='pre' and g['start_time']/1000-time.time()<2400 for g in G)
+  near=lambda G:any(state(g)=='on' or state(g)=='pre' and g['start_time']/1000-time.time()<4500 for g in G)
   J,sha=read()
   if sha is None: sha=write(J,None)
-  if not near(get(f'scores/nfl/regular/{y}/{w}')): return print('No game on or about to start')
+  if not near(get(f'scores/nfl/regular/{y}/{w}')): return print('No game on or starting within 75 minutes')
   W=J.setdefault(key,{'posts':[]});st=W.get('st') or {};last=st.get('at',0)
   # Notes from hours ago would turn into a pile of late posts, so start over.
   if time.time()-last>5400: st={}
@@ -151,7 +185,7 @@ def main():
   while time.time()-t0<LIMIT:
     try:
       D=fetch(y,w,lid);posts,st=tick(st,D,P,tm,gs);now=dt.datetime.now(dt.timezone.utc);miss=0
-      started=[g['start_time'] for g in D['games'] if g['start_time']/1000<=time.time()]
+      started=[g['start_time'] for g in D['games'] if g['start_time']/1000<=time.time()+2100]
       day=dt.datetime.fromtimestamp(max(started)/1000,ET).strftime('%Y-%m-%d') if started else None
       for p in posts:
         print(now.strftime('%H:%M:%S'),p,flush=True)
