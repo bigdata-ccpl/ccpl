@@ -152,7 +152,7 @@ a.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;fle
 .mast h1{font:600 clamp(34px,8vw,84px)/1 'Playfair Display',Georgia,serif;color:var(--ink);margin:0;padding:14px 0 16px;border-block:1px solid #6b5c3e}
 .lvb{margin:0 0 16px;padding:16px 18px;font-size:17px}.lvb h3{margin:0 0 6px}.lvb .vs small{margin-top:4px}.lvb .vs small b{color:var(--ink)}.lvb .vs>small b{font:inherit;font-weight:600}.lvb .vs i{color:var(--win);font-style:normal;font-weight:600}.lvn{margin:0 0 14px}.lvn p{margin:0 0 8px}.lvn h4{margin:2px 0 8px;font-size:20px;line-height:1.25}.lvb>h2{margin:18px 0 0}.lvn small{display:block;color:var(--mute);font-size:14px;font-weight:600}.lvo{margin:0 0 14px}.lvo summary{cursor:pointer;color:var(--acc);font-weight:600;margin-bottom:10px;min-height:32px}
 .crlv{font-weight:600;color:var(--gold2);margin:0 0 10px}.crlv i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--loss);margin-right:8px}
-.crgif{max-width:420px;margin:12px 0 4px}.crgif iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:var(--line)}.crgif a{font-size:13px;color:var(--mute)}
+.crgif{max-width:420px;margin:12px 0 4px}.crgif img{display:block;width:100%;border-radius:8px;background:var(--line)}.crgif iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:var(--line)}.crgif a{font-size:13px;color:var(--mute)}
 .cred{font:600 clamp(20px,3.4vw,30px)/1.2 'Playfair Display',Georgia,serif;color:var(--gold2);margin:0;padding:10px 0;border-bottom:1px solid #6b5c3e}#crholi:empty{display:none}
 .plates,.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,148px),1fr));gap:22px 16px;margin-top:4px}.gifts{gap:26px 16px}
 .hol1{text-align:center}.paper .hol1 p{margin:10px 0 0;font-size:14px;line-height:1.4;color:var(--mute);text-wrap:balance}
@@ -838,7 +838,7 @@ function artBox(a){
     return `<div class="vs">${t==='Regular Season'?'':`<small class="t">${esc(TL(t))}</small>`}${row(a,hi)}${row(b,!hi||a.pts===b.pts)}<small>${shut?'When this live blog closed':done?'Final':p==null?'In progress':over?'Everybody is done. Not official until the week closes':`Live projection ${f1(a.proj)} to ${f1(b.proj)}. ${esc(a.m)}: ${oPct(p)} to win`}</small>${a.sl&&b.sl&&!over?`<small><b>${esc(a.m)}:</b> ${who(a.sl)}</small><small><b>${esc(b.m)}:</b> ${who(b.sl)}</small>`:''}</div>`};
   const nx=lv?.next,nick=t=>esc(pname(t).split(' ').pop()),when=nx&&!lv.playing?` Next kickoff: ${nick(nx.metadata.away_team)}-${nick(nx.metadata.home_team)}, ${lvTime(new Date(nx.start_time))}.`:'';
   const begun=done||artBegun(y,w),news=lvNews(y,w,true,a.es);
-  return `<p class="crlv">${shut?'This live blog is closed':done?'Final scores':`<i></i>${begun?'Live':'Live at kickoff'}. ${lv?`Updated ${lvTime(lv.at)}.`:`Scores from ${lvTime(new Date(L.asOf))}.`}${when}`}</p>${gs.map(card).join('')}${news?`<h3>The latest</h3>${news}`:''}${begun&&!done&&!shut?`<p class="note" style="margin:0">Live projections average ${pjNames(y,w)} wherever each one lists the player, and they move with the games. They assume each team starts its best available lineup.${a.ed?'':' Everything below, projected scores included, was written before kickoff.'}</p>`:''}`;
+  return `<p class="crlv">${shut?'This live blog is closed':done?'Final scores':`<i></i>${begun?'Live':'Live at kickoff'}. ${lv?`Updated ${lvTime(lv.at)}.`:`Scores from ${lvTime(new Date(L.asOf))}.`}${when}`}</p>${gs.map(card).join('')}${news?`<div class="lvnews" data-n="${esc(a.id+(a.es||LNEWS?.[y+'-'+w]||[]).map(n=>n.at+n.text.length).join())}"><h3>The latest</h3>${news}</div>`:''}${begun&&!done&&!shut?`<p class="note" style="margin:0">Live projections average ${pjNames(y,w)} wherever each one lists the player, and they move with the games. They assume each team starts its best available lineup.${a.ed?'':' Everything below, projected scores included, was written before kickoff.'}</p>`:''}`;
 }
 let liveLv=null,liveNews=0,liveBusy=false;
 function liveText(t){
@@ -864,7 +864,7 @@ async function liveTick(){
       const j=await fetch('/league.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null);if(j&&String(j.live)!==String(L.live)&&'archive-'+a.id===curRoute())return location.reload()}
     if('archive-'+a.id!==curRoute())return;
     const el=document.querySelector('.arch');if(!el&&!a.ed)return;
-    const put=(el,html)=>{if(el&&el.dataset.h!==html){const o=el.querySelector('details[open]');el.innerHTML=html;el.dataset.h=html;if(o)el.querySelector('details')?.setAttribute('open','')}};
+    const put=(el,html)=>{if(el&&el.dataset.h!==html){const o=el.querySelector('details[open]'),was=el.querySelector('.lvnews');el.innerHTML=html;el.dataset.h=html;const nw=el.querySelector('.lvnews');if(was&&nw&&was.dataset.n===nw.dataset.n)nw.replaceWith(was);else if(o)el.querySelector('details')?.setAttribute('open','')}};
     if(el)put(el,archText(a));if(box)put(document.querySelector('#artlive'),artBox(a));
     const h=document.querySelector('h1');if(h&&h.textContent!==a.title){h.textContent=a.title;document.title=a.title+' | CCPL'}
     const d=document.querySelector('.artdate');if(d)d.textContent=artKind(a)+' · '+a.date;
@@ -2625,11 +2625,13 @@ function lvNewsLoad(){
     for(const k in j){const ps=au?.[k]?.posts||(LNEWS?.[k]||[]).filter(n=>n.auto);j[k]=[...j[k],...ps].sort((a,b)=>b.at.localeCompare(a.at))}
     LNEWS=j;edBuild()}).catch(()=>{})}
 const lvTime=d=>d.toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'long',hour:'numeric',minute:'2-digit'});
+// A post's gif: [GIPHY id, what it shows, where it is from, width/height]. Plain pictures instead of GIPHY's player, so a score changing on the page doesn't start them over.
+const lvGif=g=>g?`<div class="crgif"><img src="https://media.giphy.com/media/${esc(g[0])}/giphy.webp" alt="${esc(g[1])}" loading="lazy" style="aspect-ratio:${esc(g[3]||'16/9')}"><a href="https://giphy.com/gifs/${esc(g[0])}" target="_blank" rel="noopener">${esc(g[2])}, via GIPHY</a></div>`:'';
 function lvNews(y,w,onArt,es){
   const a=es||LNEWS?.[y+'-'+w];if(!a?.length)return '';
   // The ten newest posts and the details that go with the current headline stay open, and the rest fold up.
   const hd=a.find(n=>n.title),top=a.filter((n,i)=>i<10||n===hd),old=a.filter(n=>!top.includes(n));
-  const one=n=>`<div class="lvn"><small>${lvTime(new Date(n.at))}</small>${n.title&&!(onArt&&n===hd)?`<h4>${esc(n.title)}</h4>`:''}${n.text.split(/\n+/).map(t=>{const m=n.title&&t.match(/^([A-Z][^.:!?,"]{1,39}): (.+)$/);return `<p>${m?`<b>${linkNames(esc(m[1]))}:</b> ${linkNames(esc(m[2]))}`:linkNames(esc(t))}</p>`}).join('')}</div>`;
+  const one=n=>`<div class="lvn"><small>${lvTime(new Date(n.at))}</small>${n.title&&!(onArt&&n===hd)?`<h4>${esc(n.title)}</h4>`:''}${n.text.split(/\n+/).map(t=>{const m=n.title&&t.match(/^([A-Z][^.:!?,"]{1,39}): (.+)$/);return `<p>${m?`<b>${linkNames(esc(m[1]))}:</b> ${linkNames(esc(m[2]))}`:linkNames(esc(t))}</p>`}).join('')}${lvGif(n.gif)}</div>`;
   return top.map(one).join('')+(old.length?`<details class="lvo"><summary>Earlier updates (${old.length})</summary>${old.map(one).join('')}</details>`:'');
 }
 function crLiveBody(y,w,lv){

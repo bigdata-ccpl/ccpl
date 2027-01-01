@@ -14,6 +14,9 @@ SAY={'pass_td':('threw a touchdown','threw {n} touchdowns'),'rush_td':('ran in a
  'pass_int':('threw an interception','threw {n} interceptions'),'fum_lost':('lost a fumble','lost {n} fumbles'),'fgm':('made a field goal','made {n} field goals'),
  'def_td':('scored a touchdown','scored {n} touchdowns'),'def_st_td':('scored on special teams',)*2,'st_td':('scored on a return',)*2,'int':('got an interception','got {n} interceptions'),'safe':('got a safety',)*2}
 MARKS={'pass_yd':(300,'passing'),'rush_yd':(100,'rushing'),'rec_yd':(100,'receiving')}
+# A few reaction GIFs, each used once a week: touchdowns left on a bench and matchups that change hands.
+GIFS={'bench':[['q8C0Ljmy4F6Ss','Homer Simpson backing slowly into a hedge','The Simpsons','200/150'],['WRQBXSCnEFJIuxktnw','A confused woman surrounded by math formulas','Math lady meme','200/128'],['BO6BfA7TZBipy','Andy Dwyer insisting on not crying, while crying','Parks and Recreation','200/216']],
+ 'lead':[['6nWhy3ulBL7GSCvKw6','Pikachu looking shocked','Surprised Pikachu','200/174'],['GHl7ywzbuT8KQ','Jordan Peele sweating a lot','Key and Peele','200/124'],['i8rIOxZ1kO2l7ybjdt','Sal Vulcano wiping sweat off and saying phew','Sal Vulcano','200/200']]}
 TDS=('pass_td','rush_td','rec_td','def_td','def_st_td','st_td')
 
 def get(u): return json.load(urllib.request.urlopen(urllib.request.Request('https://api.sleeper.app/'+u,headers={'User-Agent':'live-blog'}),timeout=30))
@@ -71,7 +74,7 @@ def pregame(st,D,own,P,name,first):
   what=f"{new[0]['metadata']['away_team']} at {new[0]['metadata']['home_team']} starts at {at}." if len(new)==1 else f'{len(new)} games start around {at}.'
   return [what+' '+(' '.join(f"{nm(m)} has {join(a)}." for m,a in byM.items()) if byM else 'Nobody who is still playing for anything has a starter in '+('it.' if len(new)==1 else 'them.'))]
 
-def tick(st,D,P,tm,gs):
+def tick(st,D,P,tm,gs,used):
   """Compare the box scores with the last look. Returns the new posts and the new state. The first look only takes notes."""
   first='seen' not in st;st=json.loads(json.dumps(st)) if not first else {'seen':{},'wait':{},'lead':{},'game':{},'tx':[],'line':{},'soon':[]}
   for k,v in (('tx',[]),('line',{}),('soon',[])): st.setdefault(k,v)
@@ -110,6 +113,7 @@ def tick(st,D,P,tm,gs):
     if did:
       if on: lines.append((m,f"{name(p)} {join(did)} for {nm(m)} and is up to {val(p):.2f}."));touched.append(m)
       else: lines.append((m,f"{name(p)} {join(did)} on {nm(m)}'s bench."))
+  kind={}
   # Lead changes, held for a second look too.
   moved=[]
   for g in gs:
@@ -123,7 +127,9 @@ def tick(st,D,P,tm,gs):
     if not mine and not mv: continue
     o=g['b'] if mv and mv[1]==g['a'] else g['a']
     end=(f"{nm(mv[1])} {'is on the board first' if mv[2] else 'takes the lead'} against {nm(o)}, {pts[mv[1]]:.2f} to {pts[o]:.2f}." if mv else standing(g,pts) if any(m in touched for m in (g['a'],g['b'])) else '')
-    posts.append(' '.join(mine+[end]).strip())
+    t=' '.join(mine+[end]).strip();posts.append(t)
+    if mv and not mv[2]: kind[t]='lead'
+    elif any("'s bench." in x for x in mine): kind[t]='bench'
   # Games that start, reach halftime or end, as long as somebody in the league has a starter in them.
   start=[];busy=sum(1 for g in D['games'] if state(g)=='on')
   for g in D['games']:
@@ -140,7 +146,12 @@ def tick(st,D,P,tm,gs):
     byM={}
     for p,o in start: byM.setdefault(o,[]).append(name(p))
     posts.insert(0,'Kickoff. '+' '.join(f"{nm(o)} has {join(a)} going." for o,a in byM.items()))
-  return posts,st
+  out=[]
+  for t in posts:
+    g=next((g for g in GIFS.get(kind.get(t),[]) if g[0] not in used),None)
+    if g: used.append(g[0])
+    out.append((t,g))
+  return out,st
 
 def score(m):
   a,b=sorted(((m.get('away_score') or 0,m['away_team']),(m.get('home_score') or 0,m['home_team'])),reverse=True);return f'{a[1]} {a[0]}, {b[1]} {b[0]}'
@@ -185,12 +196,12 @@ def main():
   miss=0;idle=0;D={'games':[]}
   while time.time()-t0<LIMIT:
     try:
-      D=fetch(y,w,lid);posts,st=tick(st,D,P,tm,gs);now=dt.datetime.now(dt.timezone.utc);miss=0
+      D=fetch(y,w,lid);posts,st=tick(st,D,P,tm,gs,W.setdefault('gifs',[]));now=dt.datetime.now(dt.timezone.utc);miss=0
       started=[g['start_time'] for g in D['games'] if g['start_time']/1000<=time.time()+2100]
       day=dt.datetime.fromtimestamp(max(started)/1000,ET).strftime('%Y-%m-%d') if started else None
-      for p in posts:
+      for p,gif in posts:
         print(now.strftime('%H:%M:%S'),p,flush=True)
-        if day: W['posts'].insert(0,{'at':now.strftime('%Y-%m-%dT%H:%M:%SZ'),'day':day,'auto':1,'text':p})
+        if day: W['posts'].insert(0,{'at':now.strftime('%Y-%m-%dT%H:%M:%SZ'),'day':day,'auto':1,'text':p,**({'gif':gif} if gif else {})})
       if posts or time.time()-last>900:
         last=st['at']=int(time.time());W['st']=st
         for k in J:
