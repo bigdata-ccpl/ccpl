@@ -2615,13 +2615,20 @@ function lvGames(y,w,lv){
     return {t:g.t,a,b,p,over:p!=null&&a.v<=0&&b.v<=0}});
 }
 // Short written updates, newest first, kept in latest.json by week so they never touch the article itself.
+// Posts about touchdowns, lead changes and final scores come from .github/live-blog, which watches the games and keeps them in auto.json on its own branch.
 let LNEWS=null;
-function lvNewsLoad(){return fetch('/latest.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j){LNEWS=j;edBuild()}}).catch(()=>{})}
+const LAUTO='https://raw.githubusercontent.com/bigdata-ccpl/ccpl/live-blog/auto.json';
+function lvNewsLoad(){
+  const g=(u,o)=>fetch(u,o).then(r=>r.ok?r.json():null).catch(()=>null),quick=new Promise(r=>setTimeout(r,1500,null));
+  return Promise.all([g('/latest.json?t='+Date.now(),{cache:'no-store'}),Promise.race([g(LAUTO,{cache:'no-cache'}),quick])]).then(([j,au])=>{
+    if(!j)return;
+    for(const k in j){const ps=au?.[k]?.posts||(LNEWS?.[k]||[]).filter(n=>n.auto);j[k]=[...j[k],...ps].sort((a,b)=>b.at.localeCompare(a.at))}
+    LNEWS=j;edBuild()}).catch(()=>{})}
 const lvTime=d=>d.toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'long',hour:'numeric',minute:'2-digit'});
 function lvNews(y,w,onArt,es){
   const a=es||LNEWS?.[y+'-'+w];if(!a?.length)return '';
-  // The newest update leads, then the details that go with the current headline, and the rest fold up.
-  const hd=a.find(n=>n.title),top=a.filter((n,i)=>!i||n===hd),old=a.filter(n=>!top.includes(n));
+  // The ten newest posts and the details that go with the current headline stay open, and the rest fold up.
+  const hd=a.find(n=>n.title),top=a.filter((n,i)=>i<10||n===hd),old=a.filter(n=>!top.includes(n));
   const one=n=>`<div class="lvn"><small>${lvTime(new Date(n.at))}</small>${n.title&&!(onArt&&n===hd)?`<h4>${esc(n.title)}</h4>`:''}${n.text.split(/\n+/).map(t=>{const m=n.title&&t.match(/^([A-Z][^.:!?,"]{1,39}): (.+)$/);return `<p>${m?`<b>${linkNames(esc(m[1]))}:</b> ${linkNames(esc(m[2]))}`:linkNames(esc(t))}</p>`}).join('')}</div>`;
   return top.map(one).join('')+(old.length?`<details class="lvo"><summary>Earlier updates (${old.length})</summary>${old.map(one).join('')}</details>`:'');
 }
