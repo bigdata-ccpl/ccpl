@@ -1182,7 +1182,7 @@ function rivalries(){
   <div class="wrap"><h2>Biggest all-time series</h2><p class="sub">Fourteen adults who can't let anything go. Every pair of managers ranked by games played and how even the series is, with extra weight for playoff meetings.</p><div class="scroll"><table class="stack"><thead><tr><th>Matchup</th><th class="n">Games</th><th class="n">Series</th><th class="n">Playoff games</th><th class="n">Avg margin</th></tr></thead><tbody>${riv.map(r=>`<tr><td>${mlink(r.a)} vs ${mlink(r.b)}${ref.split(',').includes(r.a+'|'+r.b)?' <span class="pill acc">Rivals</span>':''}</td><td class="n">${r.n}</td><td class="n">${r.wa}-${r.wb}</td><td class="n">${r.po}</td><td class="n">${f1(r.mg/r.n)}</td></tr>`).join('')}</tbody></table></div></div>`;
   return ri;
 }
-// The CCPL Chronicle: a front page for every completed week, written from the box scores. The week in progress gets an edition in progress, updated after each day of games.
+// The CCPL Chronicle: a front page for every completed week, written from the box scores. The week in progress gets an edition in progress, updated every 30 minutes.
 // Everything is as of that week, so an old issue never knows how its season ended.
 const crRoute=(y,w)=>`chronicle-${y}-${w}`;
 const crOrd=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
@@ -1200,13 +1200,15 @@ const CREARLY={202617:{lead:['One of these cousins is about to be unbearable',()
   more:[['Somebody has to win the toilet bowl',()=>`${mlink('Miles')} and ${mlink('Zach O')} went a combined 9-19, and they get one more game anyway. The winner picks a spot in next year's draft. The loser came in second in a toilet bowl and will have to explain that to people.`],
    ['The ditch is already taken',()=>`${mlink('Kendal')} finished last in the regular season and has cleanup duty on Highway 218, no matter what happens this week. The weather should be nice by the time anybody makes Kendal do it.`]]}};
 const CRHOLD=[];
-// The week in progress reads from the copy saved in chronicle.json after each day's games, so the Chronicle holds still while the live blog keeps up.
+// The week in progress reads from a copy of the numbers that is good for 30 minutes, so the Chronicle holds still while the live blog keeps up.
+const CRMINS=30;
 let CHRON=null;
-const crSaved=(y,w)=>CHRON?.[y+'-'+w];
-function crSavedLoad(){return fetch('/chronicle.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;for(const k in j)j[k].lv.at=new Date(j[k].lv.at);CHRON=j;if(DB?.games)DB.issues=DB.crall=DB.county=DB.dcorb=null}).catch(()=>{})}
-const crYet=(y,w)=>crLive(y,w)&&!!CREARLY[y*100+w]&&!Object.values(crSaved(y,w)?.lv.live[w]||{}).some(x=>x.pts>0);
+try{const c=JSON.parse(localStorage.getItem('ccpl-chronicle'));if(c?.key&&c.lv.live[c.lv.wk+1]){c.lv.at=new Date(c.lv.at);CHRON=c}}catch{}
+const crSaved=(y,w)=>CHRON?.key===y+'-'+w&&Date.now()-CHRON.lv.at<CRMINS*6e4+6e4?CHRON:null;
+const crPts=(y,w)=>DB.games.some(g=>g.y===y&&g.w===w&&g.pa+g.pb-(g.hs?.hs||0)>0);
+const crYet=(y,w)=>crLive(y,w)&&!!CREARLY[y*100+w]&&!crPts(y,w)&&!Object.values(crSaved(y,w)?.lv.live[w]||{}).some(x=>x.pts>0);
 const crLatest=()=>crAll().filter(([y,w])=>!CRHOLD.includes(y*100+w)).at(-1);
-function crIssues(){return DB.issues??=[...new Set(DB.games.filter(g=>!g.live||crLive(g.y,g.w)&&(CREARLY[g.y*100+g.w]||crSaved(g.y,g.w))).map(g=>g.y*100+g.w))].sort((a,b)=>a-b).map(k=>[Math.floor(k/100),k%100])}
+function crIssues(){return DB.issues??=[...new Set(DB.games.filter(g=>!g.live||crLive(g.y,g.w)&&(CREARLY[g.y*100+g.w]||g.pa+g.pb-(g.hs?.hs||0)>0)).map(g=>g.y*100+g.w))].sort((a,b)=>a-b).map(k=>[Math.floor(k/100),k%100])}
 function crRecords(y,w){const T={};for(const g of DB.games)if(g.y===y&&g.w<=w&&g.t==='Regular Season'&&!g.live)for(const [m,p,o] of [[g.a,g.pa,g.pb],[g.b,g.pb,g.pa]]){const r=T[m]??={m,w:0,l:0,t:0,pf:0};r.pf+=p;p>o?r.w++:p<o?r.l++:r.t++}return T}
 // Winning (+) or losing (-) streak within the season, over every game that was really played: playoffs, toilet bowl, and consolation through 2015.
 function crStreak(y,w,m){let n=0;for(const g of DB.games.filter(g=>g.y===y&&g.w<=w&&!g.live&&(g.a===m||g.b===m)).sort((a,b)=>b.w-a.w)){const d=(g.a===m?1:-1)*Math.sign(g.pa-g.pb);if(!d||n&&Math.sign(n)!==d)break;n+=d}return n}
@@ -2558,27 +2560,29 @@ function bigFact(y,w){
     })}
   const o=DB.bdf[y*100+w];return o?`<div class="story"><h4>${o.head}</h4><p>${o.text}</p></div>`:'';
 }
-// The edition in progress. An open page looks for a newer copy every ten minutes, and when someone comes back to it.
+// The edition in progress. It takes new numbers from Sleeper every 30 minutes, and when someone comes back to a page that old.
 // Nothing here treats an unfinished game as decided. Once the week is final the normal issue takes this one's place, on open pages too.
 let crTick=0,crWake=null;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)crWake?.()});
 async function crLiveRun(y,w){
-  const at=curRoute(),me=++crTick,on=()=>crTick===me&&curRoute()===at&&$('#crlive');let shown=null;
+  const at=curRoute(),me=++crTick,on=()=>crTick===me&&curRoute()===at&&$('#crlive'),age=()=>CHRON?.key===y+'-'+w?Date.now()-CHRON.lv.at:1/0;let first=true;
   for(;;){
-    const c=crSaved(y,w);
-    if(c&&+c.lv.at!==shown){
-      await Promise.all([crHoliLoad(y,w),pjLoad()].map(p=>Promise.resolve(p).catch(()=>{})));if(!on())return;
-      shown=+c.lv.at;$('#crlive').innerHTML=crLiveBody(y,w,{...c.lv,wire:crLiveWire(y,c.tx)})}
-    const since=Date.now();
-    do await new Promise(r=>{const t=setTimeout(r,6e5);crWake=()=>{if(Date.now()-since>=6e4){clearTimeout(t);r()}}});while(document.hidden&&on());
+    let fail=false;
+    if(age()>=CRMINS*6e4){
+      const c=await crCopy().catch(()=>null);if(!on())return;
+      if(c?.key===y+'-'+w&&c.lv.live[w]){CHRON=c;first=true;try{localStorage.setItem('ccpl-chronicle',JSON.stringify(c))}catch{}}else fail=true}
+    if(first&&crSaved(y,w)){
+      first=false;await Promise.all([crHoliLoad(y,w),pjLoad()].map(p=>Promise.resolve(p).catch(()=>{})));if(!on())return;
+      const c=CHRON;$('#crlive').innerHTML=crLiveBody(y,w,{...c.lv,wire:crLiveWire(y,c.tx)})}
+    const due=Date.now()+(fail?3e5:Math.max(1e3,CRMINS*6e4-age()));
+    do await new Promise(r=>{const t=setTimeout(r,Math.max(1e3,due-Date.now()));crWake=()=>{clearTimeout(t);r()}});while(on()&&(document.hidden||Date.now()<due));
     if(!on())return;
     // Has the site itself moved on? Then load the final issue.
-    const [n]=await Promise.all([fetch('/league.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null),crSavedLoad()]);if(!on())return;
+    const n=await fetch('/league.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null);if(!on())return;
     if(n&&String(n.live)!==String(L.live))return location.reload();
   }
 }
-// What chronicle.json holds for the week in progress. The save script runs this on the site itself, so both always agree on the numbers.
-async function crSave(){
+async function crCopy(){
   const lv=await oLoad();if(!lv)return null;const w=lv.wk+1,tx=await crWireTx(lv.y,w,lv.id);
   return {key:lv.y+'-'+w,lv:{y:lv.y,wk:lv.wk,sched:lv.sched,live:lv.live,mu:{[w]:lv.mu[w].map(({roster_id,starters,starters_points,players,players_points})=>({roster_id,starters,starters_points,players,players_points}))},playing:lv.playing,next:lv.next?.start_time||null,at:lv.at},
     tx:tx.filter(t=>t.status==='complete').map(({type,status,created,adds,roster_ids,draft_picks,waiver_budget,settings})=>({type,status,created,adds,roster_ids,draft_picks,waiver_budget,settings:settings&&{waiver_bid:settings.waiver_bid}}))};
@@ -2643,9 +2647,8 @@ function crLiveBody(y,w,lv){
   let od='';if(st&&!(rd===2&&main.every(o=>o.over))){const O=oNow(T,lv),[k,l]=rd<0?['po','Playoffs']:[['sf','Semifinal'],['f','Final']][rd]||['t',''];
     od=`<div class="crog"><span>Manager</span><span>${l}</span><span>Title</span>${T.ms.filter(m=>rd<0||O[m].t>0).sort((a,b)=>O[b].t-O[a].t||O[b].po-O[a].po).map(m=>`<span>${tlink(m,y)}</span><span>${l?oPct(O[m][k]):''}</span><b>${oPct(O[m].t)}</b>`).join('')}</div><p class="note" style="margin-top:10px"><a href="#odds">See the ${y} odds, week by week</a></p>`}
   const by={};for(const a of S.seasons.find(s=>s.year===y)?.adds||[])if(a[0]===w)(by[tm[a[1]]?.m]??=[]).push(`${plink(a[2])}${a[4]==='w'&&a[3]!=null?` <span class="pos">$${a[3]}</span>`:''}`);
-  const time=lvTime,day=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'long'});
-  const nxt=!lv?'':lv.playing?` Next update after ${day(lv.at)}'s games.`:lv.next?` Next update after ${day(lv.next)}'s games.`:' The final edition comes out when the week is official.';
-  return `<p class="crlv">${pre?'Preview edition. The scores go in after the first day of games.':`Edition in progress. Updated ${time(lv?.at||new Date(L.asOf))}.${nxt}`}</p><div class="lead"><h2>${lead[0]}</h2><p>${lead[1]}</p></div>
+  const time=lvTime,nxt=main.length&&main.every(o=>o.over)?' The final edition comes out when the week is official.':` It updates every ${CRMINS} minutes.`;
+  return `<p class="crlv">${pre?'Preview edition. The scores go in once the games start.':`Edition in progress. Updated ${time(lv?.at||new Date(L.asOf))}.${nxt}`}</p><div class="lead"><h2>${lead[0]}</h2><p>${lead[1]}</p></div>
   <div class="cols"><div>${crHoliSec(y,w,lt,true)}${crSec('Also this week',rest.slice(0,3).map(([h,t])=>`<div class="story"><h4>${h}</h4><p>${t}</p></div>`).join(''),1)}${crNewYear(y,w)}${crSec('Best starters so far',top,3)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),4)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),4)}${crAds(y,w)}${crSec('The wire',lv?.wire??Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join(''))}</div>
   <div>${crSec(pre?'This week\'s games':'Scores so far',scores,2)}${crSec('Odds so far',od,3)}</div></div>
   <p class="note" style="margin:16px 0 0">The star of the week, start/sit crimes, luck report and everything else that needs a final score will be here when the week is over.</p>`;
@@ -2981,7 +2984,7 @@ function fitTables(){for(const t of document.querySelectorAll('#app table:not(.w
 new MutationObserver(()=>{markSortable();fitTables()}).observe(document.body,{childList:true,subtree:true});addEventListener('resize',fitTables);
 
 (async()=>{
-  try{const nw=Promise.all([lvNewsLoad(),crSavedLoad()]);L=await getJSON('league.json','league history');S=await getJSON('sleeper.json','lineups');prep();let late=false;await Promise.race([nw,new Promise(r=>setTimeout(r,2000))]);if(!LNEWS||!CHRON)late=true;route();window.crSave=crSave;if(late)nw.then(()=>{if(/^$|^home|^archive-matchups-|^chronicle/.test(curRoute()))route()});loadLogos().catch(()=>{})}
+  try{const nw=lvNewsLoad();L=await getJSON('league.json','league history');S=await getJSON('sleeper.json','lineups');prep();let late=false;await Promise.race([nw,new Promise(r=>setTimeout(r,2000))]);if(!LNEWS)late=true;route();if(late)nw.then(()=>{if(LNEWS&&curRoute().startsWith('archive-matchups-'))route()});loadLogos().catch(()=>{})}
   catch(err){$('#app').innerHTML=`<div class="wrap"><h1>Couldn't load the league data</h1><p class="sub">${esc(err.message)}</p></div>`}
 })();
 }
