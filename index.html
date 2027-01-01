@@ -161,9 +161,7 @@ a.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;fle
 .plate{aspect-ratio:1;max-width:190px;margin:0 auto;padding:15%;border-radius:50%;background:radial-gradient(circle,#f6efe0 0 56%,#d8ccb2 58%,#efe6d3 61% 100%);box-shadow:inset 0 0 0 3px #bc9956,inset 0 0 0 6px #efe6d3,inset 0 0 0 7px #bc9956,0 6px 14px #0009}
 .gift{position:relative;max-width:190px;margin:26px auto 0;min-height:138px;padding:34px 12px 14px;background:linear-gradient(180deg,transparent 22px,#0005 22px 25px,transparent 25px),linear-gradient(90deg,transparent calc(50% - 11px),#d9bb7c calc(50% - 11px) calc(50% + 11px),transparent calc(50% + 11px)),var(--box,#8e2a26);border-radius:3px;box-shadow:0 6px 14px #0009}.hol1:nth-child(4n+2) .gift,.hol1:nth-child(4n+3) .gift{--box:#2f5d43}
 .gift::before,.gift::after{content:'';position:absolute;top:-22px;width:34px;height:20px;border:6px solid #d9bb7c;box-sizing:border-box}.gift::before{right:50%;border-radius:60% 40% 10% 60%;transform:rotate(12deg)}.gift::after{left:50%;border-radius:40% 60% 60% 10%;transform:rotate(-12deg)}
-.cals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,148px),1fr));gap:22px 16px;margin-top:4px}
-.paper .cal{display:flex;flex-direction:column;max-width:190px;min-height:138px;margin:0 auto;background:#f6efe0;color:#111;text-decoration:none!important;border-radius:6px;overflow:hidden;box-shadow:0 2px 0 #d8ccb2,0 4px 0 #bba877,0 9px 14px #0009;transition:transform .15s}.cal:hover{transform:translateY(-3px)}
-.cal small{padding:7px 4px 6px;background:#8e2a26;color:#f6efe0;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-bottom:2px solid #d9bb7c}.cal span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 10px}.cal b{font:700 20px/1.1 Bitter,serif}.cal i{font-style:normal;font-weight:600;font-size:14px;line-height:1.2;color:#3a2f1c;text-wrap:balance}
+.nye{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;margin:0}.nye dt{font:700 16px/1.5 Bitter,serif;color:var(--gold2);white-space:nowrap}.nye dd{margin:0}
 .gift span{position:relative;width:100%;min-height:84px;justify-content:center;padding:10px 8px;background:#f6efe0;border-radius:4px;box-shadow:inset 0 0 0 1px #bc9956}
 .mast .ear.tag{font-weight:500;justify-content:center;font-style:italic}
 .lead h2{font:600 clamp(32px,5.4vw,58px)/1.08 'Playfair Display',Georgia,serif;margin:0 0 12px;text-wrap:balance}
@@ -1529,27 +1527,24 @@ const crAds=(y,w)=>{const a=crAd(y,w);return a?crSec('Classifieds',`<p><b>${a.h}
 // Cody's additions to the win milestones in For the record. Kyle's pizza sets up the correction in the week 9 classifieds.
 const CRMILE={'202608Kyle':' He ordered a half pineapple pizza to celebrate.'};
 // The New Year's Edition, for the last issue of a season. It shows in the live issue and in the final one. Nothing in it may depend on who wins.
-const CRNY={202617:{n:"New Year's",res:[
-  ['Cody','Delete the spreadsheet',"Cody built it to find out how an 11-3 team loses by 1.64, and all it says is \"Scotty.\""],
-  ['Kyle','Score fewer points',"Kyle led the whole league in scoring and lost in the first round, so it can't hurt to try."],
-  ['Braden','Stay humble',"Braden has already planned the championship dinner, so this one isn't going to make it to midnight."],
-  ['Corbin','Get a second source',"Corbin heard from a guy that it's going great."],
-  ['Quincy','Finish something',"Quincy quit as commissioner in the middle of the season, so check back in March."],
-  ['Pete','Let the trophy go',"Somebody else gets it next, and Pete has been told that hiding it isn't a plan."],
-  ['Cameron','Win more than half',"Cam went 7-7 and made the final anyway, so there's no real reason to change."],
-  ['Scott A','Show up twice in a row',"Scotty won a playoff game and then scored 63.33 in the next one."],
-  ['Ryan','Let it go',"Ryan lost by 0.43 in the toilet bowl, is completely over it and can tell you where every hundredth went."],
-  ['Jake','Send fewer trade offers',"Jake is willing to give you this resolution for your first-round pick."],
-  ['Miles','Be nicer',"Miles tried this one last January and was done with it by lunch."],
-  ['Phillip','Be a sore loser',"Phillip went out in the first round of the toilet bowl and said thank you to everybody on the way out."],
-  ['Zach O','Play in a game that matters',"Zach O is in the toilet bowl final this week, so not yet."],
-  ['Kendal','Spend more time outside',"Kendal has ditch duty on Highway 218, so this one is already on the calendar."]],
- io:[['Saying "wait until next year"',"It's next year"],['Reading the rulebook','Arguing about the rulebook'],['Blaming the kicker','Blaming the commissioner'],['Checking the score at dinner','Checking it in the bathroom during dinner'],['Trusting a guy because he looked good in August','Doing it again, but with confidence']]}};
-function crNewYear(y,w){
-  const a=CRNY[y*100+w];if(!a)return '';
-  return crSec("New Year's resolutions",`<div class="cals">${a.res.map(([m,t,x])=>`<div class="hol1"><a href="#manager-${slug(m)}" class="cal"><small>January 1</small><span><b>${esc(m)}</b><i>${t}</i></span></a><p>${x.replace(/\b\d+-\d+\b/g,'<span style="white-space:nowrap">$&</span>')}</p></div>`).join('')}</div>`,3)
-    +crSec(`Out and in for ${y+1}`,a.io.map(([o,i])=>`<p><b>Out:</b> ${o}.<br><b>In:</b> ${i}.</p>`).join('').replace(/"\./g,'."'),3);
-}
+// Cody didn't like New Year's resolutions for everybody, so don't bring those back. @Name@ links a manager.
+const CRNY={202617:{n:"New Year's",party:[
+  ['6:00',"@Kendal@ arrives with no sleeves and a petition about kickers."],
+  ['6:30',"@Cody@ and @Ryan@ bring Pizza King. @Kyle@ brings Monical's. Nobody says anything, and it's already tense."],
+  ['7:00',"@Kyle@ also brought dessert. It's pineapple, and it's upside down. Two people put their coats back on."],
+  ['7:45',"@Jake@ offers somebody three meatballs and a second-round pick for their chair."],
+  ['8:15',"The game starts. @Braden@ begins assigning seats for the championship dinner."],
+  ['9:00',"@Quincy@ stands up to make a quick toast."],
+  ['9:40',"@Pete@ asks if the trophy could just stay where it is until spring."],
+  ['10:15',"@Corbin@ says something big is about to happen in Camden and won't say what."],
+  ['10:50',"@Ryan@ brings up the 0.43 points. Nobody asked."],
+  ['11:20',"@Miles@ and @Zach O@ are told to stop practicing for the toilet bowl, because there's a line."],
+  ['11:45',"@Phillip@ apologizes for something nobody noticed."],
+  ['11:58',"@Quincy@ finishes the toast."],
+  ['12:00',"The ball drops. So did everybody @Scott A@ started in the semifinal."],
+  ['12:01',"@Cameron@ asks the room which one looks better, 2026 or 2027."],
+  ['12:30',"@Kendal@ has to get going. There's a ditch in the morning."]]}};
+const crNewYear=(y,w)=>{const a=CRNY[y*100+w];return a?crSec("New Year's Eve at the league party",`<dl class="nye">${a.party.map(([t,x])=>`<dt>${t}</dt><dd>${x.replace(/@(.+?)@/g,(_,m)=>mlink(m))}</dd>`).join('')}</dl>`,3):''};
 function chronicle(y,w){
   const iss=crAll();if(!iss.length)return notFound();if(y==null)[y,w]=crLatest();
   const at=iss.findIndex(i=>i[0]===y&&i[1]===w);if(at<0)return notFound();
