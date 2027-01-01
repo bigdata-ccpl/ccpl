@@ -164,7 +164,7 @@ a.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;fle
 .nye{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;margin:0}.nye dt{font:700 16px/1.5 Bitter,serif;color:var(--gold2);white-space:nowrap}.nye dd{margin:0}
 .cals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,148px),1fr));gap:22px 16px;margin-top:4px}
 .paper .cal{display:flex;flex-direction:column;max-width:190px;min-height:138px;margin:0 auto;background:#f6efe0;color:#111;text-decoration:none!important;border-radius:6px;overflow:hidden;box-shadow:0 2px 0 #d8ccb2,0 4px 0 #bba877,0 9px 14px #0009;transition:transform .15s}.cal:hover{transform:translateY(-3px)}
-.cal small{padding:5px 4px;background:#8e2a26;color:#f6efe0;font:700 17px/1.2 Bitter,serif;letter-spacing:.1em;border-bottom:2px solid #d9bb7c}.cal span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 10px}.paper .cal{min-height:154px}.cal b{font-weight:400;font-size:1.3em;line-height:1.1}.cal i{font-style:normal;line-height:var(--lh,1.2);color:#2b2214;text-wrap:balance}
+.cal small{padding:5px 4px;background:#8e2a26;color:#f6efe0;font:700 17px/1.2 Bitter,serif;letter-spacing:.1em;border-bottom:2px solid #d9bb7c}.cal span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 10px}.paper .cal{min-height:154px}.cal b{align-self:stretch;margin:0 4px;padding:0 4px 1px;border-bottom:1px solid #9a8a68;text-align:right;font-weight:400;font-size:1.25em;line-height:1.15}.cal i{flex:1;display:flex;align-items:center;font-style:normal;line-height:var(--lh,1.2);color:#2b2214;text-wrap:balance}
 .gift span{position:relative;width:100%;min-height:84px;justify-content:center;padding:10px 8px;background:#f6efe0;border-radius:4px;box-shadow:inset 0 0 0 1px #bc9956}
 .mast .ear.tag{font-weight:500;justify-content:center;font-style:italic}
 .lead h2{font:600 clamp(32px,5.4vw,58px)/1.08 'Playfair Display',Georgia,serif;margin:0 0 12px;text-wrap:balance}
@@ -1572,7 +1572,7 @@ const crAds=(y,w)=>{const a=crAd(y,w);return a?crSec('Classifieds',`<p><b>${a.h}
 const CRMILE={'202608Kyle':' He ordered a half pineapple pizza to celebrate.'};
 // The New Year's Edition, for the last issue of a season. Cody picked each resolution. Nothing here may depend on who wins. [manager, resolution, joke]
 const CRNY={202617:{n:"New Year's",res:[
-  ['Braden','Plan his own boat trip',"The last one was his idea, and Miles took Tim."],
+  ['Braden','Plan my own boat trip',"The last one was his idea, and Miles took Tim."],
   ['Cameron','Wear the gold jacket less',"Patients keep asking him about listings."],
   ['Cody','Give Miles his keepers back',"Just kidding, he's found another loophole."],
   ['Corbin','Let the Comet break a story first',"It's only fair, they have a building."],
@@ -1581,10 +1581,10 @@ const CRNY={202617:{n:"New Year's",res:[
   ['Kyle','Read the rule book and stop putting people on probation',"He has plenty of time in his chair in the corner of the room."],
   ['Miles','Return Producer Tim',"Braden has been standing on the dock."],
   ['Pete','See other running backs',"He and McCaffrey have been together since 2017, and one of them is always hurt."],
-  ['Phillip','Give his draft assistant another try',"It wouldn't work at the draft once, and he panicked the whole time. He's ready to forgive it."],
+  ['Phillip','Give my draft assistant another try',"It wouldn't work at the draft once, and he panicked the whole time. He's ready to forgive it."],
   ['Quincy','Find a way for the championship to end in a tie',"He can't root for Braden, and he can't let Cam be the first to three titles."],
-  ['Ryan','Find that quarter he lost',"He used to flip it against the podcast's predictions, and the podcast hasn't had any real competition since."],
-  ['Scott A','Double his messages in the league chat',"It shouldn't take long. If it does, he can give Kimber his login."],
+  ['Ryan','Find that quarter I lost',"He used to flip it against the podcast's predictions, and the podcast hasn't had any real competition since."],
+  ['Scott A','Double my messages in the league chat',"It shouldn't take long. If it does, he can give Kimber his login."],
   ['Zach O',"Rename Chase 'n TDs","He traded Chase, and he never did catch the TDs."],
   ['Producer Tim','Move to Carroll County',"It's the only thing keeping him from owning a team and finally losing a game."],
   ['The CCPL','Say "Happy Draft Day" to Miles',"It doesn't have to be sincere."]]}};
@@ -1593,7 +1593,7 @@ const CRHAND={Braden:['Permanent Marker',16],Cameron:['Homemade Apple',14,1.55],
 function crNewYear(y,w){
   const a=CRNY[y*100+w];if(!a)return '';
   const fam=a.res.map(([m])=>'family='+CRHAND[m][0].replace(/ /g,'+')).join('&'),abc=[...new Set(a.res.map(([m,t])=>m+t).join(''))].sort().join('');
-  return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fam}&display=swap&text=${encodeURIComponent(abc).replace(/'/g,'%27')}">`+crSec("New Year's resolutions",`<div class="cals">${a.res.map(([m,t,x])=>`<div class="hol1"><a href="${crWho(m)}" class="cal"><small>${y+1}</small><span style="font-family:'${CRHAND[m][0]}',cursive;font-size:${CRHAND[m][1]}px;--lh:${CRHAND[m][2]||1.2}"><b>${esc(m)}</b><i>${t}</i></span></a><p>${x}</p></div>`).join('')}</div>`,3);
+  return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fam}&display=swap&text=${encodeURIComponent(abc).replace(/'/g,'%27')}">`+crSec("New Year's resolutions",`<div class="cals">${a.res.map(([m,t,x])=>`<div class="hol1"><a href="${crWho(m)}" class="cal"><small>${y+1}</small><span style="font-family:'${CRHAND[m][0]}',cursive;font-size:${CRHAND[m][1]}px;--lh:${CRHAND[m][2]||1.2}"><i>${t}</i><b>${esc(m)}</b></span></a><p>${x}</p></div>`).join('')}</div>`,3);
 }
 function chronicle(y,w){
   const iss=crAll();if(!iss.length)return notFound();if(y==null)[y,w]=crLatest();
