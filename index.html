@@ -866,10 +866,30 @@ function articlesPage(){
   const isR=a=>a.kind==='Rivalry spotlight',isP=a=>a.kind==='Poem',isW=a=>a.kind==='Preview'||a.kind==='Recap';
   return `<div class="wrap"><h1>Articles</h1><p class="sub">Everything the league has written about itself, which is a lot for people who can't set a lineup.</p>${crCta()}<h2>Weekly articles</h2>${weeks}<div class="grid">${rest.filter(isW).map(card).join('')}</div>${sec('Rivalry spotlights','Seven grudges, seven trophies and no adults in the room.',isR)}${sec('Draft-eve poems','Poetry, technically.',isP)}${sec('League history','Columns, notes, rulings and one very serious press release about a ditch.',a=>!isR(a)&&!isP(a)&&!isW(a))}</div>`;
 }
+// A party in the weekly article, between the live box and the article text. By article id. @Name@ links a manager.
+const ARTPARTY={'matchups-2026-17':["New Year's Eve at the league party",[
+  ['6:00',"@Kendal@ arrives with no sleeves and a petition about kickers."],
+  ['6:30',"@Cody@ and @Ryan@ bring Pizza King. @Kyle@ brings Monical's. Nobody says anything, and it's already tense."],
+  ['7:00',"@Kyle@ also brought dessert. It's pineapple, and it's upside down. Two people put their coats back on."],
+  ['7:45',"@Jake@ offers somebody three meatballs and a second-round pick for their chair."],
+  ['8:15',"The game starts. @Braden@ begins assigning seats for the championship dinner."],
+  ['8:40',"@Miles@ and @Producer Tim@ call in from a boat. It's mostly wind, which is still the nicest talk anybody has had with Miles all year."],
+  ['9:00',"@Quincy@ stands up to make a quick toast."],
+  ['9:40',"@Pete@ asks if the trophy could just stay where it is until spring."],
+  ['10:15',"@Corbin@ says something big is about to happen in Camden and won't say what."],
+  ['10:50',"@Ryan@ brings up the 0.43 points. Nobody asked."],
+  ['11:20',"@Zach O@ is told to stop practicing for the toilet bowl, because there's a line."],
+  ['11:30',"The boat calls back. Miles wants everybody to know it's already midnight somewhere."],
+  ['11:45',"@Phillip@ apologizes for something nobody noticed."],
+  ['11:58',"@Quincy@ finishes the toast."],
+  ['12:00',"The ball drops. So did everybody @Scott A@ started in the semifinal."],
+  ['12:01',"@Cameron@ asks the room which one looks better, 2026 or 2027."],
+  ['12:30',"@Kendal@ has to get going. There's a ditch in the morning."]]]};
+const artParty=a=>{const p=ARTPARTY[a.id];return p?`<div class="card fmt lvb" id="artparty"><h3>${p[0]}</h3><dl class="nye">${p[1].map(([t,x])=>`<dt>${t}</dt><dd>${x.replace(/@(.+?)@/g,(_,m)=>mlink(m))}</dd>`).join('')}</dl></div>`:''};
 function archive(id){const a=ARCH.find(x=>x.id===id);if(!a)return notFound();
   const [ay,aw]=artWeek(a),lb=artLive(a)||aw&&a.kind!=='Recap'&&artMain(ay,aw)===a&&!DB.games.some(g=>g.y>ay||g.y===ay&&g.w>aw);
   if(a.kind==='Live'||artLive(a))setTimeout(liveTick);
-  return `<div class="wrap"><div class="controls" style="margin-top:16px"><a class="pill" href="#articles">◀ All articles</a></div><p class="sub artdate" style="margin:12px 0 0;color:var(--acc);font-weight:600">${esc(artKind(a))} · ${esc(a.date)}</p><h1>${esc(a.title)}</h1>${a.pair?(()=>{const [x,y]=a.pair.split('|');let wx=0,wy=0;for(const g of DB.games){if(g.live||![g.a,g.b].includes(x)||![g.a,g.b].includes(y))continue;const px=g.a===x?g.pa:g.pb,py=g.a===x?g.pb:g.pa;px>py?wx++:py>px&&wy++}return `<p class="note">Live all-time series, every completed game: ${esc(x)} ${wx}, ${esc(y)} ${wy}.</p>`})():''}${lb?`<div class="card fmt lvb" id="artlive">${artBox(a)}</div>`:''}<div class="card arch${a.kind==='Poem'?' poem':archIsFmt(a)?' fmt':''}">${archText(a)}</div></div>`}
+  return `<div class="wrap"><div class="controls" style="margin-top:16px"><a class="pill" href="#articles">◀ All articles</a></div><p class="sub artdate" style="margin:12px 0 0;color:var(--acc);font-weight:600">${esc(artKind(a))} · ${esc(a.date)}</p><h1>${esc(a.title)}</h1>${a.pair?(()=>{const [x,y]=a.pair.split('|');let wx=0,wy=0;for(const g of DB.games){if(g.live||![g.a,g.b].includes(x)||![g.a,g.b].includes(y))continue;const px=g.a===x?g.pa:g.pb,py=g.a===x?g.pb:g.pa;px>py?wx++:py>px&&wy++}return `<p class="note">Live all-time series, every completed game: ${esc(x)} ${wx}, ${esc(y)} ${wy}.</p>`})():''}${lb?`<div class="card fmt lvb" id="artlive">${artBox(a)}</div>`:''}${artParty(a)}<div class="card arch${a.kind==='Poem'?' poem':archIsFmt(a)?' fmt':''}">${archText(a)}</div></div>`}
 const FACTS=[
 ['Only in the CCPL',[
  ['14-0','The perfect season that wasn\'t','Cody\'s Big Data went 14-0 in 2025, won a playoff game to make it 15 straight and then lost to Kendal. It\'s the only unbeaten regular season in league history, and there\'s no trophy for it, because he has checked.','season-2025'],
@@ -1526,25 +1546,8 @@ function crAd(y,w){
 const crAds=(y,w)=>{const a=crAd(y,w);return a?crSec('Classifieds',`<p><b>${a.h}.</b> ${a.t}</p>`):''};
 // Cody's additions to the win milestones in For the record. Kyle's pizza sets up the correction in the week 9 classifieds.
 const CRMILE={'202608Kyle':' He ordered a half pineapple pizza to celebrate.'};
-// The New Year's Edition, for the last issue of a season. It shows in the live issue and in the final one. Nothing in it may depend on who wins.
-// Cody didn't like New Year's resolutions for everybody, so don't bring those back. @Name@ links a manager.
-const CRNY={202617:{n:"New Year's",party:[
-  ['6:00',"@Kendal@ arrives with no sleeves and a petition about kickers."],
-  ['6:30',"@Cody@ and @Ryan@ bring Pizza King. @Kyle@ brings Monical's. Nobody says anything, and it's already tense."],
-  ['7:00',"@Kyle@ also brought dessert. It's pineapple, and it's upside down. Two people put their coats back on."],
-  ['7:45',"@Jake@ offers somebody three meatballs and a second-round pick for their chair."],
-  ['8:15',"The game starts. @Braden@ begins assigning seats for the championship dinner."],
-  ['9:00',"@Quincy@ stands up to make a quick toast."],
-  ['9:40',"@Pete@ asks if the trophy could just stay where it is until spring."],
-  ['10:15',"@Corbin@ says something big is about to happen in Camden and won't say what."],
-  ['10:50',"@Ryan@ brings up the 0.43 points. Nobody asked."],
-  ['11:20',"@Miles@ and @Zach O@ are told to stop practicing for the toilet bowl, because there's a line."],
-  ['11:45',"@Phillip@ apologizes for something nobody noticed."],
-  ['11:58',"@Quincy@ finishes the toast."],
-  ['12:00',"The ball drops. So did everybody @Scott A@ started in the semifinal."],
-  ['12:01',"@Cameron@ asks the room which one looks better, 2026 or 2027."],
-  ['12:30',"@Kendal@ has to get going. There's a ditch in the morning."]]}};
-const crNewYear=(y,w)=>{const a=CRNY[y*100+w];return a?crSec("New Year's Eve at the league party",`<dl class="nye">${a.party.map(([t,x])=>`<dt>${t}</dt><dd>${x.replace(/@(.+?)@/g,(_,m)=>mlink(m))}</dd>`).join('')}</dl>`,3):''};
+// Issues with a named edition that isn't Thanksgiving or Christmas. Cody is picking New Year's resolutions for this one; they go back in the Chronicle when the picks are in.
+const CRNY={202617:{n:"New Year's"}};
 function chronicle(y,w){
   const iss=crAll();if(!iss.length)return notFound();if(y==null)[y,w]=crLatest();
   const at=iss.findIndex(i=>i[0]===y&&i[1]===w);if(at<0)return notFound();
@@ -1591,7 +1594,7 @@ function chronicle(y,w){
   const tr=S0?.trades?tradeRows(S0).filter(t=>t.w===w).map(t=>`<p><b>Trade.</b> ${t.sd.map(x=>`${mlink(x.m)} got ${[...x.ps.map(p=>plink(p.pid)),...x.pk.map(p=>`a ${p.sy} round ${p.rd} pick`),...(x.faab?[`$${x.faab} in waiver money`]:[])].join(', ')||'nothing listed'}`).join('. ')}.</p>`).join(''):'';
   const wire=tr+Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join('');
   return shell(`<div class="lead"><h2>${lead.head}</h2><p>${lead.deck}${more(lead.g)}</p>${crGif(y,w,lead.ty)}${wtfAt&&wtfIn(lead)||''}</div>
-  <div class="cols"><div>${hol?`<div id="crholi" style="--o:1">${crHoliSec(y,w,crBoxes(y,w))}</div>`:''}${crSec('Also this week',stories.slice(1).map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}${more(s.g)}</p>${crGif(y,w,s.ty)}${wtfAt&&wtfIn(s)||''}</div>`).join(''),1)}${crNewYear(y,w)}${crSec(po?'Playoff star':'Star of the week',star&&star+crGif(y,w,'star'),2)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),3)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),3)}${crAds(y,w)}${crChat(y,w)}${crSec('Start/sit crimes',cr)}${crSec('Points left on the bench',line)}${crSec('Player notebook',perf.join('')+(dud?crGif(y,w,'dud'):''))}<div id="crstat"></div>${crSec('Luck report',luck.join(''))}${crSec('For the record',note.join(''))}${crSec('The wire',wire)}</div>
+  <div class="cols"><div>${hol?`<div id="crholi" style="--o:1">${crHoliSec(y,w,crBoxes(y,w))}</div>`:''}${crSec('Also this week',stories.slice(1).map(s=>`<div class="story"><h4>${s.head}</h4><p>${s.deck}${more(s.g)}</p>${crGif(y,w,s.ty)}${wtfAt&&wtfIn(s)||''}</div>`).join(''),1)}${crSec(po?'Playoff star':'Star of the week',star&&star+crGif(y,w,'star'),2)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),3)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),3)}${crAds(y,w)}${crChat(y,w)}${crSec('Start/sit crimes',cr)}${crSec('Points left on the bench',line)}${crSec('Player notebook',perf.join('')+(dud?crGif(y,w,'dud'):''))}<div id="crstat"></div>${crSec('Luck report',luck.join(''))}${crSec('For the record',note.join(''))}${crSec('The wire',wire)}</div>
   <div>${crSec(po?'Playoff manager of the week':'Manager of the week',face,3)}${crSec('By the numbers',tape&&tape+(rows[0].m==='Ryan'?crGif(y,w,'',RYANGIF):''),4)}${crSec('Scores',scores,3)}<div id="crodds"></div>${crSec('Streaks',streaks)}${crSec('Best starter at each position',best)}${crSec(`Standings after week ${w}`,table)}</div></div>
   ${eff.length?'':`<p class="note" style="margin:16px 0 0">ESPN kept only the starters before 2018, so this issue has no bench or lineup stories.</p>`}`);
 }
@@ -2593,7 +2596,7 @@ function crLiveBody(y,w,lv){
   const by={};for(const a of S.seasons.find(s=>s.year===y)?.adds||[])if(a[0]===w)(by[tm[a[1]]?.m]??=[]).push(`${plink(a[2])}${a[4]==='w'&&a[3]!=null?` <span class="pos">$${a[3]}</span>`:''}`);
   const time=d=>d.toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'long',hour:'numeric',minute:'2-digit'});
   return `<p class="crlv"><i></i>${pre?'Preview edition. This page goes live when the first game kicks off. ':'Live edition. '}${pre&&!lv?'':lv?`Updated ${time(lv.at)}`:`Scores from ${time(new Date(L.asOf))}`}</p><div class="lead"><h2>${lead[0]}</h2><p>${lead[1]}</p></div>
-  <div class="cols"><div>${crSec('The latest',lvNews(y,w),1)}${crHoliSec(y,w,lt,true)}${crSec('Also this week',rest.slice(0,3).map(([h,t])=>`<div class="story"><h4>${h}</h4><p>${t}</p></div>`).join(''),1)}${crNewYear(y,w)}${crSec('Best starters so far',top,3)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),4)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),4)}${crAds(y,w)}${crSec('The wire',lv?.wire??Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join(''))}</div>
+  <div class="cols"><div>${crSec('The latest',lvNews(y,w),1)}${crHoliSec(y,w,lt,true)}${crSec('Also this week',rest.slice(0,3).map(([h,t])=>`<div class="story"><h4>${h}</h4><p>${t}</p></div>`).join(''),1)}${crSec('Best starters so far',top,3)}${crSec('Corbin\'s Insider Corner',countyReport(y,w),4)}${crSec('Big Data\'s Fact of the Week',bigFact(y,w),4)}${crAds(y,w)}${crSec('The wire',lv?.wire??Object.entries(by).map(([m,a])=>`<p><b>${mlink(m)}</b> added ${a.join(', ')}.</p>`).join(''))}</div>
   <div>${crSec(pre?'This week\'s games':'Scores right now',scores,2)}${crSec('Odds right now',od,3)}</div></div>
   <p class="note" style="margin:16px 0 0">The star of the week, start/sit crimes, luck report and everything else that needs a final score will be here when the week is over.</p>`;
 }
