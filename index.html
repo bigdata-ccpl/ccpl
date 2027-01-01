@@ -164,7 +164,7 @@ a.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;fle
 .nye{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;margin:0}.nye dt{font:700 16px/1.5 Bitter,serif;color:var(--gold2);white-space:nowrap}.nye dd{margin:0}
 .cals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,148px),1fr));gap:22px 16px;margin-top:4px}
 .paper .cal{display:flex;flex-direction:column;max-width:190px;min-height:138px;margin:0 auto;background:#f6efe0;color:#111;text-decoration:none!important;border-radius:6px;overflow:hidden;box-shadow:0 2px 0 #d8ccb2,0 4px 0 #bba877,0 9px 14px #0009;transition:transform .15s}.cal:hover{transform:translateY(-3px)}
-.cal small{padding:5px 4px;background:#8e2a26;color:#f6efe0;font:700 17px/1.2 Bitter,serif;letter-spacing:.1em;border-bottom:2px solid #d9bb7c}.cal span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 10px}.paper .cal{min-height:154px}.cal [style*=Dafoe]{word-spacing:.22em}.cal b{align-self:stretch;margin:0 4px;padding:0 4px 1px;border-bottom:1px solid #9a8a68;text-align:right;font-weight:400;font-size:1.25em;line-height:1.15}.cal i{flex:1;display:flex;align-items:center;font-style:normal;line-height:var(--lh,1.2);color:#2b2214;text-wrap:balance}
+.cal small{padding:5px 4px;background:#8e2a26;color:#f6efe0;font:700 17px/1.2 Bitter,serif;letter-spacing:.1em;border-bottom:2px solid #d9bb7c}.cal span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 10px}.paper .cal{min-height:154px}.cal [style*=Dafoe]{word-spacing:.22em}.cal [style*=Playfair],.cal [style*=Playfair] b{font-weight:600}.cal b{align-self:stretch;margin:0 4px;padding:0 4px 1px;border-bottom:1px solid #9a8a68;text-align:right;font-weight:400;font-size:1.25em;line-height:1.15}.cal i{flex:1;display:flex;align-items:center;font-style:normal;line-height:var(--lh,1.2);color:#2b2214;text-wrap:balance}
 .gift span{position:relative;width:100%;min-height:84px;justify-content:center;padding:10px 8px;background:#f6efe0;border-radius:4px;box-shadow:inset 0 0 0 1px #bc9956}
 .mast .ear.tag{font-weight:500;justify-content:center;font-style:italic}
 .lead h2{font:600 clamp(32px,5.4vw,58px)/1.08 'Playfair Display',Georgia,serif;margin:0 0 12px;text-wrap:balance}
@@ -1573,7 +1573,7 @@ const CRMILE={'202608Kyle':' He ordered a half pineapple pizza to celebrate.'};
 // The New Year's Edition, for the last issue of a season. Cody picked each resolution. Nothing here may depend on who wins. [manager, resolution, joke]
 const CRNY={202617:{n:"New Year's",res:[
   ['Braden','Plan my own boat trip',"The last one was his idea, and Miles took Tim."],
-  ['Cameron','Wear the gold jacket less',"Patients keep asking him about listings."],
+  ['Cameron','Wear the gold jacket less',"Patients keep asking him about the Lions Club."],
   ['Cody','Give Miles his keepers back',"Just kidding, he's found another loophole."],
   ['Corbin','Let the Comet break a story first',"It's only fair, they have a building."],
   ['Jake','Stop trading with Miles',"It's not a challenge anymore."],
@@ -1588,11 +1588,11 @@ const CRNY={202617:{n:"New Year's",res:[
   ['Zach O',"Rename Chase 'n TDs","He traded Chase, and he never did catch the TDs."],
   ['Producer Tim','Move to Carroll County',"It's the only thing keeping him from owning a team and finally losing a game."],
   ['The CCPL','Say "Happy Draft Day" to Miles',"It doesn't have to be sincere."]]}};
-// Each manager's handwriting: [Google font, size in px, line height if the letters are tall]. The link asks for only the letters these pages use, so all 14 stay small.
-const CRHAND={Braden:['Permanent Marker',16],Cameron:['Homemade Apple',14,1.55],Cody:['Architects Daughter',16],Corbin:['Special Elite',16],Jake:['Rock Salt',12.5,1.6],Kendal:['Gochi Hand',19],Kyle:['Covered By Your Grace',19],Miles:['Mr Dafoe',21],Pete:['Patrick Hand',18],Phillip:['Dancing Script',19],Quincy:['Parisienne',19],Ryan:['Indie Flower',18],'Scott A':['Shadows Into Light',18],'Zach O':['Stardos Stencil',16],'Producer Tim':['Bangers',19],'The CCPL':['Pirata One',19]};
+// Each manager's handwriting: [Google font, size in px, line height if the letters are tall]. The link asks for only the letters these pages use, so they all stay small. The CCPL's is the one in the site's header, which every page already loads.
+const CRHAND={Braden:['Permanent Marker',16],Cameron:['Homemade Apple',14,1.55],Cody:['Architects Daughter',16],Corbin:['Special Elite',16],Jake:['Rock Salt',12.5,1.6],Kendal:['Gochi Hand',19],Kyle:['Covered By Your Grace',19],Miles:['Mr Dafoe',21],Pete:['Patrick Hand',18],Phillip:['Dancing Script',19],Quincy:['Parisienne',19],Ryan:['Indie Flower',18],'Scott A':['Shadows Into Light',18],'Zach O':['Stardos Stencil',16],'Producer Tim':['Bangers',19],'The CCPL':['Playfair Display',17]};
 function crNewYear(y,w){
   const a=CRNY[y*100+w];if(!a)return '';
-  const fam=a.res.map(([m])=>'family='+CRHAND[m][0].replace(/ /g,'+')).join('&'),abc=[...new Set(a.res.map(([m,t])=>m+t).join(''))].sort().join('');
+  const fam=a.res.filter(([m])=>m!=='The CCPL').map(([m])=>'family='+CRHAND[m][0].replace(/ /g,'+')).join('&'),abc=[...new Set(a.res.map(([m,t])=>m+t).join(''))].sort().join('');
   return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fam}&display=swap&text=${encodeURIComponent(abc).replace(/'/g,'%27')}">`+crSec("New Year's resolutions",`<div class="cals">${a.res.map(([m,t,x])=>`<div class="hol1"><a href="${crWho(m)}" class="cal"><small>${y+1}</small><span style="font-family:'${CRHAND[m][0]}',cursive;font-size:${CRHAND[m][1]}px;--lh:${CRHAND[m][2]||1.2}"><i>${t}</i><b>${esc(m)}</b></span></a><p>${x}</p></div>`).join('')}</div>`,3);
 }
 function chronicle(y,w){
