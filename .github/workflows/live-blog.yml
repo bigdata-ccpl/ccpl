@@ -1,0 +1,25 @@
+# Watches the NFL games that are on and posts to the live blog when a league starter scores, a matchup changes hands or a game ends.
+# Posts go to auto.json on the live-blog branch, so nothing on main is touched and the site doesn't rebuild for every touchdown.
+name: Live blog
+on:
+  schedule:
+    # Week 17 of 2026 only, through Monday night. live.py checks the week too.
+    - cron: '12,42 * 1-5 1 *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/live-blog/**', '.github/workflows/live-blog.yml']
+permissions:
+  contents: write
+# One watcher at a time. The next one waits and takes over when the first hits its time limit.
+concurrency:
+  group: live-blog
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/live-blog/live.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
