@@ -854,7 +854,7 @@ async function liveTick(){
   const a=ARCH.find(x=>'archive-'+x.id===curRoute()),box=a&&artLive(a);if(!a||!box&&a.kind!=='Live'||document.hidden||liveBusy)return;
   liveBusy=true;
   try{
-    const rest=liveLv?(liveLv.playing||liveLv.next?.start_time<Date.now()?5e4:59e4):0;
+    const rest=liveLv?(liveLv.playing||liveLv.next?.start_time<Date.now()+18e5?5e4:59e4):0;
     if(!liveLv||Date.now()-liveLv.at>=rest){const [lv]=await Promise.all([oLoad().catch(()=>null),lvNewsLoad()]);if(lv)liveLv=lv}
     if(box&&!artLive(a)&&'archive-'+a.id===curRoute()){const y=scrollY;route();return scrollTo(0,y)}
     if(Date.now()-liveNews>3e5){liveNews=Date.now();
@@ -2887,7 +2887,7 @@ function lvApply(lv){
   L.asOf=lv.at.toISOString();
 }
 // The home page follows Sleeper too: every minute while an NFL game is on, every ten minutes between games.
-async function lvFresh(){const c=OLV&&await OLV,rest=c?(c.playing||c.next?.start_time<Date.now()?5e4:59e4):0;if(c&&Date.now()-c.at>=rest||OLV&&!c)OLV=null;return oddsLive()}
+async function lvFresh(){const c=OLV&&await OLV,rest=c?(c.playing||c.next?.start_time<Date.now()+18e5?5e4:59e4):0;if(c&&Date.now()-c.at>=rest||OLV&&!c)OLV=null;return oddsLive()}
 // Box scores and the season page for the week in progress follow along too. The season page is left alone once somebody is using it.
 let pgUsed='';document.addEventListener('click',()=>{pgUsed=curRoute()});
 async function pageLive(){
