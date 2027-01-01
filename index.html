@@ -1585,13 +1585,15 @@ const CRNY={202617:{n:"New Year's",res:[
   ['Quincy','Find a way for the championship to end in a tie',"He can't root for Braden, and he can't let Cam be the first to three titles."],
   ['Ryan','Find that quarter he lost',"He used to flip it against the podcast's predictions, and the podcast hasn't had any real competition since."],
   ['Scott A','Double his messages in the league chat',"It shouldn't take long. If it does, he can give Kimber his login."],
-  ['Zach O',"Rename Chase 'n TDs","He traded Chase, and he never did catch the TDs."]]}};
+  ['Zach O',"Rename Chase 'n TDs","He traded Chase, and he never did catch the TDs."],
+  ['Producer Tim','Move to Carroll County',"It's the only thing keeping him from owning a team and finally losing a game."],
+  ['The CCPL','Say "Happy Draft Day" to Miles',"It doesn't have to be sincere."]]}};
 // Each manager's handwriting: [Google font, size in px, line height if the letters are tall]. The link asks for only the letters these pages use, so all 14 stay small.
-const CRHAND={Braden:['Permanent Marker',16],Cameron:['Homemade Apple',14,1.55],Cody:['Architects Daughter',16],Corbin:['Special Elite',16],Jake:['Rock Salt',12.5,1.6],Kendal:['Gochi Hand',19],Kyle:['Covered By Your Grace',19],Miles:['Creepster',19],Pete:['Patrick Hand',18],Phillip:['Dancing Script',19],Quincy:['Parisienne',19],Ryan:['Indie Flower',18],'Scott A':['Shadows Into Light',18],'Zach O':['Stardos Stencil',16]};
+const CRHAND={Braden:['Permanent Marker',16],Cameron:['Homemade Apple',14,1.55],Cody:['Architects Daughter',16],Corbin:['Special Elite',16],Jake:['Rock Salt',12.5,1.6],Kendal:['Gochi Hand',19],Kyle:['Covered By Your Grace',19],Miles:['Creepster',19],Pete:['Patrick Hand',18],Phillip:['Dancing Script',19],Quincy:['Parisienne',19],Ryan:['Indie Flower',18],'Scott A':['Shadows Into Light',18],'Zach O':['Stardos Stencil',16],'Producer Tim':['Bangers',19],'The CCPL':['Pirata One',19]};
 function crNewYear(y,w){
   const a=CRNY[y*100+w];if(!a)return '';
   const fam=a.res.map(([m])=>'family='+CRHAND[m][0].replace(/ /g,'+')).join('&'),abc=[...new Set(a.res.map(([m,t])=>m+t).join(''))].sort().join('');
-  return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fam}&display=swap&text=${encodeURIComponent(abc).replace(/'/g,'%27')}">`+crSec("New Year's resolutions",`<div class="cals">${a.res.map(([m,t,x])=>`<div class="hol1"><a href="#manager-${slug(m)}" class="cal"><small>${y+1}</small><span style="font-family:'${CRHAND[m][0]}',cursive;font-size:${CRHAND[m][1]}px;--lh:${CRHAND[m][2]||1.2}"><b>${esc(m)}</b><i>${t}</i></span></a><p>${x}</p></div>`).join('')}</div>`,3);
+  return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fam}&display=swap&text=${encodeURIComponent(abc).replace(/'/g,'%27')}">`+crSec("New Year's resolutions",`<div class="cals">${a.res.map(([m,t,x])=>`<div class="hol1"><a href="${crWho(m)}" class="cal"><small>${y+1}</small><span style="font-family:'${CRHAND[m][0]}',cursive;font-size:${CRHAND[m][1]}px;--lh:${CRHAND[m][2]||1.2}"><b>${esc(m)}</b><i>${t}</i></span></a><p>${x}</p></div>`).join('')}</div>`,3);
 }
 function chronicle(y,w){
   const iss=crAll();if(!iss.length)return notFound();if(y==null)[y,w]=crLatest();
@@ -2317,7 +2319,9 @@ const CHTABLE={
   ["Miles","The store-bought pie","Miles has picked up 64 players this season and still showed up with 49.81 points."],
   ["Kendal","The paper plates","Kendal has lost five straight and has been asked not to cook."],
   ["Phillip","The bag of ice","At 3-9, Phillip gets the one job nobody can mess up, and somebody should still check the bag."],
-  ["Zach O","The lima beans","Zach O has the fewest points in the league, and Scotty still lost to that by 23.53."]],
+  ["Zach O","The lima beans","Zach O has the fewest points in the league, and Scotty still lost to that by 23.53."],
+  ["Producer Tim","A plate for Braden","Tim made it before anybody else got in line."],
+  ["The CCPL","The family recipe","Braden copied it down and took it to another league."]],
  202616:[
   ["Cameron","A winning lottery ticket","Cam went 7-7, snuck in as the 7 seed and is somehow one win from a third title."],
   ["Braden","A GPS","Braden finally found the championship game after four wrong turns in the semifinals."],
@@ -2332,9 +2336,12 @@ const CHTABLE={
   ["Miles","A plunger","Miles beat Jake by 34.96 and gets to fight Zach O for that toilet seat."],
   ["Jake","An empty advent calendar","Jake has lost six straight, so there's been nothing behind any of the doors."],
   ["Phillip","A puzzle with missing pieces","Phillip put together 56.97 in the toilet bowl and got knocked out of that, too."],
-  ["Kendal","A rearview mirror","Kendal hasn't won since week 7, and that's the only place left to see it."]]};
-// Thanksgiving is served on plates and Christmas comes in presents, one per manager.
-const crTable=(y,w)=>{const a=CHTABLE[y*100+w],t=a&&crHoliday(y,w).k==='T';return a?crSec(t?'What everybody brought to Thanksgiving':'What everybody got for Christmas',`<div class="${t?'plates':'gifts'}">${a.map(([m,i,x])=>`<div class="hol1"><a href="#manager-${slug(m)}" class="${t?'plate':'gift'}"><span><b>${esc(m)}</b><i>${i}</i></span></a><p>${x.replace(/\b\d+-\d+\b/g,'<span style="white-space:nowrap">$&</span>')}</p></div>`).join('')}</div>`,1):''};
+  ["Kendal","A rearview mirror","Kendal hasn't won since week 7, and that's the only place left to see it."],
+  ["Producer Tim","A \"World's #1 Braden Fan\" mug","It came in a set of one."],
+  ["The CCPL","Wood glue","The trophy has already been broken and repaired once, and nobody will say how."]]};
+// Thanksgiving is served on plates and Christmas comes in presents, one per manager, plus Producer Tim and the league itself.
+const crWho=m=>m==='The CCPL'?'#about':'#manager-'+slug(m);
+const crTable=(y,w)=>{const a=CHTABLE[y*100+w],t=a&&crHoliday(y,w).k==='T';return a?crSec(t?'What everybody brought to Thanksgiving':'What everybody got for Christmas',`<div class="${t?'plates':'gifts'}">${a.map(([m,i,x])=>`<div class="hol1"><a href="${crWho(m)}" class="${t?'plate':'gift'}"><span><b>${esc(m)}</b><i>${i}</i></span></a><p>${x.replace(/\b\d+-\d+\b/g,'<span style="white-space:nowrap">$&</span>')}</p></div>`).join('')}</div>`,1):''};
 const crHoliSec=(y,w,T,live)=>{const h=crHoliday(y,w),b=h&&crHoliBody(y,w,T,live);return (b?crSec(h.n==='Thanksgiving'?'Thanksgiving in the CCPL':'Christmas in the CCPL',b,1):'')+crTable(y,w)};
 const crBoxes=(y,w)=>DB.tw.filter(e=>e.y===y&&e.w===w).map(e=>({m:e.m,st:e.st.map((p,i)=>({p,v:e.spt[i]||0})).filter(s=>s.p!=='0'&&DB.P[s.p]),bench:e.bench.map(([p,v])=>({p,v:v||0}))}));
 // Corbin's holiday stories. They take the holiday issue unless that week has real news.
