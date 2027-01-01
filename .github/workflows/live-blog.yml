@@ -4,7 +4,7 @@ name: Live blog
 on:
   schedule:
     # Week 17 of 2026 only, through Monday night. live.py checks the week too.
-    - cron: '12,42 * 1-5 1 *'
+    - cron: '3-53/10 * 1-5 1 *'
   workflow_dispatch:
   push:
     branches: [main]
