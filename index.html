@@ -825,7 +825,7 @@ function artBox(a){
     return `<div class="vs">${t==='Regular Season'?'':`<small class="t">${esc(TL(t))}</small>`}${row(a,hi)}${row(b,!hi||a.pts===b.pts)}<small>${done?'Final':p==null?'In progress':over?'Everybody is done. Not official until the week closes':`Live projection ${f1(a.proj)} to ${f1(b.proj)}. ${esc(a.m)}: ${oPct(p)} to win`}</small>${a.sl&&b.sl&&!over?`<small><b>${esc(a.m)}:</b> ${who(a.sl)}</small><small><b>${esc(b.m)}:</b> ${who(b.sl)}</small>`:''}</div>`};
   const nx=lv?.next,nick=t=>esc(pname(t).split(' ').pop()),when=nx&&!lv.playing?` Next kickoff: ${nick(nx.metadata.away_team)}-${nick(nx.metadata.home_team)}, ${lvTime(new Date(nx.start_time))}.`:'';
   const begun=done||artBegun(y,w),news=lvNews(y,w);
-  return `<p class="crlv">${done?'Final scores':`<i></i>${begun?'Live':'Live at kickoff'}. ${lv?`Updated ${lvTime(lv.at)}.`:`Scores from ${lvTime(new Date(L.asOf))}.`}${when}`}</p>${news?`<h3>The latest</h3>${news}`:''}${gs.map(card).join('')}${begun?'<p class="note" style="margin:0">Live projections come from Sleeper and move with the games. They assume each team starts its best available lineup. Everything below was written before kickoff, and its projected scores average several sources.</p>':''}`;
+  return `<p class="crlv">${done?'Final scores':`<i></i>${begun?'Live':'Live at kickoff'}. ${lv?`Updated ${lvTime(lv.at)}.`:`Scores from ${lvTime(new Date(L.asOf))}.`}${when}`}</p>${news?`<h3>The latest</h3>${news}`:''}${gs.map(card).join('')}${begun?`<p class="note" style="margin:0">Live projections average ${pjNames(y,w)} wherever each one lists the player, and they move with the games. They assume each team starts its best available lineup. Everything below, projected scores included, was written before kickoff.</p>`:''}`;
 }
 let liveLv=null,liveNews=0,liveBusy=false;
 function liveText(t){
@@ -2527,7 +2527,7 @@ async function crLiveRun(y,w){
   for(;;){
     const [lv]=await Promise.all([oddsLive(),lvNewsLoad()]);if(!on())return;
     if(lv?.wk===w-1){
-      const tx=await oGet(`v1/league/${lv.id}/transactions/${w}`).catch(()=>null);if(!on())return;
+      const tx=await crWireTx(y,w,lv.id).catch(()=>null);if(!on())return;
       if(tx)lv.wire=crLiveWire(y,tx);
       await crHoliLoad(y,w);if(!on())return;
       $('#crlive').innerHTML=crLiveBody(y,w,lv)}
@@ -2537,6 +2537,14 @@ async function crLiveRun(y,w){
     do await new Promise(r=>{const t=setTimeout(r,every);crWake=()=>{if(Date.now()-since>=6e4){clearTimeout(t);r()}}});while(document.hidden&&on());
     if(!on())return;OLV=null;
   }
+}
+// Sleeper files the claims that run after the last game (Tuesday night into Wednesday) under the week that just ended, so they're picked up from there.
+const crCut={};
+async function crWireTx(y,w,id){
+  const tx=await oGet(`v1/league/${id}/transactions/${w}`);if(w<2)return tx;
+  const end=await(crCut[y+'-'+w]??=oGet(`scores/nfl/regular/${y}/${w-1}`).then(g=>Math.max(...g.map(x=>x.start_time||0))+4*36e5)).catch(()=>{delete crCut[y+'-'+w];return Infinity});
+  const old=await oGet(`v1/league/${id}/transactions/${w-1}`).catch(()=>[]);
+  return [...old.filter(t=>(t.status_updated||t.created)>end),...tx];
 }
 // This week's trades and pickups, straight from Sleeper.
 function crLiveWire(y,tx){
@@ -2711,9 +2719,9 @@ const oGet=u=>fetch(OAPI+u).then(r=>{if(!r.ok)throw new Error(r.status);return r
 let OLV=null;
 function oddsLive(){return OLV??=oLoad().catch(()=>null)}
 async function oLeague(y){if(OLG[y])return OLG[y];for(const u of Object.keys(S.owners).slice(0,3)){const l=(await oGet(`v1/user/${u}/leagues/nfl/${y}`)).find(l=>l.name===OLNAME);if(l)return OLG[y]=l.league_id}throw new Error('league')}
-function oState(x,proj,clock){
+function oState(x,proj,clock,wk){
   const left=id=>{const c=clock[(proj[id]?.team||DB.P[id]?.[2])||(ppos(id)==='DEF'?id:'')];return c??1};
-  const pr=id=>{let s=0;const p=proj[id];if(p)for(const k in p)if(OSC[k])s+=p[k]*OSC[k];return Math.max(0,s)};
+  const pr=id=>{let s=0;const p=proj[id];if(p)for(const k in p)if(OSC[k])s+=p[k]*OSC[k];return pjBlend(wk,id,Math.max(0,s))};
   const NEED={QB:1,RB:1,WR:2,TE:1,K:1,DEF:1};let flex=2,pts=0,rem=0;const st=(x.starters||[]).filter(i=>i&&i!=='0'),pool=[];
   (x.starters||[]).forEach((id,i)=>{if(!id||id==='0')return;const l=left(id);pts+=x.starters_points?.[i]||0;if(l<1){rem+=l*pr(id);const p=SLOTS[i];p==='FLEX'?flex--:NEED[p]--}else pool.push(id)});
   for(const id of x.players||[])if(!st.includes(id)&&left(id)===1)pool.push(id);
@@ -2722,13 +2730,19 @@ function oState(x,proj,clock){
   return {sl:(x.starters||[]).map((p,i)=>({p,v:x.starters_points?.[i]||0,l:left(p)})).filter(s=>DB.P[s.p]),todo:(x.starters||[]).filter(i=>i&&i!=='0'&&left(i)>0).length,pts,rem,proj:pts+rem,mean:pts+OD.pf*rem,v:OD.psd**2*rem/100};
 }
 let OSC=null;
+// Other sites' projections, saved in proj.json by week. Each player gets the plain average of Sleeper and every site that lists that player.
+// When Sleeper has a player near zero (ruled out, on a bye), Sleeper is trusted alone, because the saved numbers can be older than the news.
+let PJX=null,pjAt=0;
+function pjLoad(){if(Date.now()-pjAt<9e5)return;pjAt=Date.now();return fetch('/proj.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j)PJX=j}).catch(()=>{})}
+const pjBlend=(wk,id,v)=>{const x=v>=1&&PJX?.[wk]?.p?.[id],a=x?Object.values(x):[];return a.length?(v+a.reduce((s,n)=>s+n,0))/(a.length+1):v};
+const pjNames=(y,w)=>{const a=['Sleeper',...(PJX?.[y+'-'+w]?.src||[])];return a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0]};
 // Projections are a big download and barely move, so an open page asks for them once every 15 minutes.
 const OPJ={};
 function oProj(y,w){const k=y+'-'+w,c=OPJ[k];if(c&&Date.now()-c.at<9e5)return c.p;const p=oGet(`v1/projections/nfl/regular/${y}/${w}`);OPJ[k]={at:Date.now(),p};p.catch(()=>delete OPJ[k]);return p}
 async function oLoad(){
   const y=L.live?.[0];if(!y)return null;const T=oSeason(y),wk=T.done;if(wk>=T.ps+2||!T.ms.length)return null;
   const id=await oLeague(y),tm=L.seasons[y].teams,last=T.ps+2;const need=[];for(let w=wk+1;w<=last;w++)need.push(w);
-  const lg=await oGet('v1/league/'+id);OSC=lg.scoring_settings;
+  const [lg]=await Promise.all([oGet('v1/league/'+id),pjLoad()]);OSC=lg.scoring_settings;
   if(!T.div){const rs=await oGet(`v1/league/${id}/rosters`),d={};for(const r of rs)d[tm[r.roster_id]?.m]=r.settings?.division;if(Object.values(d).some(Boolean))ODIV[y]=Object.keys(d).filter(m=>d[m]===1).join('|')}
   const mu=Object.fromEntries(await Promise.all(need.map(async w=>[w,await oGet(`v1/league/${id}/matchups/${w}`)])));
   const sched=[];for(const w of need)if(w<T.ps){const by={};for(const x of mu[w])if(x.matchup_id!=null)(by[x.matchup_id]??=[]).push(tm[x.roster_id]?.m);for(const p of Object.values(by))if(p.length===2)sched.push({w,a:p[0],b:p[1]})}
@@ -2737,7 +2751,7 @@ async function oLoad(){
     const [proj,sc]=await Promise.all([oProj(y,w),oGet(`scores/nfl/regular/${y}/${w}`)]),clock={};
     if(w===wk+1){playing=sc.some(g=>g.metadata?.is_in_progress||g.status==='in_game');next=sc.filter(g=>g.status==='pre_game'&&g.start_time>Date.now()).sort((a,b)=>a.start_time-b.start_time)[0]||null}
     for(const g of sc){const m=g.metadata||{};let l=1;if(g.status==='complete'||m.is_over)l=0;else if(g.status!=='pre_game'){const [a,b]=String(m.time_remaining||'15:00').split(':').map(Number),q=+m.quarter_num||1;l=Math.max(.02,Math.min(.99,((4-Math.min(q,4))*15+(a||0)+(b||0)/60)/60))}clock[m.home_team]=clock[m.away_team]=l}
-    const o={};for(const x of mu[w]||[])if(x.players?.length&&tm[x.roster_id]?.m)o[tm[x.roster_id].m]=oState(x,proj,clock);
+    const o={};for(const x of mu[w]||[])if(x.players?.length&&tm[x.roster_id]?.m)o[tm[x.roster_id].m]=oState(x,proj,clock,y+'-'+w);
     if(Object.keys(o).length===T.ms.length)live[w]=o}));
   return {y,wk,sched,live,mu,id,playing,next,at:new Date()};
 }
@@ -2793,12 +2807,12 @@ async function oInit(y,again){
     body=`<h2>Odds when the playoffs started</h2>${oTable(T,pre,R,true,0)}`;
   }else{const f=oTop(N,'t');
     h=f[0][1].t>=1?`${esc(f[0][0])} finished ahead in the final, but it isn't official yet`:`${esc(f[0][0])} is the title favorite at ${oPct(f[0][1].t)}`;
-    s=c?`Worked out ${c.at.toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'long',hour:'numeric',minute:'2-digit'})} from Sleeper's scores and projections at that moment. This page keeps itself up to date.`:`Sleeper's projections didn't load, so these odds use season scoring only.`;
+    s=c?`Worked out ${c.at.toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'long',hour:'numeric',minute:'2-digit'})} from the live scores and projections at that moment. Projections average ${pjNames(y,wk+1)}. This page keeps itself up to date.`:`Sleeper's projections didn't load, so these odds use season scoring only.`;
     const rd=Math.max(0,wk+1-T.ps),out=inPo?T.ms.filter(m=>seed(m)&&!(N[m].t>0)):[];
     body=`${c?oMatch(T,c):''}<h2>${inPo?'Who wins it all':'Playoff and title odds'}</h2>${oTable(T,N,R,inPo,rd)}${out.length?`<p class="note">Out of it: ${out.map(mlink).join(', ')}.</p>`:''}`}
   const d=champ||oTop(N,'t')[0][0];oAt=c?+c.at:0;body=`<div id="odn">${body}</div>`;
   body+=`<h2>Title odds, week by week</h2><p class="sub">Tap names or lines to compare up to three teams. Hover a dot for the number.${c&&!champ?' Past weeks use scoring only, and "Now" adds current lineups, so the last step can be a big one.':''}</p>${oChart(T,'t',cols,d)}<h2>Playoff odds, week by week</h2><p class="sub">Each team's chance of getting one of the 8 spots.</p>${oChart(T,'po',cols.slice(0,Math.min(cols.length,inPo?T.ps:99)),d)}
-  <h2>How the odds work</h2><p class="bio">Every team gets a rating from its scoring so far, pulled toward the league average early in the season, when a hot start doesn't mean much yet. The rest of the season is then played out thousands of times with the real schedule, seeding rules, bracket and home field points. For games coming up, the current season uses Sleeper's projections for each team's best available lineup.</p><p class="bio">A normal week swings a team's score about 20 points either way, so even a clear favorite loses a lot. We checked the method on every season from 2012 to 2025: teams given a 70 to 80% chance at the playoffs made it about 74% of the time.</p>`;
+  <h2>How the odds work</h2><p class="bio">Every team gets a rating from its scoring so far, pulled toward the league average early in the season, when a hot start doesn't mean much yet. The rest of the season is then played out thousands of times with the real schedule, seeding rules, bracket and home field points. For games coming up, the current season uses projections for each team's best available lineup, averaged across every site we have for that player.</p><p class="bio">A normal week swings a team's score about 20 points either way, so even a clear favorite loses a lot. We checked the method on every season from 2012 to 2025: teams given a 70 to 80% chance at the playoffs made it about 74% of the time.</p>`;
   $('#odh').innerHTML=`<h1>${h}</h1><p class="sub">${s}</p>`;if(again&&oTap){const t=document.createElement('div');t.innerHTML=body;$('#odn').innerHTML=t.querySelector('#odn').innerHTML}else{$('#odb').innerHTML=body;bumpInit()}
 }
 function oTable(T,O,R,inPo,rd){
@@ -2811,11 +2825,21 @@ function oTable(T,O,R,inPo,rd){
 function lvApply(lv){
   const w=lv.wk+1,tm=L.seasons[lv.y].teams,by={};for(const x of lv.mu[w]||[])if(tm[x.roster_id]?.m)by[tm[x.roster_id].m]=x;
   for(const g of DB.games)if(g.live&&g.y===lv.y&&g.w===w&&by[g.a]&&by[g.b]){const p=m=>(by[m].starters_points||[]).reduce((s,v)=>s+(v||0),0)+(g.hs?.m===m?g.hs.hs:0);g.pa=p(g.a);g.pb=p(g.b)}
-  for(const e of DB.tw)if(e.y===lv.y&&e.w===w&&by[e.m]?.starters?.length){const x=by[e.m];e.st=x.starters;e.spt=x.starters_points||[];e.pts=e.spt.reduce((s,v)=>s+(v||0),0)}
+  for(const e of DB.tw)if(e.y===lv.y&&e.w===w&&by[e.m]?.starters?.length){const x=by[e.m];e.st=x.starters;e.spt=x.starters_points||[];e.pts=e.spt.reduce((s,v)=>s+(v||0),0);e.bench=(x.players||[]).filter(p=>!x.starters.includes(p)&&DB.P[p]).map(p=>[p,x.players_points?.[p]||0])}
   L.asOf=lv.at.toISOString();
 }
 // The home page follows Sleeper too: every minute while an NFL game is on, every ten minutes between games.
 async function lvFresh(){const c=OLV&&await OLV,rest=c?(c.playing||c.next?.start_time<Date.now()?5e4:59e4):0;if(c&&Date.now()-c.at>=rest||OLV&&!c)OLV=null;return oddsLive()}
+// Box scores and the season page for the week in progress follow along too. The season page is left alone once somebody is using it.
+let pgUsed='';document.addEventListener('click',()=>{pgUsed=curRoute()});
+async function pageLive(){
+  const h=curRoute(),lw=L?.live;if(!lw||document.hidden||!(h.startsWith(`game-${lw[0]}-${lw[1]}-`)||h==='season-'+lw[0]))return;
+  const lv=await lvFresh();if(!lv||curRoute()!==h)return;liveLv=lv;lvApply(lv);
+  const g=h.startsWith('game-'),y=scrollY;if(!g&&pgUsed===h)return;
+  $('#app').innerHTML=g?game(h.slice(5)):season(lw[0]);bumpInit();schartEnd();collapseTables();collapseFacts();scrollTo(0,y);
+}
+setInterval(pageLive,60000);
+addEventListener('visibilitychange',pageLive);
 let homeBusy=false,homeChk=Date.now();
 async function homeLive(){
   if(curRoute()!=='home'||document.hidden||homeBusy||!L.live)return;
@@ -2882,7 +2906,7 @@ function route(){
   if(h==='players'){plist();for(const [id,set] of [['pq',v=>pq=v],['ppos',v=>ppos_=v],['pyr',v=>pyr=v]])$('#'+id).addEventListener('input',e=>{set(e.target.value);plist()})}
   if(h==='records'||h==='power')rankCards();
   if(sec==='chronicle')crInit(...(m?[+m[1],isNaN(m[2])?m[2]:+m[2]]:[]));
-  if(sec==='odds')oInit(m?+m[1]:undefined);if(h==='home'){homeOdds();homeLive()}
+  if(sec==='odds')oInit(m?+m[1]:undefined);if(h==='home'){homeOdds();homeLive()}setTimeout(pageLive);
   bumpInit();schartEnd();collapseTables();collapseFacts();
   window.scrollTo(0,0);
 }
