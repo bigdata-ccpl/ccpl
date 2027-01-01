@@ -150,7 +150,7 @@ a.cta{display:flex;align-items:center;justify-content:space-between;gap:16px;fle
 .mast{text-align:center;border-bottom:3px double #6b5c3e;margin-bottom:22px}
 .mast .ear{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--mute);padding:6px 0}
 .mast h1{font:600 clamp(34px,8vw,84px)/1 'Playfair Display',Georgia,serif;color:var(--ink);margin:0;padding:14px 0 16px;border-block:1px solid #6b5c3e}
-.lvb{margin:0 0 16px;padding:16px 18px;font-size:17px}.lvb h3{margin:0 0 6px}.lvb .vs small{margin-top:4px}.lvb .vs small b{color:var(--ink)}.lvb .vs>small b{font:inherit;font-weight:600}.lvb .vs i{color:var(--win);font-style:normal;font-weight:600}.lvn{margin:0 0 14px}.lvn p{margin:0 0 8px}.lvn small{display:block;color:var(--mute);font-size:14px;font-weight:600}.lvo{margin:0 0 14px}.lvo summary{cursor:pointer;color:var(--acc);font-weight:600;margin-bottom:10px;min-height:32px}
+.lvb{margin:0 0 16px;padding:16px 18px;font-size:17px}.lvb h3{margin:0 0 6px}.lvb .vs small{margin-top:4px}.lvb .vs small b{color:var(--ink)}.lvb .vs>small b{font:inherit;font-weight:600}.lvb .vs i{color:var(--win);font-style:normal;font-weight:600}.lvn{margin:0 0 14px}.lvn p{margin:0 0 8px}.lvn h4{margin:2px 0 8px;font-size:20px;line-height:1.25}.lvb>h2{margin:18px 0 0}.lvn small{display:block;color:var(--mute);font-size:14px;font-weight:600}.lvo{margin:0 0 14px}.lvo summary{cursor:pointer;color:var(--acc);font-weight:600;margin-bottom:10px;min-height:32px}
 .crlv{font-weight:600;color:var(--gold2);margin:0 0 10px}.crlv i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--loss);margin-right:8px}
 .crgif{max-width:420px;margin:12px 0 4px}.crgif iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:var(--line)}.crgif a{font-size:13px;color:var(--mute)}
 .cred{font:600 clamp(20px,3.4vw,30px)/1.2 'Playfair Display',Georgia,serif;color:var(--gold2);margin:0;padding:10px 0;border-bottom:1px solid #6b5c3e}#crholi:empty{display:none}
@@ -394,7 +394,7 @@ function poBoard(y,w,wk,rec,notStarted){
     const inner=`<b class="${!lead||aw?'w':'lo'}">${tl(A,y)}${sn(A)}${esc(A)}</b><span class="${!lead||aw?'w':'lo'}">${f1(pa)}</span><b class="${!lead||!aw?'w':'lo'}">${tl(B,y)}${sn(B)}${esc(B)}</b><span class="${!lead||!aw?'w':'lo'}">${f1(pb)}</span><small>${[hs,notStarted?'Not started':g.live?'In progress':'Final',pk?`Pick: ${esc(pk)}`:''].filter(Boolean).join(' · ')}</small>${lvLine(g,A)?`<small>${lvLine(g,A)}</small>`:''}`;
     return g.k?`<a class="score" href="#game-${g.k}">${inner}</a>`:`<div class="score">${inner}</div>`};
   const arts=[`${w}-live`,w,`${w-1}-live`,w-1].map(k=>ARCH.find(a=>a.id===`matchups-${y}-${k}`)).filter(Boolean).slice(0,1);
-  return `<h3>Week ${w} playoff scoreboard${notStarted||!wk.some(g=>g.live)?'':' · in progress'}</h3>${arts.map(art=>`<a class="cta" href="#archive-${art.id}"><span><small>${esc(artKind(art)||'Preview')}</small><b>${esc(art.title)}</b><span>${esc(art.sub||'Boom and bust picks and a prediction for every game')}</span></span><i>Read the ${art.kind==='Recap'?'recap':artKind(art)==='Live'?'live update':'preview'} →</i></a>`).join('')}${crCta()}${GR.map(([t,lab])=>{const gs=wk.filter(g=>g.t===t).sort((x,z)=>Math.min(sd(x.a)??rk[x.a],sd(x.b)??rk[x.b])-Math.min(sd(z.a)??rk[z.a],sd(z.b)??rk[z.b]));const tm=L.seasons[y]?.teams||{};const ps=L.seasons[y]?.playoffStart||15;const bye=t==='Toilet Bowl'?(S.seasons.find(x=>x.year===y)?.lb||[]).filter(b=>b.r===w-ps+2&&b.t1&&!b.t2&&b.t2_from?.w).map(b=>tm[b.t1]?.m).filter(Boolean).filter(m=>!wk.some(g=>g.a===m||g.b===m)):[];return gs.length?`<p class="pos" style="margin:10px 0 6px;font-weight:600;letter-spacing:.04em;text-transform:uppercase">${lab}</p><div class="scores">${gs.map(card).join('')}</div>${bye.length?`<p class="note" style="margin:6px 0 0">Byes: ${bye.map(m=>`${esc(m)} (${rk[m]})`).join(' and ')}. They play the winners next week, well rested from a week of doing absolutely nothing.</p>`:''}`:''}).join('')}`;
+  return `<h3>Week ${w} playoff scoreboard${notStarted||!wk.some(g=>g.live)?'':' · in progress'}</h3>${arts.map(art=>`<a class="cta" href="#archive-${art.id}"><span><small>${esc(artKind(art)||'Preview')}</small><b>${esc(artHead(art).title)}</b><span>${esc(artHead(art).sub||'Boom and bust picks and a prediction for every game')}</span></span><i>Read the ${art.kind==='Recap'?'recap':artKind(art)==='Live'?'live update':'preview'} →</i></a>`).join('')}${crCta()}${GR.map(([t,lab])=>{const gs=wk.filter(g=>g.t===t).sort((x,z)=>Math.min(sd(x.a)??rk[x.a],sd(x.b)??rk[x.b])-Math.min(sd(z.a)??rk[z.a],sd(z.b)??rk[z.b]));const tm=L.seasons[y]?.teams||{};const ps=L.seasons[y]?.playoffStart||15;const bye=t==='Toilet Bowl'?(S.seasons.find(x=>x.year===y)?.lb||[]).filter(b=>b.r===w-ps+2&&b.t1&&!b.t2&&b.t2_from?.w).map(b=>tm[b.t1]?.m).filter(Boolean).filter(m=>!wk.some(g=>g.a===m||g.b===m)):[];return gs.length?`<p class="pos" style="margin:10px 0 6px;font-weight:600;letter-spacing:.04em;text-transform:uppercase">${lab}</p><div class="scores">${gs.map(card).join('')}</div>${bye.length?`<p class="note" style="margin:6px 0 0">Byes: ${bye.map(m=>`${esc(m)} (${rk[m]})`).join(' and ')}. They play the winners next week, well rested from a week of doing absolutely nothing.</p>`:''}`:''}).join('')}`;
 }
 // Home page link to the newest Chronicle issue. It works out the week by itself, so nothing needs updating by hand. Cody asked for it: keep it when the weekly articles change.
 function crCta(){
@@ -813,6 +813,8 @@ const artWeek=a=>(a.id.match(/^matchups-(\d{4})-(\d+)(?:-live)?$/)||[]).slice(1)
 const artMain=(y,w)=>ARCH.find(a=>a.id===`matchups-${y}-${w}-live`)||ARCH.find(a=>a.id===`matchups-${y}-${w}`);
 const artLive=a=>{const [y,w]=artWeek(a);return !!w&&a.kind!=='Recap'&&crLive(y,w)&&artMain(y,w)===a};
 const artBegun=(y,w)=>liveLv?.live[w]&&liveLv.y===y?Object.values(liveLv.live[w]).some(x=>x.sl.some(s=>s.l<1)):DB.games.some(g=>g.y===y&&g.w===w&&g.pa+g.pb-(g.hs?.hs||0)>0);
+// At the start of each group of games the current article gets a new headline, subtitle and date line from latest.json. The article's own title comes back once the week is over.
+const artHead=a=>{const h=artLive(a)&&LNEWS?.[artWeek(a).join('-')]?.find(n=>n.title);return h?{title:h.title,sub:h.sub||a.sub,date:h.date||a.date}:a};
 const artKind=a=>artLive(a)&&artBegun(...artWeek(a))?'Live':a.kind;
 function artBox(a){
   const [y,w]=artWeek(a),lv=liveLv?.y===y&&liveLv.wk===w-1?liveLv:null,done=!crLive(y,w),rank={Championship:0,'Semi-Finals':1,Playoffs:2,'Regular Season':3,'Toilet Bowl':4,Consolation:5};
@@ -822,8 +824,8 @@ function artBox(a){
   const card=({t,a,b,p,over})=>{const hi=a.pts>=b.pts,row=(s,x)=>`<div class="${x?'w':''}"><span>${mlink(s.m)}</span><b>${f1(s.pts)}</b></div>`;
     return `<div class="vs">${t==='Regular Season'?'':`<small class="t">${esc(TL(t))}</small>`}${row(a,hi)}${row(b,!hi||a.pts===b.pts)}<small>${done?'Final':p==null?'In progress':over?'Everybody is done. Not official until the week closes':`Live projection ${f1(a.proj)} to ${f1(b.proj)}. ${esc(a.m)}: ${oPct(p)} to win`}</small>${a.sl&&b.sl&&!over?`<small><b>${esc(a.m)}:</b> ${who(a.sl)}</small><small><b>${esc(b.m)}:</b> ${who(b.sl)}</small>`:''}</div>`};
   const nx=lv?.next,nick=t=>esc(pname(t).split(' ').pop()),when=nx&&!lv.playing?` Next kickoff: ${nick(nx.metadata.away_team)}-${nick(nx.metadata.home_team)}, ${lvTime(new Date(nx.start_time))}.`:'';
-  const begun=done||artBegun(y,w),news=lvNews(y,w);
-  return `<p class="crlv">${done?'Final scores':`<i></i>${begun?'Live':'Live at kickoff'}. ${lv?`Updated ${lvTime(lv.at)}.`:`Scores from ${lvTime(new Date(L.asOf))}.`}${when}`}</p>${news?`<h3>The latest</h3>${news}`:''}${gs.map(card).join('')}${begun?`<p class="note" style="margin:0">Live projections average ${pjNames(y,w)} wherever each one lists the player, and they move with the games. They assume each team starts its best available lineup. Everything below, projected scores included, was written before kickoff.</p>`:''}`;
+  const begun=done||artBegun(y,w),news=lvNews(y,w,true);
+  return `<p class="crlv">${done?'Final scores':`<i></i>${begun?'Live':'Live at kickoff'}. ${lv?`Updated ${lvTime(lv.at)}.`:`Scores from ${lvTime(new Date(L.asOf))}.`}${when}`}</p>${gs.map(card).join('')}${news?`<h3>The latest</h3>${news}`:''}${begun?`<p class="note" style="margin:0">Live projections average ${pjNames(y,w)} wherever each one lists the player, and they move with the games. They assume each team starts its best available lineup. Everything below, projected scores included, was written before kickoff.</p>${artHead(a)!==a?`<h2>${esc(a.title)}</h2>`:''}`:''}`;
 }
 let liveLv=null,liveNews=0,liveBusy=false;
 function liveText(t){
@@ -850,15 +852,15 @@ async function liveTick(){
     const el=document.querySelector('.arch');if(!el)return;
     const put=(el,html)=>{if(el&&el.dataset.h!==html){const o=el.querySelector('details[open]');el.innerHTML=html;el.dataset.h=html;if(o)el.querySelector('details')?.setAttribute('open','')}};
     put(el,archText(a));if(box)put(document.querySelector('#artlive'),artBox(a));
-    const h=document.querySelector('h1');if(h&&h.textContent!==a.title)h.textContent=a.title;
-    const d=document.querySelector('.artdate');if(d)d.textContent=artKind(a)+' · '+a.date;
+    const h=document.querySelector('h1');if(h&&h.textContent!==artHead(a).title){h.textContent=artHead(a).title;document.title=artHead(a).title+' | CCPL'}
+    const d=document.querySelector('.artdate');if(d)d.textContent=artKind(a)+' · '+artHead(a).date;
   }finally{liveBusy=false}
 }
 setInterval(liveTick,60000);
 addEventListener('visibilitychange',liveTick);
 // Every article on one page. Versions of the same week's article share one entry: the recap, or the live one, or the newest leads, and the rest fold up under it.
 function articlesPage(){
-  const card=a=>`<a class="score art" href="#archive-${a.id}"><b>${esc(a.title)}</b>${a.sub?`<span>${esc(a.sub)}</span>`:''}<small>${esc(artKind(a))} · ${esc(a.date)}</small></a>`;
+  const card=a=>`<a class="score art" href="#archive-${a.id}"><b>${esc(artHead(a).title)}</b>${artHead(a).sub?`<span>${esc(artHead(a).sub)}</span>`:''}<small>${esc(artKind(a))} · ${esc(artHead(a).date)}</small></a>`;
   const wk={},rest=[];for(const a of ARCH){const m=a.id.match(/^matchups-(\d{4})-(\d+)/);if(m)(wk[`${m[1]}-${m[2].padStart(2,'0')}`]??=[]).push(a);else rest.push(a)}
   const weeks=Object.entries(wk).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,as])=>{const top=as.find(a=>a.kind==='Recap')||as.find(a=>a.kind==='Live')||as[0],old=as.filter(a=>a!==top),[y,w]=k.split('-');
     return `<h3>Week ${+w}, ${y}</h3><div class="arts">${card(top)}</div>${old.length?`<details class="wk earlier"><summary><b>${old.length} earlier version${old.length>1?'s':''}</b></summary><div class="grid">${old.map(card).join('')}</div></details>`:''}`}).join('');
@@ -889,7 +891,7 @@ const artParty=a=>{const p=ARTPARTY[a.id];return p?`<div class="card fmt lvb" id
 function archive(id){const a=ARCH.find(x=>x.id===id);if(!a)return notFound();
   const [ay,aw]=artWeek(a),lb=artLive(a)||aw&&a.kind!=='Recap'&&artMain(ay,aw)===a&&!DB.games.some(g=>g.y>ay||g.y===ay&&g.w>aw);
   if(a.kind==='Live'||artLive(a))setTimeout(liveTick);
-  return `<div class="wrap"><div class="controls" style="margin-top:16px"><a class="pill" href="#articles">◀ All articles</a></div><p class="sub artdate" style="margin:12px 0 0;color:var(--acc);font-weight:600">${esc(artKind(a))} · ${esc(a.date)}</p><h1>${esc(a.title)}</h1>${a.pair?(()=>{const [x,y]=a.pair.split('|');let wx=0,wy=0;for(const g of DB.games){if(g.live||![g.a,g.b].includes(x)||![g.a,g.b].includes(y))continue;const px=g.a===x?g.pa:g.pb,py=g.a===x?g.pb:g.pa;px>py?wx++:py>px&&wy++}return `<p class="note">Live all-time series, every completed game: ${esc(x)} ${wx}, ${esc(y)} ${wy}.</p>`})():''}${lb?`<div class="card fmt lvb" id="artlive">${artBox(a)}</div>`:''}${artParty(a)}<div class="card arch${a.kind==='Poem'?' poem':archIsFmt(a)?' fmt':''}">${archText(a)}</div></div>`}
+  return `<div class="wrap"><div class="controls" style="margin-top:16px"><a class="pill" href="#articles">◀ All articles</a></div><p class="sub artdate" style="margin:12px 0 0;color:var(--acc);font-weight:600">${esc(artKind(a))} · ${esc(artHead(a).date)}</p><h1>${esc(artHead(a).title)}</h1>${a.pair?(()=>{const [x,y]=a.pair.split('|');let wx=0,wy=0;for(const g of DB.games){if(g.live||![g.a,g.b].includes(x)||![g.a,g.b].includes(y))continue;const px=g.a===x?g.pa:g.pb,py=g.a===x?g.pb:g.pa;px>py?wx++:py>px&&wy++}return `<p class="note">Live all-time series, every completed game: ${esc(x)} ${wx}, ${esc(y)} ${wy}.</p>`})():''}${lb?`<div class="card fmt lvb" id="artlive">${artBox(a)}</div>`:''}${artParty(a)}<div class="card arch${a.kind==='Poem'?' poem':archIsFmt(a)?' fmt':''}">${archText(a)}</div></div>`}
 const FACTS=[
 ['Only in the CCPL',[
  ['14-0','The perfect season that wasn\'t','Cody\'s Big Data went 14-0 in 2025, won a playoff game to make it 15 straight and then lost to Kendal. It\'s the only unbeaten regular season in league history, and there\'s no trophy for it, because he has checked.','season-2025'],
@@ -2567,10 +2569,12 @@ function lvGames(y,w,lv){
 let LNEWS=null;
 function lvNewsLoad(){return fetch('/latest.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j)LNEWS=j}).catch(()=>{})}
 const lvTime=d=>d.toLocaleString('en-US',{timeZone:'America/Indiana/Indianapolis',weekday:'long',hour:'numeric',minute:'2-digit'});
-function lvNews(y,w){
+function lvNews(y,w,onArt){
   const a=LNEWS?.[y+'-'+w];if(!a?.length)return '';
-  const one=n=>`<div class="lvn"><small>${lvTime(new Date(n.at))}</small>${n.text.split(/\n+/).map(t=>`<p>${linkNames(esc(t))}</p>`).join('')}</div>`;
-  return one(a[0])+(a.length>1?`<details class="lvo"><summary>Earlier updates (${a.length-1})</summary>${a.slice(1).map(one).join('')}</details>`:'');
+  // The newest update leads, then the details that go with the current headline, and the rest fold up.
+  const hd=a.find(n=>n.title),top=a.filter((n,i)=>!i||n===hd),old=a.filter(n=>!top.includes(n));
+  const one=n=>`<div class="lvn"><small>${lvTime(new Date(n.at))}</small>${n.title&&!(onArt&&n===hd)?`<h4>${esc(n.title)}</h4>`:''}${n.text.split(/\n+/).map(t=>{const m=n.title&&t.match(/^([A-Z][^.:!?,"]{1,39}): (.+)$/);return `<p>${m?`<b>${linkNames(esc(m[1]))}:</b> ${linkNames(esc(m[2]))}`:linkNames(esc(t))}</p>`}).join('')}</div>`;
+  return top.map(one).join('')+(old.length?`<details class="lvo"><summary>Earlier updates (${old.length})</summary>${old.map(one).join('')}</details>`:'');
 }
 function crLiveBody(y,w,lv){
   const T=oSeason(y),st=lv?.live[w],rd=w-T.ps,tm=L.seasons[y].teams;
@@ -2843,7 +2847,7 @@ async function homeLive(){
   if(curRoute()!=='home'||document.hidden||homeBusy||!L.live)return;
   homeBusy=true;
   try{
-    const lv=await lvFresh();if(!lv)return;liveLv=lv;lvApply(lv);
+    const [lv]=await Promise.all([lvFresh(),lvNewsLoad()]);if(!lv)return;liveLv=lv;lvApply(lv);
     if(Date.now()-homeChk>6e5){homeChk=Date.now();const j=await fetch('/league.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null);if(j&&String(j.live)!==String(L.live)&&curRoute()==='home')return location.reload()}
     if(curRoute()!=='home')return;
     const d=document.createElement('div'),od=$('#hodds')?.innerHTML||'';d.innerHTML=home();
@@ -2931,7 +2935,7 @@ function fitTables(){for(const t of document.querySelectorAll('#app table:not(.w
 new MutationObserver(()=>{markSortable();fitTables()}).observe(document.body,{childList:true,subtree:true});addEventListener('resize',fitTables);
 
 (async()=>{
-  try{L=await getJSON('league.json','league history');S=await getJSON('sleeper.json','lineups');prep();route();loadLogos().catch(()=>{})}
+  try{const nw=lvNewsLoad();L=await getJSON('league.json','league history');S=await getJSON('sleeper.json','lineups');prep();await Promise.race([nw,new Promise(r=>setTimeout(r,1500))]);route();loadLogos().catch(()=>{})}
   catch(err){$('#app').innerHTML=`<div class="wrap"><h1>Couldn't load the league data</h1><p class="sub">${esc(err.message)}</p></div>`}
 })();
 }
